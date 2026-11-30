@@ -18,6 +18,17 @@ ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 OUT="${ROOT_DIR}/out"
 CONF="${ROOT_DIR}/openssl.cnf"
 
+# Evita que OpenSSL de Windows busque .cnf en rutas hardcoded (p.ej. PostgreSQL).
+# cygpath convierte el path MSYS "/c/..." al path Windows "C:/..." que openssl.exe entiende.
+if command -v cygpath >/dev/null 2>&1; then
+  export OPENSSL_CONF="$(cygpath -w "${CONF}")"
+else
+  export OPENSSL_CONF="${CONF}"
+fi
+# Evita que Git Bash / MSYS convierta los args "/C=PE/..." a rutas Windows
+export MSYS_NO_PATHCONV=1
+export MSYS2_ARG_CONV_EXCL="*"
+
 mkdir -p "${OUT}"
 cd "${OUT}"
 
@@ -65,12 +76,19 @@ emitir_medico() {
     -out "${base}.csr.pem" \
     -subj "/C=PE/ST=Ayacucho/L=Ayacucho/O=${estab}/OU=Profesional Medico/CN=${nombre}/serialNumber=CMP:${cmp}/UID=DNI:${dni}" 2>/dev/null
 
+  local ext_file="${base}.ext"
+  cat > "${ext_file}" <<EOF
+keyUsage=digitalSignature,nonRepudiation
+extendedKeyUsage=clientAuth,emailProtection
+EOF
+
   openssl x509 -req -sha256 \
     -in "${base}.csr.pem" \
     -CA ca.cert.pem -CAkey ca.key.pem -CAcreateserial \
     -out "${base}.cert.pem" \
     -days 730 \
-    -extfile <(printf "keyUsage=digitalSignature,nonRepudiation\nextendedKeyUsage=clientAuth,emailProtection\n") 2>/dev/null
+    -extfile "${ext_file}" 2>/dev/null
+  rm -f "${ext_file}"
 
   # Keystore PKCS#12 (útil para integraciones Java si fuera necesario)
   openssl pkcs12 -export \

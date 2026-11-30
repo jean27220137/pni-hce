@@ -1,6 +1,7 @@
 package pe.edu.unsch.pnihce.simulator.posta;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +16,7 @@ public class FhirController {
     private static final String SYSTEM = "http://posta-posta0001.minsa.gob.pe/his/patients";
 
     private final FirmadorJws firmador;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
 
     public FhirController(FirmadorJws firmador) {
         this.firmador = firmador;
@@ -40,7 +41,7 @@ public class FhirController {
     }
 
     @GetMapping(value = "/Patient/{id}/$summary", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getSummary(@PathVariable String id) throws Exception {
+    public ResponseEntity<Object> getSummary(@PathVariable String id) {
         PatientRecord p = PATIENTS.get(id);
         if (p == null) return ResponseEntity.notFound().build();
         Map<String, Object> bundle = buildBundle(p, SYSTEM);
