@@ -27,9 +27,11 @@ public class AuditController {
     private final AccesoRepository repo;
 
     @PostMapping("/accesos")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> registrar(@Valid @RequestBody RegistrarAccesoRequest req) {
         Acceso a = new Acceso();
         a.setDniMasked(req.dniMasked());
+        a.setUsuario(req.usuario());
         a.setEstablecimientoOrigen(req.establecimientoOrigen());
         a.setRenipressConsultado(req.renipressConsultado());
         a.setOperacion(req.operacion());
@@ -56,6 +58,7 @@ public class AuditController {
                 .map(a -> new AccesoResponse(
                         a.getId(),
                         a.getDniMasked(),
+                        a.getUsuario(),
                         a.getEstablecimientoOrigen(),
                         a.getRenipressConsultado(),
                         a.getOperacion(),

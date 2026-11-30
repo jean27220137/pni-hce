@@ -1,8 +1,10 @@
 package pe.edu.unsch.pnihce.simulator.clinica;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pe.edu.unsch.pnihce.commons.firma.FirmadorJws;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -12,6 +14,13 @@ import java.util.Map;
 public class FhirController {
 
     private static final String SYSTEM = "http://clinica-clini0001.privado.pe/his/patients";
+
+    private final FirmadorJws firmador;
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    public FhirController(FirmadorJws firmador) {
+        this.firmador = firmador;
+    }
 
     private static final Map<String, PatientRecord> PATIENTS = Map.of(
         "CLINI-HC-000101", new PatientRecord(
@@ -31,10 +40,14 @@ public class FhirController {
     }
 
     @GetMapping(value = "/Patient/{id}/$summary", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> getSummary(@PathVariable String id) {
+    public ResponseEntity<Object> getSummary(@PathVariable String id) throws Exception {
         PatientRecord p = PATIENTS.get(id);
         if (p == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(buildBundle(p));
+        Map<String, Object> bundle = buildBundle(p);
+        String jws = firmador.firmar(mapper.writeValueAsString(bundle));
+        return ResponseEntity.ok()
+                .header("X-FHIR-Bundle-Signature", jws)
+                .body(bundle);
     }
 
     private Map<String, Object> buildPatient(PatientRecord p) {

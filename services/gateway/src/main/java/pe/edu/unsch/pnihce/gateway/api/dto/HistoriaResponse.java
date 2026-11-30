@@ -14,6 +14,17 @@ public record HistoriaResponse(
         String sector,
         String ultimaAtencion,
         boolean disponible,
-        Map<String, Object> resumenFhir
+        Map<String, Object> resumenFhir,
+        FirmaInfo firma
+    ) {}
+
+    public record FirmaInfo(
+        boolean valida,
+        String motivo,
+        String firmanteNombre,
+        String firmanteCmp,
+        String firmanteEstablecimiento,
+        String certificadoValidoHasta,
+        String certificadoSerial
     ) {}
 }

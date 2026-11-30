@@ -6,6 +6,7 @@ import java.util.UUID;
 public record AccesoResponse(
         UUID id,
         String dniMasked,
+        String usuario,
         String establecimientoOrigen,
         String renipressConsultado,
         String operacion,

@@ -20,6 +20,10 @@ public class Acceso {
     @Column(name = "dni_masked", nullable = false)
     private String dniMasked;
 
+    /** Nombre de usuario del portal (JWT preferred_username) que originó el acceso (AUD-RF-04). */
+    @Column(name = "usuario")
+    private String usuario;
+
     @Column(name = "establecimiento_origen")
     private String establecimientoOrigen;
 
