@@ -49,7 +49,7 @@ class HistoriaControllerTest {
         when(mpiClient.buscarEstablecimientos(DNI)).thenReturn(
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta()), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
-            Mono.just(Map.of("resourceType", "Bundle")));
+            Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
         doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean());
 
         mvc.perform(get("/api/v1/pacientes/{dni}/historia", DNI))
@@ -135,7 +135,7 @@ class HistoriaControllerTest {
         when(mpiClient.buscarEstablecimientos(DNI)).thenReturn(
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta()), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
-            Mono.just(Map.of("resourceType", "Bundle")));
+            Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
         // AuditClient lanza excepción (fire-and-forget: no debe bloquear)
         doThrow(new RuntimeException("audit down")).when(auditClient).registrar(anyString(), anyString(), anyBoolean());
 
@@ -155,7 +155,7 @@ class HistoriaControllerTest {
         when(mpiClient.buscarEstablecimientos(DNI)).thenReturn(
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta(), est2), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
-            Mono.just(Map.of("resourceType", "Bundle")));
+            Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
         doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean());
 
         mvc.perform(get("/api/v1/pacientes/{dni}/historia", DNI))

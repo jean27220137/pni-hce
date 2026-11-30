@@ -1,12 +1,17 @@
 package pe.edu.unsch.pnihce.audit.api;
 
+import jakarta.persistence.criteria.Predicate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
 import pe.edu.unsch.pnihce.audit.api.dto.AccesoResponse;
 import pe.edu.unsch.pnihce.audit.api.dto.EstadisticasResponse;
 import pe.edu.unsch.pnihce.audit.api.dto.RegistrarAccesoRequest;
@@ -52,7 +57,17 @@ public class AuditController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        Page<Acceso> p = repo.buscar(desde, hasta, operacion, exitoso, PageRequest.of(page, Math.min(size, 100)));
+        Specification<Acceso> spec = (root, query, cb) -> {
+            var preds = new ArrayList<Predicate>();
+            if (desde != null)     preds.add(cb.greaterThanOrEqualTo(root.get("creadoEn"), desde));
+            if (hasta != null)     preds.add(cb.lessThanOrEqualTo(root.get("creadoEn"), hasta));
+            if (operacion != null) preds.add(cb.equal(root.get("operacion"), operacion));
+            if (exitoso != null)   preds.add(cb.equal(root.get("exitoso"), exitoso));
+            return preds.isEmpty() ? cb.conjunction() : cb.and(preds.toArray(new Predicate[0]));
+        };
+
+        Page<Acceso> p = repo.findAll(spec,
+                PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "creadoEn")));
 
         List<AccesoResponse> items = p.getContent().stream()
                 .map(a -> new AccesoResponse(
