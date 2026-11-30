@@ -7,13 +7,16 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import pe.edu.unsch.pnihce.consent.TestcontainersConfiguration;
 import pe.edu.unsch.pnihce.consent.repository.ConsentimientoRepository;
 import pe.edu.unsch.pnihce.consent.util.DniHasher;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -21,6 +24,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 class ConsentControllerIntegrationTest {
+
+    private static final RequestPostProcessor MEDICO =
+            jwt().authorities(new SimpleGrantedAuthority("ROLE_MEDICO"));
 
     @Autowired MockMvc mvc;
     @Autowired ConsentimientoRepository repo;
@@ -35,14 +41,14 @@ class ConsentControllerIntegrationTest {
     // CONS-RF-01: consulta DNI sin consentimiento → 404
     @Test
     void consultar_sinConsentimiento_devuelve404() throws Exception {
-        mvc.perform(get("/api/v1/consent/pacientes/" + DNI))
+        mvc.perform(get("/api/v1/consent/pacientes/" + DNI).with(MEDICO))
             .andExpect(status().isNotFound());
     }
 
     // CONS-RF-02: registrar nuevo consentimiento → 201
     @Test
     void registrar_nuevo_devuelve201() throws Exception {
-        mvc.perform(put("/api/v1/consent/pacientes/" + DNI)
+        mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"estado":"GRANTED","establecimientoOrigen":"POSTA0001"}
@@ -57,11 +63,11 @@ class ConsentControllerIntegrationTest {
         String body = """
             {"estado":"GRANTED","establecimientoOrigen":"POSTA0001"}
             """;
-        mvc.perform(put("/api/v1/consent/pacientes/" + DNI)
+        mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON).content(body))
             .andExpect(status().isCreated());
 
-        mvc.perform(put("/api/v1/consent/pacientes/" + DNI)
+        mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"estado":"REVOKED","establecimientoOrigen":"POSTA0001"}
@@ -73,7 +79,7 @@ class ConsentControllerIntegrationTest {
     // CONS-RF-03: DNI inválido → 400 con ProblemDetail
     @Test
     void consultar_dniInvalido_devuelve400() throws Exception {
-        mvc.perform(get("/api/v1/consent/pacientes/123"))
+        mvc.perform(get("/api/v1/consent/pacientes/123").with(MEDICO))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.title").exists());
     }
@@ -81,7 +87,7 @@ class ConsentControllerIntegrationTest {
     // CONS-RF-04: estado inválido → 400
     @Test
     void registrar_estadoInvalido_devuelve400() throws Exception {
-        mvc.perform(put("/api/v1/consent/pacientes/" + DNI)
+        mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"estado":"INVALIDO"}
@@ -92,7 +98,7 @@ class ConsentControllerIntegrationTest {
     // CONS-RF-05: el DNI nunca se persiste en claro (solo el hash SHA-256)
     @Test
     void registrar_persisteSoloHash_nuncaDniEnClaro() throws Exception {
-        mvc.perform(put("/api/v1/consent/pacientes/" + DNI)
+        mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {"estado":"GRANTED"}

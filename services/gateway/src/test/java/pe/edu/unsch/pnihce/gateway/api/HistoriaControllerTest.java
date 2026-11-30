@@ -6,6 +6,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import pe.edu.unsch.pnihce.commons.firma.VerificadorFirma;
 import pe.edu.unsch.pnihce.gateway.client.AuditClient;
 import pe.edu.unsch.pnihce.gateway.client.ConsentClient;
 import pe.edu.unsch.pnihce.gateway.client.FhirClient;
@@ -24,7 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 class HistoriaControllerTest {
 
     @Autowired MockMvc mvc;
@@ -33,6 +34,7 @@ class HistoriaControllerTest {
     @MockitoBean MpiClient mpiClient;
     @MockitoBean FhirClient fhirClient;
     @MockitoBean AuditClient auditClient;
+    @MockitoBean VerificadorFirma verificadorFirma;
 
     private static final String DNI = "71234567";
 
