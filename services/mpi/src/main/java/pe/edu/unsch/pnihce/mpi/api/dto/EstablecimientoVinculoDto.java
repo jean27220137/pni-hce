@@ -1,7 +1,5 @@
 package pe.edu.unsch.pnihce.mpi.api.dto;
 
-import java.time.LocalDate;
-
 public record EstablecimientoVinculoDto(
         String codigoRenipress,
         String nombre,
@@ -9,5 +7,5 @@ public record EstablecimientoVinculoDto(
         String sector,
         String fhirBaseUrl,
         String idLocal,
-        LocalDate ultimaAtencion
+        String ultimaAtencion
 ) {}

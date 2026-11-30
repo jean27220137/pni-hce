@@ -87,7 +87,7 @@ public class MpiService {
                         v.getEstablecimiento().getSector().name(),
                         v.getEstablecimiento().getFhirBaseUrl(),
                         v.getIdLocal(),
-                        v.getUltimaAtencion()))
+                        v.getUltimaAtencion().toString()))
                 .toList();
 
         VinculoPacienteResponse response = new VinculoPacienteResponse(dni, dtos, "db");
