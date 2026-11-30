@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unsch.pnihce.audit.api.dto.AccesoResponse;
 import pe.edu.unsch.pnihce.audit.api.dto.EstadisticasResponse;
@@ -40,6 +41,7 @@ public class AuditController {
 
     /** AUD-RF-02: Listado paginado con filtros (desde/hasta/operacion/exitoso). */
     @GetMapping("/accesos")
+    @PreAuthorize("hasAnyRole('AUDITOR','ADMIN_PLATAFORMA')")
     public Map<String, Object> listar(
             @RequestParam(required = false) OffsetDateTime desde,
             @RequestParam(required = false) OffsetDateTime hasta,
@@ -72,6 +74,7 @@ public class AuditController {
 
     /** AUD-RF-03: Estadísticas globales para el dashboard. */
     @GetMapping("/estadisticas")
+    @PreAuthorize("isAuthenticated()")
     public EstadisticasResponse estadisticas() {
         long total = repo.count();
         OffsetDateTime inicioDia = LocalDate.now().atStartOfDay().atOffset(ZoneOffset.UTC);

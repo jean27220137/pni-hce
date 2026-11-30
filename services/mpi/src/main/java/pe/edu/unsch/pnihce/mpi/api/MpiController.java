@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -21,6 +22,7 @@ public class MpiController {
     private final MpiService mpiService;
 
     @PutMapping("/vinculos")
+    @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
     public ResponseEntity<Void> registrarVinculo(@Valid @RequestBody RegistrarVinculoRequest req) {
         boolean esNuevo = mpiService.registrarVinculo(req);
         if (esNuevo) {
@@ -34,6 +36,7 @@ public class MpiController {
     }
 
     @GetMapping("/pacientes/{dni}/establecimientos")
+    @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
     public ResponseEntity<VinculoPacienteResponse> buscarPaciente(
             @PathVariable
             @Pattern(regexp = "\\d{8}", message = "El DNI debe tener exactamente 8 dígitos")

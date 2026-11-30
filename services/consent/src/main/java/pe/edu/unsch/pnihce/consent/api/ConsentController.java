@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +25,7 @@ public class ConsentController {
     /** Consulta si el paciente tiene consentimiento activo. */
     @GetMapping("/pacientes/{dni}")
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
     public ResponseEntity<ConsentimientoResponse> consultar(
             @PathVariable
             @Pattern(regexp = "\\d{8}", message = "El DNI debe tener exactamente 8 dígitos")
@@ -37,6 +39,7 @@ public class ConsentController {
     /** Registra o actualiza el consentimiento (idempotente). */
     @PutMapping("/pacientes/{dni}")
     @Transactional
+    @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
     public ResponseEntity<ConsentimientoResponse> registrar(
             @PathVariable
             @Pattern(regexp = "\\d{8}", message = "El DNI debe tener exactamente 8 dígitos")
