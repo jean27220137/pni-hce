@@ -110,6 +110,15 @@ public class MpiService {
                 .toList();
     }
 
+    /** Estadísticas globales (alimenta el dashboard del portal). */
+    @Transactional(readOnly = true)
+    public MpiStatsResponse estadisticas() {
+        long estabs = establecimientoRepo.countByActivoTrue();
+        long pacientes = vinculoRepo.countDistinctDni();
+        long atenciones7d = vinculoRepo.countByUltimaAtencionAfter(java.time.LocalDate.now().minusDays(7));
+        return new MpiStatsResponse(estabs, pacientes, atenciones7d);
+    }
+
     /** MPI-RNF-03: nunca loggear DNI completo */
     static String mask(String dni) {
         if (dni == null || dni.length() < 4) return "****";

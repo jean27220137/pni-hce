@@ -21,7 +21,32 @@
       font-size: 1.1rem;
       letter-spacing: 2px;
     }
+
+    .hint {
+      font-size: .75rem;
+      color: var(--p-text-muted-color, #9ca3af);
+    }
+
+    .hint-error {
+      font-size: .75rem;
+      color: var(--p-red-500, #ef4444);
+      font-weight: 500;
+    }
   }
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.skeleton-card {
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  border-radius: .75rem;
+  padding: 1rem 1.25rem;
+  background: var(--p-content-background, #fff);
 }
 
 .resultados-header {
@@ -47,7 +72,7 @@
   border: 1px solid var(--p-surface-200, #e5e7eb);
   border-radius: .75rem;
   padding: 1rem 1.25rem;
-  background: #fff;
+  background: var(--p-content-background, #fff);
   box-shadow: 0 1px 3px rgba(0,0,0,.06);
   transition: box-shadow .15s;
 

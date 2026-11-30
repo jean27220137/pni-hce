@@ -27,6 +27,12 @@ export interface EstablecimientoDto {
   fhirBaseUrl: string;
 }
 
+export interface MpiStats {
+  establecimientosActivos: number;
+  pacientesIndexados: number;
+  atencionesUltimos7Dias: number;
+}
+
 const API = '/api/v1/mpi';
 
 @Injectable({ providedIn: 'root' })
@@ -39,5 +45,9 @@ export class MpiService {
 
   listarEstablecimientos(): Observable<EstablecimientoDto[]> {
     return this.http.get<EstablecimientoDto[]>(`${API}/establecimientos`);
+  }
+
+  stats(): Observable<MpiStats> {
+    return this.http.get<MpiStats>(`${API}/stats`);
   }
 }

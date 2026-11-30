@@ -12,4 +12,6 @@ public interface EstablecimientoRepository extends JpaRepository<Establecimiento
     Optional<Establecimiento> findByCodigoRenipress(String codigoRenipress);
 
     List<Establecimiento> findByActivoTrueOrderByNombre();
+
+    long countByActivoTrue();
 }

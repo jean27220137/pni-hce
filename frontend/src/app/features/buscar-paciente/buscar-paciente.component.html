@@ -10,16 +10,24 @@
       pInputText
       id="dni"
       type="text"
+      inputmode="numeric"
       maxlength="8"
       placeholder="12345678"
-      [(ngModel)]="dni"
+      [ngModel]="dni()"
+      (ngModelChange)="onDniInput($event)"
       (keydown.enter)="buscar()"
+      [class.p-invalid]="mostrarAvisoDni()"
     />
+    @if (mostrarAvisoDni()) {
+      <small class="hint-error">Debe tener 8 dígitos numéricos.</small>
+    } @else {
+      <small class="hint">{{ dni().length }}/8 dígitos</small>
+    }
   </div>
   <p-button
     label="Buscar"
     icon="pi pi-search"
-    [disabled]="estado() === 'loading'"
+    [disabled]="estado() === 'loading' || !dniValido()"
     (onClick)="buscar()"
   />
   @if (estado() !== 'idle') {
@@ -34,8 +42,16 @@
 </div>
 
 @if (estado() === 'loading') {
-  <div class="spinner-wrapper">
-    <p-progressspinner strokeWidth="4" />
+  <div class="skeleton-grid">
+    @for (i of [1,2,3]; track i) {
+      <div class="skeleton-card">
+        <p-skeleton height="1.4rem" width="60%" styleClass="mb-2" />
+        <p-skeleton height="1rem" width="40%" styleClass="mb-3" />
+        <p-skeleton height=".85rem" width="90%" styleClass="mb-1" />
+        <p-skeleton height=".85rem" width="80%" styleClass="mb-1" />
+        <p-skeleton height=".85rem" width="60%" />
+      </div>
+    }
   </div>
 }
 
@@ -46,7 +62,7 @@
 @if (estado() === 'ok' && resultado(); as res) {
   <div class="resultados-header">
     <h2>Resultados para DNI {{ res.dni }}</h2>
-    <span [class]="'fuente-badge fuente-' + res.fuente">
+    <span [class]="'fuente-badge fuente-' + res.fuente" [title]="'Datos servidos desde ' + (res.fuente === 'cache' ? 'Redis (caché)' : 'PostgreSQL')">
       <i [class]="res.fuente === 'cache' ? 'pi pi-bolt' : 'pi pi-database'"></i>
       {{ res.fuente === 'cache' ? 'Desde caché' : 'Desde base de datos' }}
     </span>

@@ -5,6 +5,9 @@
       PNI-HCE
     </a>
     <nav>
+      <a routerLink="/dashboard" routerLinkActive="active">
+        <i class="pi pi-th-large"></i> Panel
+      </a>
       <a routerLink="/buscar" routerLinkActive="active">
         <i class="pi pi-search"></i> Buscar Paciente
       </a>
@@ -14,8 +17,19 @@
       <a routerLink="/consentimiento" routerLinkActive="active">
         <i class="pi pi-shield"></i> Consentimiento
       </a>
+      <a routerLink="/auditoria" routerLinkActive="active">
+        <i class="pi pi-list"></i> Auditoría
+      </a>
     </nav>
     <span class="spacer"></span>
+    <button
+      type="button"
+      class="topbar-icon-btn"
+      (click)="toggleDark()"
+      [attr.aria-label]="darkMode() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      [title]="darkMode() ? 'Modo claro' : 'Modo oscuro'">
+      <i [class]="darkMode() ? 'pi pi-sun' : 'pi pi-moon'"></i>
+    </button>
     <span class="badge-sistema">Nodo Sur · Ayacucho</span>
   </header>
 
@@ -27,3 +41,6 @@
     PNI-HCE &mdash; Plataforma de Interoperabilidad de HCE &mdash; UNSCH 2026
   </footer>
 </div>
+
+<p-toast position="top-right" />
+<p-confirmDialog />

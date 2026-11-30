@@ -1,0 +1,73 @@
+<div class="page-header">
+  <h1>Auditoría de accesos</h1>
+  <p>Registro inmutable de accesos al sistema conforme a la Ley 29733 de Protección de Datos Personales.</p>
+</div>
+
+<section class="filtros">
+  <div class="filtro-campo">
+    <label>Desde</label>
+    <p-datepicker [(ngModel)]="fDesde" [showTime]="true" dateFormat="dd/mm/yy" placeholder="--/--/----" />
+  </div>
+  <div class="filtro-campo">
+    <label>Hasta</label>
+    <p-datepicker [(ngModel)]="fHasta" [showTime]="true" dateFormat="dd/mm/yy" placeholder="--/--/----" />
+  </div>
+  <div class="filtro-campo">
+    <label>Operación</label>
+    <p-select [(ngModel)]="fOperacion" [options]="operaciones" optionLabel="label" optionValue="value" placeholder="Todas" />
+  </div>
+  <div class="filtro-campo">
+    <label>Estado</label>
+    <p-select [(ngModel)]="fExitoso" [options]="estados" optionLabel="label" optionValue="value" placeholder="Todos" />
+  </div>
+  <div class="filtro-acciones">
+    <p-button label="Filtrar" icon="pi pi-filter" (onClick)="aplicarFiltros()" />
+    <p-button label="Limpiar" icon="pi pi-times" severity="secondary" [outlined]="true" (onClick)="limpiarFiltros()" />
+    <p-button label="Exportar CSV" icon="pi pi-download" severity="success" [text]="true" (onClick)="exportarCsv()" />
+  </div>
+</section>
+
+<p-table
+  [value]="accesos()"
+  [lazy]="true"
+  (onLazyLoad)="cargar($event)"
+  [paginator]="true"
+  [rows]="20"
+  [totalRecords]="total()"
+  [loading]="loading()"
+  [rowsPerPageOptions]="[10, 20, 50]"
+  styleClass="p-datatable-sm p-datatable-striped"
+  [responsive]="true">
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Fecha</th>
+      <th>DNI</th>
+      <th>Operación</th>
+      <th>Origen</th>
+      <th>RENIPRESS</th>
+      <th>Estado</th>
+      <th>Detalle</th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-a>
+    <tr>
+      <td>{{ a.creadoEn | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+      <td><code>{{ a.dniMasked }}</code></td>
+      <td>{{ a.operacion }}</td>
+      <td>{{ a.establecimientoOrigen ?? '—' }}</td>
+      <td>{{ a.renipressConsultado }}</td>
+      <td>
+        <p-tag [value]="a.exitoso ? 'Éxito' : 'Fallo'" [severity]="severidad(a.exitoso)" />
+      </td>
+      <td class="detalle-cell">{{ a.detalle ?? '—' }}</td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="7" class="empty-row">No se encontraron accesos con los filtros aplicados.</td>
+    </tr>
+  </ng-template>
+</p-table>

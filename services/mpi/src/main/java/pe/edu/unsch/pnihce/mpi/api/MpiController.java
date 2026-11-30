@@ -45,4 +45,9 @@ public class MpiController {
     public ResponseEntity<List<EstablecimientoDto>> listarEstablecimientos() {
         return ResponseEntity.ok(mpiService.listarEstablecimientosActivos());
     }
+
+    @GetMapping("/stats")
+    public ResponseEntity<MpiStatsResponse> stats() {
+        return ResponseEntity.ok(mpiService.estadisticas());
+    }
 }

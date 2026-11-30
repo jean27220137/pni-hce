@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'buscar', pathMatch: 'full' },
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  {
+    path: 'dashboard',
+    loadComponent: () =>
+      import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
+  },
   {
     path: 'buscar',
     loadComponent: () =>
@@ -21,5 +26,10 @@ export const routes: Routes = [
     path: 'consentimiento',
     loadComponent: () =>
       import('./features/registrar-consentimiento/registrar-consentimiento.component').then(m => m.RegistrarConsentimientoComponent)
+  },
+  {
+    path: 'auditoria',
+    loadComponent: () =>
+      import('./features/auditoria/auditoria.component').then(m => m.AuditoriaComponent)
   }
 ];
