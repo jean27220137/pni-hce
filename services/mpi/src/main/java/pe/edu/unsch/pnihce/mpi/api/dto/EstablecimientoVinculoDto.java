@@ -1,5 +1,7 @@
 package pe.edu.unsch.pnihce.mpi.api.dto;
 
+import java.io.Serializable;
+
 public record EstablecimientoVinculoDto(
         String codigoRenipress,
         String nombre,
@@ -8,4 +10,4 @@ public record EstablecimientoVinculoDto(
         String fhirBaseUrl,
         String idLocal,
         String ultimaAtencion
-) {}
+) implements Serializable {}
