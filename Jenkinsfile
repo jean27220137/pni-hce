@@ -85,8 +85,8 @@ pipeline {
     stage('Despliegue a producción') {
       when { branch 'main' }
       steps {
-        input message: '¿Desplegar a producción en AWS?', ok: 'Desplegar'
-        echo 'Pendiente: script de despliegue a EC2 (infra/deploy/deploy-prod.sh)'
+        input message: '¿Desplegar a producción en Azure Container Apps?', ok: 'Desplegar'
+        echo 'Pendiente: script de despliegue a Azure Container Apps (infra/deploy/deploy-azure.sh)'
       }
     }
   }
