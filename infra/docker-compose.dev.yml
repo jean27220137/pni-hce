@@ -31,6 +31,26 @@ services:
       interval: 5s
       retries: 10
 
+  # ── Identity provider (OAuth2 / OIDC) ───────────────────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin_dev
+      KC_DB: dev-mem
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/realm-pni-hce.json:/opt/keycloak/data/import/realm-pni-hce.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 && echo -e 'GET /realms/pni-hce/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | head -1 | grep -q 200"]
+      interval: 10s
+      retries: 20
+      start_period: 40s
+
   # ── Simuladores de establecimientos ─────────────────────────────────────────
   posta-adapter:
     build:

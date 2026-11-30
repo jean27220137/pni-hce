@@ -52,5 +52,29 @@ Detalle y reflexiones por sprint en `docs/metodologia/scrum.md`.
 - Cada microservicio reporta cobertura JaCoCo a Sonar con `projectKey=pni-hce-<servicio>`.
 - `main` requiere aprobación manual para desplegar.
 
+## Observabilidad y monitoreo
+
+### En desarrollo (local)
+- **Actuator** expuesto en `/actuator/health` y `/actuator/metrics` de cada servicio.
+- **Micrometer** envía métricas en formato Prometheus.
+- **Logs estructurados** por servicio con MDC: `service`, `trace-id`, `dni_masked`.
+
+### En la nube (Azure Container Apps)
+- **Azure Monitor**: métricas nativas por Container App (CPU, memoria, requests/s, latencia p50/p95/p99, réplicas activas).
+- **Log Analytics**: logs centralizados con KQL para filtrar por servicio, trace o nivel.
+- **Application Insights** (opcional): traces distribuidos end-to-end entre MPI → Audit → Consent.
+
+### Pruebas de carga (k6)
+- Scripts en `tests/load/` apuntan por defecto a `localhost` (perfil `dev`) o a `https://pnihce.xyz` (perfil `prod`).
+- Durante un k6 contra cloud, el Azure Monitor muestra **en vivo**:
+  - Escalado automático de réplicas por servicio (ej. MPI pasa de 1 → 5 bajo carga).
+  - CPU/memoria por réplica.
+  - Tasa de éxito vs errores 5xx.
+- Métricas de k6 (requests/s, p95, errores) opcionalmente se envían a **Grafana + InfluxDB** levantados en Docker local, para capturar gráficas para el informe.
+
+### Firma digital y auditoría (compliance)
+- **Ley 30024**: los Bundles FHIR se firman con JWS RS256; el Gateway verifica al recibir.
+- **Ley 29733**: el servicio Audit registra cada acceso con DNI enmascarado; endpoint `GET /api/v1/audit/accesos` permite auditoría consultable desde el portal.
+
 ## Fuera de alcance del prototipo (solo proyección en el informe)
 Kafka, Kubernetes, AKS, nodos regionales adicionales al nodo Sur, chatbot con IA.
