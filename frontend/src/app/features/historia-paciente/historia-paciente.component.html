@@ -36,6 +36,19 @@
             @if (!est.disponible) {
               <p-tag value="No disponible" severity="secondary" />
             }
+            @if (est.firma; as f) {
+              @if (f.valida) {
+                <span class="firma-badge firma-valida" title="Certificado digital verificado contra la CA de confianza">
+                  <i class="pi pi-verified"></i>
+                  Firmado por {{ f.firmanteNombre }} (CMP {{ f.firmanteCmp }})
+                </span>
+              } @else {
+                <span class="firma-badge firma-invalida" [title]="f.motivo">
+                  <i class="pi pi-exclamation-triangle"></i>
+                  Firma inválida
+                </span>
+              }
+            }
           </div>
         </ng-template>
 
@@ -56,6 +69,23 @@
                   }
                 </ul>
               </div>
+            }
+
+            @if (est.firma && est.firma.valida) {
+              <details class="firma-detalle">
+                <summary><i class="pi pi-shield"></i> Detalle del certificado digital</summary>
+                <ul>
+                  <li><strong>Firmante:</strong> {{ est.firma.firmanteNombre }}</li>
+                  <li><strong>CMP:</strong> {{ est.firma.firmanteCmp }}</li>
+                  <li><strong>Establecimiento emisor:</strong> {{ est.firma.firmanteEstablecimiento }}</li>
+                  <li><strong>Certificado válido hasta:</strong> {{ est.firma.certificadoValidoHasta }}</li>
+                  <li><strong>Serial:</strong> <code>{{ est.firma.certificadoSerial }}</code></li>
+                </ul>
+                <small>
+                  Firma JWS RS256 verificada contra la CA de desarrollo PNI-HCE
+                  (en producción: cadena ECEP-RENIEC vía Firma Perú).
+                </small>
+              </details>
             }
           </div>
         }

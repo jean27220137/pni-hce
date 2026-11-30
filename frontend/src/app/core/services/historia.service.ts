@@ -2,6 +2,16 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+export interface FirmaInfo {
+  valida: boolean;
+  motivo: string;
+  firmanteNombre: string | null;
+  firmanteCmp: string | null;
+  firmanteEstablecimiento: string | null;
+  certificadoValidoHasta: string | null;
+  certificadoSerial: string | null;
+}
+
 export interface EstablecimientoResumen {
   codigoRenipress: string;
   nombre: string;
@@ -10,6 +20,7 @@ export interface EstablecimientoResumen {
   ultimaAtencion: string;
   disponible: boolean;
   resumenFhir: Record<string, unknown> | null;
+  firma: FirmaInfo | null;
 }
 
 export interface HistoriaResponse {

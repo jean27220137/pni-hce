@@ -91,6 +91,54 @@ html.app-dark body {
 
     i { font-size: 1.05rem; }
   }
+
+  .usuario-box {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    background: rgba(255,255,255,.12);
+    padding: .3rem .5rem .3rem .7rem;
+    border-radius: 999px;
+
+    > i { font-size: 1.1rem; }
+  }
+
+  .usuario-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+
+    .usuario-nombre {
+      font-size: .82rem;
+      font-weight: 600;
+    }
+    .usuario-rol {
+      font-size: .68rem;
+      opacity: .85;
+      letter-spacing: .3px;
+    }
+  }
+}
+
+.bienvenida {
+  max-width: 600px;
+  margin: 4rem auto;
+  text-align: center;
+  padding: 2rem;
+  background: var(--p-content-background, #fff);
+  border: 1px solid var(--p-content-border-color, #e5e7eb);
+  border-radius: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+
+  h1 {
+    font-size: 1.4rem;
+    margin: 1rem 0 .5rem;
+  }
+
+  p {
+    color: var(--p-text-muted-color, #6b7280);
+    margin-bottom: 1.5rem;
+  }
 }
 
 .layout-main {
