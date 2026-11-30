@@ -3,6 +3,8 @@ package pe.edu.unsch.pnihce.mpi.domain;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -16,7 +18,8 @@ import java.util.UUID;
 public class VinculoPaciente {
 
     @Id
-    @Column(columnDefinition = "char(8)")
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(length = 8)
     private String dni;
 
     @Id
