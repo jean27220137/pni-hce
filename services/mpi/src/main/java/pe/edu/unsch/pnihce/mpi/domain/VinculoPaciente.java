@@ -16,7 +16,7 @@ import java.util.UUID;
 public class VinculoPaciente {
 
     @Id
-    @Column(length = 8)
+    @Column(columnDefinition = "char(8)")
     private String dni;
 
     @Id

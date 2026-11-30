@@ -17,7 +17,7 @@ public class Consentimiento {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "dni_hash", nullable = false, unique = true, length = 64)
+    @Column(name = "dni_hash", nullable = false, unique = true, columnDefinition = "char(64)")
     private String dniHash;
 
     @Enumerated(EnumType.STRING)
