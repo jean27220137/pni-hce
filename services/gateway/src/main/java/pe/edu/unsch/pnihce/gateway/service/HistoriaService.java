@@ -44,7 +44,13 @@ public class HistoriaService {
                             .defaultIfEmpty(new HistoriaResponse.EstablecimientoResumen(
                                 est.codigoRenipress(), est.nombre(), est.tipo(), est.sector(),
                                 est.ultimaAtencion(), false, null, null))
-                            .doOnNext(r -> auditClient.registrar(dniMasked, est.codigoRenipress(), r.disponible()))
+                            .doOnNext(r -> {
+                                try {
+                                    auditClient.registrar(dniMasked, est.codigoRenipress(), r.disponible());
+                                } catch (Exception ex) {
+                                    log.warn("Audit no pudo registrar acceso (fire-and-forget): {}", ex.getMessage());
+                                }
+                            })
                         )
                         .collectList()
                         .map(lista -> new HistoriaResponse(dni, lista))
