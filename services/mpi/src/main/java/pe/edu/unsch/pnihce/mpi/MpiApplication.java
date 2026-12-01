@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 // Punto de entrada del microservicio MPI (Master Patient Index).
 // Expone /api/v1/mpi/* y publica métricas Micrometer para Azure Monitor.
+// RF: MPI-RF-01..06 (ver docs/sprints/sprint-1/spec-mpi.md).
 @SpringBootApplication
 public class MpiApplication {
 
