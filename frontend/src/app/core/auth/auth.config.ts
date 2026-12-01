@@ -1,12 +1,17 @@
 import { AuthConfig } from 'angular-oauth2-oidc';
 
+const isProd = window.location.hostname !== 'localhost';
+const kcIssuer = isProd
+  ? 'https://keycloak.orangesmoke-13750eaa.brazilsouth.azurecontainerapps.io/realms/pni-hce'
+  : 'http://localhost:8180/realms/pni-hce';
+
 export const authConfig: AuthConfig = {
-  issuer: 'http://localhost:8180/realms/pni-hce',
+  issuer: kcIssuer,
   redirectUri: window.location.origin,
   clientId: 'pnihce-portal',
   responseType: 'code',
-  scope: 'openid profile email',
+  scope: 'openid roles-pni',
   showDebugInformation: false,
-  requireHttps: false,                // en producción: true
+  requireHttps: isProd,
   strictDiscoveryDocumentValidation: false
 };
