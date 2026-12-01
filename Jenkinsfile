@@ -115,7 +115,9 @@ pipeline {
             def nombre = svc.tokenize('/').last()
             dir(svc) {
               withSonarQubeEnv('sonarqube') {
-                sh """mvn -B -ntp sonar:sonar \
+                // Coordenadas completas del plugin: Maven no resuelve 'sonar:sonar'
+                // como prefix corto si el plugin no está en el pom ni en settings.xml.
+                sh """mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
                   -Dsonar.projectKey=pni-hce-${nombre} \
                   -Dsonar.projectName='PNI-HCE ${nombre}' \
                   -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml"""
