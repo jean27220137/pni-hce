@@ -22,6 +22,8 @@ dist/
 *.pem
 *.p12
 *.key
+.azure-*.txt
+.azure-*.json
 
 # SO
 .DS_Store

@@ -1,6 +1,7 @@
 // Pipeline de PNI-HCE
-// feature/* y develop: build, tests, cobertura, SonarQube y Quality Gate
-// main: además, despliegue a producción con aprobación manual
+// - feature/* y develop: build, tests, cobertura, SonarQube y Quality Gate (NO deploy)
+// - main: además, despliegue a Azure Container Apps con aprobación manual
+// - Smart deploy: detecta qué carpetas cambiaron en el commit y despliega solo esos componentes
 
 pipeline {
   agent any
@@ -8,7 +9,7 @@ pipeline {
   options {
     timestamps()
     buildDiscarder(logRotator(numToKeepStr: '10'))
-    timeout(time: 30, unit: 'MINUTES')
+    timeout(time: 45, unit: 'MINUTES')
   }
 
   triggers {
@@ -17,8 +18,12 @@ pipeline {
   }
 
   environment {
-    // Servicios Java que ya tienen pom.xml (se detectan solos)
-    SERVICIOS = 'services/mpi services/consent services/audit services/gateway'
+    // Infra Azure
+    ACR_NAME               = 'acrpnihce9890'
+    RG_NAME                = 'rg-pnihce'
+    AZURE_SUBSCRIPTION_ID  = 'c1fc9614-73c0-40c4-9496-ad630b7c15da'
+    // Tag de imagen = SHA corto del commit (se llena en 'Checkout')
+    IMAGE_TAG              = ''
   }
 
   stages {
@@ -26,24 +31,73 @@ pipeline {
     stage('Checkout') {
       steps {
         checkout scm
-        sh 'git log -1 --oneline'
+        script {
+          env.IMAGE_TAG = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+          echo "Commit: ${env.IMAGE_TAG}"
+          sh 'git log -1 --oneline'
+        }
+      }
+    }
+
+    stage('Detectar cambios') {
+      steps {
+        script {
+          // Carpeta → componente desplegable
+          def componentes = [
+            'services/mpi'      : 'mpi',
+            'services/audit'    : 'audit',
+            'services/consent'  : 'consent',
+            'services/gateway'  : 'gateway',
+            'simulators/reniec' : 'sim-reniec',
+            'simulators/cmp'    : 'sim-cmp',
+            'simulators/posta'  : 'sim-posta',
+            'simulators/clinica': 'sim-clinica',
+            'frontend'          : 'frontend'
+          ]
+
+          // Si no hay commit anterior (build inicial), tratamos todo como cambiado
+          def previo = sh(script: 'git rev-parse HEAD~1 2>/dev/null || echo ""', returnStdout: true).trim()
+          def archivos = []
+          if (previo) {
+            archivos = sh(script: "git diff --name-only ${previo} HEAD", returnStdout: true).trim().split('\n') as List
+          }
+          echo "Archivos modificados en el commit: ${archivos.size()}"
+
+          def afectados = [] as Set
+          if (!previo || archivos.contains('commons/firma')) {
+            // Un cambio en commons/* afecta a todos los que lo consumen → se despliega todo
+            afectados.addAll(componentes.values())
+          } else {
+            componentes.each { ruta, comp ->
+              if (archivos.any { it.startsWith(ruta + '/') }) {
+                afectados << comp
+              }
+            }
+          }
+
+          env.COMPONENTES_AFECTADOS = afectados.join(',')
+          // Los servicios con pom.xml que hay que buildear y escanear con Sonar
+          def mavenPaths = componentes.findAll { ruta, comp ->
+            (ruta.startsWith('services/') || ruta.startsWith('simulators/')) && afectados.contains(comp)
+          }.collect { ruta, comp -> ruta }
+          env.MAVEN_PATHS = mavenPaths.join(',')
+
+          echo "Componentes afectados: ${env.COMPONENTES_AFECTADOS ?: '(ninguno)'}"
+          echo "Paths Maven a buildear: ${env.MAVEN_PATHS ?: '(ninguno)'}"
+        }
       }
     }
 
     stage('Build y tests') {
+      when { expression { env.MAVEN_PATHS?.trim() } }
       steps {
         script {
-          def conPom = env.SERVICIOS.split(' ').findAll { fileExists("${it}/pom.xml") }
-          if (conPom.isEmpty()) {
-            echo 'Aún no hay servicios con pom.xml; se omite esta etapa.'
-          }
-          conPom.each { svc ->
+          env.MAVEN_PATHS.split(',').each { svc ->
             dir(svc) {
               // verify = compila + tests unitarios e integración + reporte JaCoCo
               sh 'mvn -B -ntp clean verify'
             }
           }
-          env.SERVICIOS_CON_POM = conPom.join(' ')
         }
       }
       post {
@@ -54,10 +108,10 @@ pipeline {
     }
 
     stage('Análisis SonarQube') {
-      when { expression { env.SERVICIOS_CON_POM?.trim() } }
+      when { expression { env.MAVEN_PATHS?.trim() } }
       steps {
         script {
-          env.SERVICIOS_CON_POM.split(' ').each { svc ->
+          env.MAVEN_PATHS.split(',').each { svc ->
             def nombre = svc.tokenize('/').last()
             dir(svc) {
               withSonarQubeEnv('sonarqube') {
@@ -73,26 +127,43 @@ pipeline {
     }
 
     stage('Quality Gate') {
-      when { expression { env.SERVICIOS_CON_POM?.trim() } }
+      when { expression { env.MAVEN_PATHS?.trim() } }
       steps {
         timeout(time: 5, unit: 'MINUTES') {
-          // Detiene el pipeline si el Quality Gate falla (cobertura, bugs, vulnerabilidades)
-          waitForQualityGate abortPipeline: true
+          // SonarQube 10+ bloquea webhooks a direcciones privadas (SSRF protection),
+          // así que usamos polling: con credentialsId el plugin consulta el servidor
+          // periódicamente en vez de esperar un webhook entrante.
+          waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
         }
       }
     }
 
-    stage('Despliegue a producción') {
-      when { branch 'main' }
+    stage('Desplegar a Azure') {
+      when {
+        allOf {
+          branch 'main'
+          expression { env.COMPONENTES_AFECTADOS?.trim() }
+        }
+      }
       steps {
-        input message: '¿Desplegar a producción en Azure Container Apps?', ok: 'Desplegar'
-        echo 'Pendiente: script de despliegue a Azure Container Apps (infra/deploy/deploy-azure.sh)'
+        input message: "¿Desplegar [${env.COMPONENTES_AFECTADOS}] a Azure Container Apps?", ok: 'Desplegar'
+        withCredentials([
+          string(credentialsId: 'azure-sp-app-id',   variable: 'AZURE_SP_APP_ID'),
+          string(credentialsId: 'azure-sp-password', variable: 'AZURE_SP_PASSWORD'),
+          string(credentialsId: 'azure-tenant-id',   variable: 'AZURE_TENANT_ID')
+        ]) {
+          script {
+            env.COMPONENTES_AFECTADOS.split(',').each { comp ->
+              sh "bash infra/deploy/deploy-azure.sh ${comp} ${env.IMAGE_TAG}"
+            }
+          }
+        }
       }
     }
   }
 
   post {
-    success { echo 'Pipeline OK' }
+    success { echo "Pipeline OK — tag ${env.IMAGE_TAG}" }
     failure { echo 'Pipeline falló: revisar etapa en rojo' }
   }
 }
