@@ -21,11 +21,20 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       JAVA_OPTS: "-Xmx1g"
+      # Testcontainers en Docker-outside-of-Docker:
+      # el contenedor de Postgres/Redis se levanta en el host, no en Jenkins,
+      # así que los tests deben resolver sus puertos contra host.docker.internal.
+      TESTCONTAINERS_HOST_OVERRIDE: "host.docker.internal"
+      DOCKER_HOST: "unix:///var/run/docker.sock"
     # 'group_add' permite que el usuario 'jenkins' (uid 1000) pueda escribir en docker.sock.
     # En Linux host, el GID del grupo 'docker' suele ser 999; en Docker Desktop (Mac/Win)
     # el socket está mapeado con permisos que el grupo docker del contenedor cubre.
     group_add:
       - "999"
+    # Hace que 'host.docker.internal' resuelva al host Docker también en Linux
+    # (en Docker Desktop Windows/Mac ya lo hace sin esto, pero no estorba).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - sonarqube
 
