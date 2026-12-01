@@ -2,16 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/pni-hce.iml"
-              filepath="$PROJECT_DIR$/pni-hce.iml" />
-      <module fileurl="file://$PROJECT_DIR$/services/mpi/mpi.iml"
-              filepath="$PROJECT_DIR$/services/mpi/mpi.iml" />
-      <module fileurl="file://$PROJECT_DIR$/services/consent/consent.iml"
-              filepath="$PROJECT_DIR$/services/consent/consent.iml" />
-      <module fileurl="file://$PROJECT_DIR$/services/audit/audit.iml"
-              filepath="$PROJECT_DIR$/services/audit/audit.iml" />
-      <module fileurl="file://$PROJECT_DIR$/services/gateway/gateway.iml"
-              filepath="$PROJECT_DIR$/services/gateway/gateway.iml" />
+      <module fileurl="file://$PROJECT_DIR$/pni-hce.iml" filepath="$PROJECT_DIR$/pni-hce.iml" />
     </modules>
   </component>
 </project>
