@@ -55,28 +55,44 @@ pipeline {
             'frontend'          : 'frontend'
           ]
 
-          // Si no hay commit anterior (build inicial), tratamos todo como cambiado
-          def previo = sh(script: 'git rev-parse HEAD~1 2>/dev/null || echo ""', returnStdout: true).trim()
+          // Comparar contra el commit de la última build EXITOSA (no contra HEAD~1),
+          // así una re-ejecución sobre el mismo commit no vuelve a disparar el pipeline
+          // y una build con 2 commits detecta todos los cambios acumulados.
+          def commitAnterior = env.GIT_PREVIOUS_SUCCESSFUL_COMMIT ?: ''
+          def commitActual   = env.GIT_COMMIT ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+          echo "Commit actual:   ${commitActual}"
+          echo "Commit anterior: ${commitAnterior ?: '(ninguno, primera build)'}"
+
           def archivos = []
-          if (previo) {
-            archivos = sh(script: "git diff --name-only ${previo} HEAD", returnStdout: true).trim().split('\n') as List
+          if (!commitAnterior) {
+            // Primera build de esta rama: tratamos todo como cambiado
+            echo "Primera build: se consideran todos los componentes afectados"
+          } else if (commitAnterior == commitActual) {
+            // Misma revisión que la última build exitosa → nada que hacer
+            echo "Mismo commit que la última build exitosa; no hay cambios por procesar"
+          } else {
+            archivos = sh(script: "git diff --name-only ${commitAnterior} ${commitActual}",
+                          returnStdout: true).trim().split('\n') as List
+            echo "Archivos modificados (${archivos.size()}): ${archivos.join(', ')}"
           }
-          echo "Archivos modificados en el commit: ${archivos.size()}"
 
           def afectados = [] as Set
-          if (!previo || archivos.contains('commons/firma')) {
-            // Un cambio en commons/* afecta a todos los que lo consumen → se despliega todo
+          if (!commitAnterior) {
             afectados.addAll(componentes.values())
-          } else {
-            componentes.each { ruta, comp ->
-              if (archivos.any { it.startsWith(ruta + '/') }) {
-                afectados << comp
+          } else if (commitAnterior != commitActual) {
+            // Cambios en commons/firma afectan a todos los consumidores
+            if (archivos.any { it.startsWith('commons/firma/') }) {
+              afectados.addAll(componentes.values())
+            } else {
+              componentes.each { ruta, comp ->
+                if (archivos.any { it.startsWith(ruta + '/') }) {
+                  afectados << comp
+                }
               }
             }
           }
 
           env.COMPONENTES_AFECTADOS = afectados.join(',')
-          // Los servicios con pom.xml que hay que buildear y escanear con Sonar
           def mavenPaths = componentes.findAll { ruta, comp ->
             (ruta.startsWith('services/') || ruta.startsWith('simulators/')) && afectados.contains(comp)
           }.collect { ruta, comp -> ruta }
@@ -141,10 +157,11 @@ pipeline {
     }
 
     stage('Desplegar a Azure') {
+      // Importante: 'branch' directive puede no estar disponible en builds
+      // disparados fuera de multibranch; usamos BRANCH_NAME explícito.
       when {
-        allOf {
-          branch 'main'
-          expression { env.COMPONENTES_AFECTADOS?.trim() }
+        expression {
+          (env.BRANCH_NAME == 'main') && env.COMPONENTES_AFECTADOS?.trim()
         }
       }
       steps {
