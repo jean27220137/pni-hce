@@ -58,18 +58,29 @@ pipeline {
           // Comparar contra el commit de la última build EXITOSA (no contra HEAD~1),
           // así una re-ejecución sobre el mismo commit no vuelve a disparar el pipeline
           // y una build con 2 commits detecta todos los cambios acumulados.
+          // Si no hay commit anterior (primera build de la rama), usamos solo el
+          // último commit (git show HEAD) para no reconstruir todo el repo.
           def commitAnterior = env.GIT_PREVIOUS_SUCCESSFUL_COMMIT ?: ''
           def commitActual   = env.GIT_COMMIT ?: sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
           echo "Commit actual:   ${commitActual}"
           echo "Commit anterior: ${commitAnterior ?: '(ninguno, primera build)'}"
 
           def archivos = []
-          if (!commitAnterior) {
-            // Primera build de esta rama: tratamos todo como cambiado
-            echo "Primera build: se consideran todos los componentes afectados"
-          } else if (commitAnterior == commitActual) {
-            // Misma revisión que la última build exitosa → nada que hacer
+          if (commitAnterior == commitActual) {
             echo "Mismo commit que la última build exitosa; no hay cambios por procesar"
+          } else if (!commitAnterior) {
+            // Primera build de esta rama. Dos casos:
+            //  - commit normal: 'git show --name-only HEAD' basta.
+            //  - commit de merge (típico al mergear develop → main): 'git show' sin -m
+            //    devuelve vacío; usamos 'git log HEAD^1..HEAD' para listar TODOS los archivos
+            //    que entraron con la rama mergeada (equivale a "lo nuevo vs lo anterior en main").
+            def esMerge = sh(script: "git rev-parse ${commitActual}^2 >/dev/null 2>&1 && echo yes || echo no",
+                             returnStdout: true).trim() == 'yes'
+            def cmd = esMerge
+              ? "git log --name-only --pretty=format: ${commitActual}^1..${commitActual} | sort -u | awk NF"
+              : "git show --no-patch --format='' --name-only ${commitActual} | awk NF"
+            archivos = sh(script: cmd, returnStdout: true).trim().split('\n') as List
+            echo "Primera build (${esMerge ? 'merge' : 'commit normal'}) — archivos (${archivos.size()}): ${archivos.join(', ')}"
           } else {
             archivos = sh(script: "git diff --name-only ${commitAnterior} ${commitActual}",
                           returnStdout: true).trim().split('\n') as List
@@ -77,9 +88,7 @@ pipeline {
           }
 
           def afectados = [] as Set
-          if (!commitAnterior) {
-            afectados.addAll(componentes.values())
-          } else if (commitAnterior != commitActual) {
+          if (archivos && commitAnterior != commitActual) {
             // Cambios en commons/firma afectan a todos los consumidores
             if (archivos.any { it.startsWith('commons/firma/') }) {
               afectados.addAll(componentes.values())
@@ -105,20 +114,36 @@ pipeline {
     }
 
     stage('Build y tests') {
-      when { expression { env.MAVEN_PATHS?.trim() } }
-      steps {
-        script {
-          env.MAVEN_PATHS.split(',').each { svc ->
-            dir(svc) {
-              // verify = compila + tests unitarios e integración + reporte JaCoCo
-              sh 'mvn -B -ntp clean verify'
+      when { expression { env.MAVEN_PATHS?.trim() || env.COMPONENTES_AFECTADOS?.contains('frontend') } }
+      parallel {
+        stage('Java (mvn verify)') {
+          when { expression { env.MAVEN_PATHS?.trim() } }
+          steps {
+            script {
+              env.MAVEN_PATHS.split(',').each { svc ->
+                dir(svc) {
+                  // verify = compila + tests unitarios e integración + reporte JaCoCo
+                  sh 'mvn -B -ntp clean verify'
+                }
+              }
+            }
+          }
+          post {
+            always {
+              junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml, **/target/failsafe-reports/*.xml'
             }
           }
         }
-      }
-      post {
-        always {
-          junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml, **/target/failsafe-reports/*.xml'
+        stage('Frontend (npm build)') {
+          when { expression { env.COMPONENTES_AFECTADOS?.split(',')?.contains('frontend') } }
+          steps {
+            dir('frontend') {
+              // --legacy-peer-deps porque el lockfile mezcla versiones Angular 20/22;
+              // production build genera dist/pni-hce-portal/browser (lo que consume el Dockerfile).
+              sh 'npm ci --legacy-peer-deps || npm install --legacy-peer-deps'
+              sh 'npm run build -- --configuration production'
+            }
+          }
         }
       }
     }

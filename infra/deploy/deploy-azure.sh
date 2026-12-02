@@ -56,15 +56,17 @@ az login --service-principal \
 az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 
 echo "==> [2/5] Build de imagen $IMAGEN desde $CONTEXT"
-# Para microservicios Java: el Dockerfile espera target/*.jar pre-construido.
-# Si el jar no existe (caso raro, p. ej. simulador cuyo pom no fue parte del change-set),
-# lo compilamos aquí para no romper el pipeline.
+# Java (services/simulators): el Dockerfile espera target/*.jar.
+# Si no existe (caso raro, p. ej. módulo no tocado por mvn verify), lo compilamos aquí.
 if [[ "$CONTEXT" == services/* || "$CONTEXT" == simulators/* ]]; then
   if ! ls "$CONTEXT"/target/*.jar >/dev/null 2>&1; then
     echo "   (no hay jar previo, ejecutando mvn package)"
     (cd "$CONTEXT" && mvn -B -ntp -DskipTests package)
   fi
 fi
+# Frontend: el Dockerfile tiene build stage multi-stage (node → nginx), así que si
+# dist/ no existe no hay problema — el COPY --from=build se encarga. Solo cuidamos
+# que node_modules exista en el contexto si corrimos npm fuera (en el pipeline Jenkins).
 docker build -t "$IMAGEN" "$CONTEXT"
 
 echo "==> [3/5] Login al ACR"
