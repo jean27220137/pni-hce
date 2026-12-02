@@ -22,8 +22,9 @@ pipeline {
     ACR_NAME               = 'acrpnihce9890'
     RG_NAME                = 'rg-pnihce'
     AZURE_SUBSCRIPTION_ID  = 'c1fc9614-73c0-40c4-9496-ad630b7c15da'
-    // Tag de imagen = SHA corto del commit (se llena en 'Checkout')
-    IMAGE_TAG              = ''
+    // IMAGE_TAG se setea dinámicamente en 'Checkout' con env.IMAGE_TAG.
+    // No lo declaramos aquí porque el bloque 'environment' se evalúa en cada stage
+    // y sobreescribiría el valor establecido en el script de Checkout.
   }
 
   stages {
@@ -79,7 +80,15 @@ pipeline {
 
           def afectados = [] as Set
           if (primeraBuild) {
-            afectados.addAll(componentes.values())
+            // En primera build de una rama, construimos los servicios principales
+            // (microservicios Java + frontend). Los simuladores requieren PKI que
+            // vive en .gitignore, así que solo se redesplegarán si un commit futuro
+            // los toca explícitamente.
+            componentes.each { ruta, comp ->
+              if (!ruta.startsWith('simulators/')) {
+                afectados << comp
+              }
+            }
           } else if (archivos && commitAnterior != commitActual) {
             // Cambios en commons/firma afectan a todos los consumidores
             if (archivos.any { it.startsWith('commons/firma/') }) {
