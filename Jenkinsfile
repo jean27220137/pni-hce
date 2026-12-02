@@ -133,10 +133,14 @@ pipeline {
               withSonarQubeEnv('sonarqube') {
                 // Coordenadas completas del plugin: Maven no resuelve 'sonar:sonar'
                 // como prefix corto si el plugin no está en el pom ni en settings.xml.
+                // sonar.qualitygate.wait=true hace que Maven mismo espere al QG
+                // (más confiable que el polling asíncrono de waitForQualityGate).
                 sh """mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
                   -Dsonar.projectKey=pni-hce-${nombre} \
                   -Dsonar.projectName='PNI-HCE ${nombre}' \
-                  -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml"""
+                  -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml \
+                  -Dsonar.qualitygate.wait=true \
+                  -Dsonar.qualitygate.timeout=300"""
               }
             }
           }
@@ -144,17 +148,9 @@ pipeline {
       }
     }
 
-    stage('Quality Gate') {
-      when { expression { env.MAVEN_PATHS?.trim() } }
-      steps {
-        timeout(time: 5, unit: 'MINUTES') {
-          // SonarQube 10+ bloquea webhooks a direcciones privadas (SSRF protection),
-          // así que usamos polling: con credentialsId el plugin consulta el servidor
-          // periódicamente en vez de esperar un webhook entrante.
-          waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
-        }
-      }
-    }
+    // El Quality Gate lo evalúa Maven mismo en el stage anterior (sonar.qualitygate.wait=true):
+    // si el QG falla, 'mvn sonar:sonar' retorna error y el pipeline se detiene ahí.
+    // No necesitamos un stage separado con waitForQualityGate (que tenía problemas de polling).
 
     stage('Desplegar a Azure') {
       // Importante: 'branch' directive puede no estar disponible en builds
