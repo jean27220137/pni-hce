@@ -66,21 +66,11 @@ pipeline {
           echo "Commit anterior: ${commitAnterior ?: '(ninguno, primera build)'}"
 
           def archivos = []
+          def primeraBuild = !commitAnterior
           if (commitAnterior == commitActual) {
             echo "Mismo commit que la última build exitosa; no hay cambios por procesar"
-          } else if (!commitAnterior) {
-            // Primera build de esta rama. Dos casos:
-            //  - commit normal: 'git show --name-only HEAD' basta.
-            //  - commit de merge (típico al mergear develop → main): 'git show' sin -m
-            //    devuelve vacío; usamos 'git log HEAD^1..HEAD' para listar TODOS los archivos
-            //    que entraron con la rama mergeada (equivale a "lo nuevo vs lo anterior en main").
-            def esMerge = sh(script: "git rev-parse ${commitActual}^2 >/dev/null 2>&1 && echo yes || echo no",
-                             returnStdout: true).trim() == 'yes'
-            def cmd = esMerge
-              ? "git log --name-only --pretty=format: ${commitActual}^1..${commitActual} | sort -u | awk NF"
-              : "git show --no-patch --format='' --name-only ${commitActual} | awk NF"
-            archivos = sh(script: cmd, returnStdout: true).trim().split('\n') as List
-            echo "Primera build (${esMerge ? 'merge' : 'commit normal'}) — archivos (${archivos.size()}): ${archivos.join(', ')}"
+          } else if (primeraBuild) {
+            echo "Primera build exitosa en esta rama: se consideran TODOS los componentes afectados"
           } else {
             archivos = sh(script: "git diff --name-only ${commitAnterior} ${commitActual}",
                           returnStdout: true).trim().split('\n') as List
@@ -88,7 +78,9 @@ pipeline {
           }
 
           def afectados = [] as Set
-          if (archivos && commitAnterior != commitActual) {
+          if (primeraBuild) {
+            afectados.addAll(componentes.values())
+          } else if (archivos && commitAnterior != commitActual) {
             // Cambios en commons/firma afectan a todos los consumidores
             if (archivos.any { it.startsWith('commons/firma/') }) {
               afectados.addAll(componentes.values())
@@ -120,6 +112,12 @@ pipeline {
           when { expression { env.MAVEN_PATHS?.trim() } }
           steps {
             script {
+              // 'commons/firma' es dependencia de gateway, sim-posta y sim-clinica.
+              // Lo instalamos SIEMPRE antes de buildear los demás, para que su jar
+              // esté disponible en ~/.m2/repository de Jenkins.
+              dir('commons/firma') {
+                sh 'mvn -B -ntp -DskipTests install'
+              }
               env.MAVEN_PATHS.split(',').each { svc ->
                 dir(svc) {
                   // verify = compila + tests unitarios e integración + reporte JaCoCo
