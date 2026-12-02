@@ -9,10 +9,11 @@ node_modules/
 dist/
 .angular/
 
-# IDE
-.idea/
-.vscode/
+# IDE — .idea/ se comparte; archivos personales los gestiona .idea/.gitignore
+# *.iml los genera Maven al importar; solo el raíz se comparte (exclusiones)
 *.iml
+!pni-hce.iml
+# .vscode/ se comparte (launch.json + extensions.json están en el repo)
 
 # Entorno y secretos
 .env
@@ -21,6 +22,8 @@ dist/
 *.pem
 *.p12
 *.key
+.azure-*.txt
+.azure-*.json
 
 # SO
 .DS_Store

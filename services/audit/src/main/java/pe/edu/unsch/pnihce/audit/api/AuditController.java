@@ -1,0 +1,105 @@
+package pe.edu.unsch.pnihce.audit.api;
+
+import jakarta.persistence.criteria.Predicate;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import pe.edu.unsch.pnihce.audit.api.dto.AccesoResponse;
+import pe.edu.unsch.pnihce.audit.api.dto.EstadisticasResponse;
+import pe.edu.unsch.pnihce.audit.api.dto.RegistrarAccesoRequest;
+import pe.edu.unsch.pnihce.audit.domain.Acceso;
+import pe.edu.unsch.pnihce.audit.repository.AccesoRepository;
+
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/v1/audit")
+@RequiredArgsConstructor
+public class AuditController {
+
+    private final AccesoRepository repo;
+
+    @PostMapping("/accesos")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> registrar(@Valid @RequestBody RegistrarAccesoRequest req) {
+        Acceso a = new Acceso();
+        a.setDniMasked(req.dniMasked());
+        a.setUsuario(req.usuario());
+        a.setEstablecimientoOrigen(req.establecimientoOrigen());
+        a.setRenipressConsultado(req.renipressConsultado());
+        a.setOperacion(req.operacion());
+        a.setExitoso(req.exitoso());
+        a.setDetalle(req.detalle());
+        repo.save(a);
+        return ResponseEntity.created(null).build();
+    }
+
+    /** AUD-RF-02: Listado paginado con filtros (desde/hasta/operacion/exitoso). */
+    @GetMapping("/accesos")
+    @PreAuthorize("hasAnyRole('AUDITOR','ADMIN_PLATAFORMA')")
+    public Map<String, Object> listar(
+            @RequestParam(required = false) OffsetDateTime desde,
+            @RequestParam(required = false) OffsetDateTime hasta,
+            @RequestParam(required = false) String operacion,
+            @RequestParam(required = false) Boolean exitoso,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        Specification<Acceso> spec = (root, query, cb) -> {
+            var preds = new ArrayList<Predicate>();
+            if (desde != null)     preds.add(cb.greaterThanOrEqualTo(root.get("creadoEn"), desde));
+            if (hasta != null)     preds.add(cb.lessThanOrEqualTo(root.get("creadoEn"), hasta));
+            if (operacion != null) preds.add(cb.equal(root.get("operacion"), operacion));
+            if (exitoso != null)   preds.add(cb.equal(root.get("exitoso"), exitoso));
+            return preds.isEmpty() ? cb.conjunction() : cb.and(preds.toArray(new Predicate[0]));
+        };
+
+        Page<Acceso> p = repo.findAll(spec,
+                PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "creadoEn")));
+
+        List<AccesoResponse> items = p.getContent().stream()
+                .map(a -> new AccesoResponse(
+                        a.getId(),
+                        a.getDniMasked(),
+                        a.getUsuario(),
+                        a.getEstablecimientoOrigen(),
+                        a.getRenipressConsultado(),
+                        a.getOperacion(),
+                        a.isExitoso(),
+                        a.getDetalle(),
+                        a.getCreadoEn()))
+                .toList();
+
+        return Map.of(
+                "items", items,
+                "page", p.getNumber(),
+                "size", p.getSize(),
+                "totalElements", p.getTotalElements(),
+                "totalPages", p.getTotalPages());
+    }
+
+    /** AUD-RF-03: Estadísticas globales para el dashboard. */
+    @GetMapping("/estadisticas")
+    @PreAuthorize("isAuthenticated()")
+    public EstadisticasResponse estadisticas() {
+        long total = repo.count();
+        OffsetDateTime inicioDia = LocalDate.now().atStartOfDay().atOffset(ZoneOffset.UTC);
+        long hoy = repo.countByCreadoEnAfter(inicioDia);
+        long exitosos = repo.countByExitoso(true);
+        long fallidos = repo.countByExitoso(false);
+        double tasa = total == 0 ? 0.0 : (double) exitosos / total * 100.0;
+        return new EstadisticasResponse(total, hoy, exitosos, fallidos, Math.round(tasa * 100.0) / 100.0);
+    }
+}

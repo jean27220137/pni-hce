@@ -1,0 +1,241 @@
+{
+  "realm": "pni-hce",
+  "enabled": true,
+  "displayName": "PNI-HCE · Nodo Sur",
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 3600,
+  "ssoSessionMaxLifespan": 36000,
+  "loginWithEmailAllowed": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "MEDICO",                 "description": "Profesional de salud habilitado" },
+      { "name": "ADMIN_ESTABLECIMIENTO",  "description": "Administra médicos y estadísticas de su establecimiento" },
+      { "name": "AUDITOR",                "description": "Puede consultar la auditoría completa sin acceder a HCE" },
+      { "name": "ADMIN_PLATAFORMA",       "description": "Administrador global del sistema" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "pnihce-portal",
+      "name": "Portal Angular PNI-HCE",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "https://pnihce.xyz/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "https://pnihce.xyz"
+      ],
+      "defaultClientScopes": ["roles-pni"],
+      "optionalClientScopes": ["offline_access"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      }
+    },
+    {
+      "clientId": "pnihce-admin-api",
+      "name": "API de administración interna",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "admin-api-secret-dev",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "defaultClientScopes": ["roles-pni"],
+      "attributes": {
+        "access.token.lifespan": "900"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "dr.perez",
+      "email": "jperez@pnihce.pe",
+      "firstName": "Juan",
+      "lastName": "Pérez Flores",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "dni": ["71234567"],
+        "cmp": ["12345"],
+        "establecimiento": ["POSTA0001"]
+      },
+      "credentials": [
+        { "type": "password", "value": "medico123", "temporary": false }
+      ],
+      "realmRoles": ["MEDICO"]
+    },
+    {
+      "username": "dra.torres",
+      "email": "mtorres@pnihce.pe",
+      "firstName": "María",
+      "lastName": "Torres Quispe",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "dni": ["45678901"],
+        "cmp": ["67890"],
+        "establecimiento": ["CLINI0001"]
+      },
+      "credentials": [
+        { "type": "password", "value": "medico123", "temporary": false }
+      ],
+      "realmRoles": ["MEDICO"]
+    },
+    {
+      "username": "admin.posta",
+      "email": "admin.posta@pnihce.pe",
+      "firstName": "Rosa",
+      "lastName": "Medina",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "dni": ["48900123"],
+        "establecimiento": ["POSTA0001"]
+      },
+      "credentials": [
+        { "type": "password", "value": "admin123", "temporary": false }
+      ],
+      "realmRoles": ["ADMIN_ESTABLECIMIENTO"]
+    },
+    {
+      "username": "auditor",
+      "email": "auditor@pnihce.pe",
+      "firstName": "Luis",
+      "lastName": "Auditor",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        { "type": "password", "value": "auditor123", "temporary": false }
+      ],
+      "realmRoles": ["AUDITOR"]
+    },
+    {
+      "username": "admin",
+      "email": "admin@pnihce.pe",
+      "firstName": "Administrador",
+      "lastName": "Plataforma",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        { "type": "password", "value": "admin123", "temporary": false }
+      ],
+      "realmRoles": ["ADMIN_PLATAFORMA"]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "roles-pni",
+      "description": "Claims custom (dni, cmp, establecimiento) + estándar (preferred_username, email, realm roles) para PNI-HCE",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "true", "display.on.consent.screen": "false" },
+      "protocolMappers": [
+        {
+          "name": "username-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "username",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "email-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "email",
+            "claim.name": "email",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "given-name-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "firstName",
+            "claim.name": "given_name",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "family-name-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "lastName",
+            "claim.name": "family_name",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "realm-roles-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "dni-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "dni",
+            "claim.name": "dni",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "cmp-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "cmp",
+            "claim.name": "cmp",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "establecimiento-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "establecimiento",
+            "claim.name": "establecimiento",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "defaultDefaultClientScopes": ["roles-pni"]
+}

@@ -1,0 +1,16 @@
+# Config mínima para OpenSSL 3.x usada por gen-ca.sh.
+# Es necesario explícitamente porque algunos builds de OpenSSL en Windows
+# buscan el .cnf por defecto en una ruta inválida (p.ej. PostgreSQL psqlODBC).
+[ default ]
+openssl_conf = openssl_init
+
+[ openssl_init ]
+oid_section = new_oids
+
+[ new_oids ]
+
+[ req ]
+distinguished_name = req_distinguished_name
+prompt             = no
+
+[ req_distinguished_name ]

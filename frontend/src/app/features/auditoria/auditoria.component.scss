@@ -1,0 +1,57 @@
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: .75rem;
+  padding: 1rem;
+  background: var(--p-content-background, #fff);
+  border: 1px solid var(--p-content-border-color, #e5e7eb);
+  border-radius: .75rem;
+  margin-bottom: 1rem;
+  align-items: end;
+
+  .filtro-campo {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+
+    label {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--p-text-muted-color, #6b7280);
+      text-transform: uppercase;
+    }
+
+    :deep(p-select), :deep(p-datepicker) { width: 100%; }
+  }
+
+  .filtro-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-top: .25rem;
+  }
+}
+
+code {
+  background: var(--p-surface-100, #f3f4f6);
+  padding: .1rem .35rem;
+  border-radius: .25rem;
+  font-size: .85rem;
+}
+
+.detalle-cell {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--p-text-muted-color, #6b7280);
+  font-size: .85rem;
+}
+
+.empty-row {
+  text-align: center;
+  padding: 2rem;
+  color: var(--p-text-muted-color, #9ca3af);
+}

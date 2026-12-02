@@ -16,15 +16,36 @@ services:
       - "8080:8080"
     volumes:
       - jenkins_home:/var/jenkins_home
+      # Docker-outside-of-Docker: Jenkins usa el daemon de Docker del host
+      # para construir y pushear imágenes al ACR (sin DinD, más liviano y seguro)
+      - /var/run/docker.sock:/var/run/docker.sock
     environment:
       JAVA_OPTS: "-Xmx1g"
+      # Testcontainers en Docker-outside-of-Docker:
+      # el contenedor de Postgres/Redis se levanta en el host, no en Jenkins,
+      # así que los tests deben resolver sus puertos contra host.docker.internal.
+      TESTCONTAINERS_HOST_OVERRIDE: "host.docker.internal"
+      DOCKER_HOST: "unix:///var/run/docker.sock"
+    # 'group_add' permite que el usuario 'jenkins' (uid 1000) pueda escribir en docker.sock.
+    # - 999: GID común del grupo 'docker' en hosts Linux.
+    # - 0:   necesario en Docker Desktop (Windows/Mac), donde el socket aparece
+    #        owned por root:root dentro del contenedor.
+    group_add:
+      - "999"
+      - "0"
+    # Hace que 'host.docker.internal' resuelva al host Docker también en Linux
+    # (en Docker Desktop Windows/Mac ya lo hace sin esto, pero no estorba).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - sonarqube
 
   sonarqube:
     image: sonarqube:community
     ports:
-      - "9000:9000"
+      # Externo 9001 para no chocar con galenos-sonar (puerto 9000 en el host).
+      # Interno sigue siendo 9000: Jenkins lo llama via http://sonarqube:9000.
+      - "9001:9000"
     environment:
       SONAR_JDBC_URL: jdbc:postgresql://sonar-db:5432/sonar
       SONAR_JDBC_USERNAME: sonar

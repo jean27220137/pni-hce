@@ -15,7 +15,7 @@ El curso exige CI/CD y análisis de calidad. No hay servidor en casa y el presup
 
 ## Alternativas descartadas
 - **SonarCloud:** gratis en repos públicos, pero el curso pide SonarQube en el flujo con Jenkins.
-- **Jenkins en AWS:** encendido todo el semestre costaría ~US$30/mes.
+- **Jenkins en Azure:** encendido todo el semestre consumiría buena parte del crédito Azure for Students (~US$30/mes en una VM B2s). Mejor reservar ese crédito para el despliegue productivo (ADR-0009).
 
 ## Consecuencias
 - (+) Costo $0 y mismo flujo usado en proyectos anteriores.

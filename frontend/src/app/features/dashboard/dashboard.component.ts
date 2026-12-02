@@ -1,0 +1,88 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { CardModule } from 'primeng/card';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { SkeletonModule } from 'primeng/skeleton';
+import { ButtonModule } from 'primeng/button';
+import { MessageModule } from 'primeng/message';
+
+import { MpiService, MpiStats } from '../../core/services/mpi.service';
+import { AuditService, AuditStats, Acceso } from '../../core/services/audit.service';
+
+interface Kpi {
+  label: string;
+  valor: string | number;
+  icono: string;
+  color: string;
+  detalle?: string;
+}
+
+@Component({
+  selector: 'app-dashboard',
+  imports: [DatePipe, RouterLink, CardModule, TableModule, TagModule, SkeletonModule, ButtonModule, MessageModule],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss'
+})
+export class DashboardComponent implements OnInit {
+  private mpi = inject(MpiService);
+  private audit = inject(AuditService);
+
+  loading = signal(true);
+  error = signal('');
+  kpis = signal<Kpi[]>([]);
+  ultimosAccesos = signal<Acceso[]>([]);
+
+  ngOnInit(): void {
+    Promise.all([
+      this.mpi.stats().toPromise().catch(() => null),
+      this.audit.estadisticas().toPromise().catch(() => null),
+      this.audit.listar({ page: 0, size: 8 }).toPromise().catch(() => null)
+    ]).then(([mpiStats, auditStats, accesosPage]) => {
+      if (!mpiStats && !auditStats) {
+        this.error.set('No se pudo cargar la información del panel. Verifique que los servicios estén activos.');
+      }
+      this.kpis.set(this.armarKpis(mpiStats, auditStats));
+      this.ultimosAccesos.set(accesosPage?.items ?? []);
+      this.loading.set(false);
+    });
+  }
+
+  private armarKpis(mpi: MpiStats | null | undefined, aud: AuditStats | null | undefined): Kpi[] {
+    return [
+      {
+        label: 'Establecimientos activos',
+        valor: mpi?.establecimientosActivos ?? '—',
+        icono: 'pi pi-building',
+        color: 'kpi-blue',
+        detalle: 'Red federada de Ayacucho'
+      },
+      {
+        label: 'Pacientes indexados',
+        valor: mpi?.pacientesIndexados ?? '—',
+        icono: 'pi pi-users',
+        color: 'kpi-green',
+        detalle: `${mpi?.atencionesUltimos7Dias ?? 0} atenciones últimos 7 días`
+      },
+      {
+        label: 'Consultas hoy',
+        valor: aud?.accesosHoy ?? '—',
+        icono: 'pi pi-chart-line',
+        color: 'kpi-purple',
+        detalle: `${aud?.totalAccesos ?? 0} totales acumulados`
+      },
+      {
+        label: 'Tasa de éxito',
+        valor: aud ? `${aud.tasaExito}%` : '—',
+        icono: 'pi pi-check-circle',
+        color: 'kpi-amber',
+        detalle: `${aud?.accesosFallidos ?? 0} accesos fallidos`
+      }
+    ];
+  }
+
+  severidad(exitoso: boolean): 'success' | 'danger' {
+    return exitoso ? 'success' : 'danger';
+  }
+}

@@ -1,0 +1,109 @@
+<div class="page-header">
+  <h1>Buscar Paciente</h1>
+  <p>Consulta en qué establecimientos tiene historial clínico un paciente por su DNI.</p>
+</div>
+
+<div class="search-box">
+  <div class="dni-field">
+    <label for="dni">DNI del paciente</label>
+    <input
+      pInputText
+      id="dni"
+      type="text"
+      inputmode="numeric"
+      maxlength="8"
+      placeholder="12345678"
+      [ngModel]="dni()"
+      (ngModelChange)="onDniInput($event)"
+      (keydown.enter)="buscar()"
+      [class.p-invalid]="mostrarAvisoDni()"
+    />
+    @if (mostrarAvisoDni()) {
+      <small class="hint-error">Debe tener 8 dígitos numéricos.</small>
+    } @else {
+      <small class="hint">{{ dni().length }}/8 dígitos</small>
+    }
+  </div>
+  <p-button
+    label="Buscar"
+    icon="pi pi-search"
+    [disabled]="estado() === 'loading' || !dniValido()"
+    (onClick)="buscar()"
+  />
+  @if (estado() !== 'idle') {
+    <p-button
+      label="Limpiar"
+      icon="pi pi-times"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="limpiar()"
+    />
+  }
+</div>
+
+@if (estado() === 'loading') {
+  <div class="skeleton-grid">
+    @for (i of [1,2,3]; track i) {
+      <div class="skeleton-card">
+        <p-skeleton height="1.4rem" width="60%" styleClass="mb-2" />
+        <p-skeleton height="1rem" width="40%" styleClass="mb-3" />
+        <p-skeleton height=".85rem" width="90%" styleClass="mb-1" />
+        <p-skeleton height=".85rem" width="80%" styleClass="mb-1" />
+        <p-skeleton height=".85rem" width="60%" />
+      </div>
+    }
+  </div>
+}
+
+@if (estado() === 'error') {
+  <p-message severity="error">{{ errorMsg() }}</p-message>
+}
+
+@if (estado() === 'ok' && resultado(); as res) {
+  <div class="resultados-header">
+    <h2>Resultados para DNI {{ res.dni }}</h2>
+    <span [class]="'fuente-badge fuente-' + res.fuente" [title]="'Datos servidos desde ' + (res.fuente === 'cache' ? 'Redis (caché)' : 'PostgreSQL')">
+      <i [class]="res.fuente === 'cache' ? 'pi pi-bolt' : 'pi pi-database'"></i>
+      {{ res.fuente === 'cache' ? 'Desde caché' : 'Desde base de datos' }}
+    </span>
+  </div>
+
+  <div class="historia-link">
+    <p-button
+      label="Ver historia clínica completa"
+      icon="pi pi-file-o"
+      severity="success"
+      [routerLink]="['/historia', res.dni]"
+    />
+  </div>
+
+  @if (res.establecimientos.length === 0) {
+    <div class="empty-state">
+      <i class="pi pi-inbox"></i>
+      <p>No se encontraron establecimientos con historial para este paciente.</p>
+    </div>
+  } @else {
+    <div class="establecimientos-grid">
+      @for (est of res.establecimientos; track est.codigoRenipress) {
+        <div class="est-card">
+          <div class="est-header">
+            <span class="est-nombre">{{ est.nombre }}</span>
+            <p-tag
+              [value]="est.tipo"
+              [severity]="tipoSeverity[est.tipo] ?? 'info'"
+            />
+          </div>
+          <div class="est-meta">
+            <p-tag [value]="sectorLabel[est.sector] ?? est.sector" severity="secondary" />
+            <p-tag [value]="est.codigoRenipress" severity="secondary" />
+          </div>
+          <div class="est-detalle">
+            <span><i class="pi pi-id-card"></i> ID local: <strong>{{ est.idLocal }}</strong></span>
+            <span><i class="pi pi-calendar"></i> Última atención: <strong>{{ est.ultimaAtencion }}</strong></span>
+            <span><i class="pi pi-link"></i> <a [href]="est.fhirBaseUrl" target="_blank" rel="noopener">{{ est.fhirBaseUrl }}</a></span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+}

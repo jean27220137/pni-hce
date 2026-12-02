@@ -1,0 +1,111 @@
+.historia-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.historia-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  h2 { margin: 0; }
+
+  .dni-label {
+    font-size: 1rem;
+    color: var(--p-text-muted-color);
+  }
+}
+
+.panel-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  .est-nombre { font-weight: 600; }
+}
+
+.fhir-detalle p {
+  margin: 0.25rem 0;
+}
+
+.condiciones {
+  margin-top: 0.75rem;
+
+  ul {
+    margin: 0.25rem 0 0 1rem;
+    padding: 0;
+  }
+}
+
+.no-disponible {
+  color: var(--p-text-muted-color);
+  font-style: italic;
+}
+
+.centro-pantalla {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem;
+}
+
+.firma-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .75rem;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  font-weight: 600;
+
+  &.firma-valida {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  &.firma-invalida {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  i { font-size: .85rem; }
+}
+
+.firma-detalle {
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  background: var(--p-surface-50, #f9fafb);
+  border: 1px solid var(--p-surface-200, #e5e7eb);
+  border-radius: .5rem;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--p-primary-600, #2563eb);
+  }
+
+  ul {
+    margin: .75rem 0 .5rem 1rem;
+    padding: 0;
+    font-size: .85rem;
+
+    li { margin: .2rem 0; }
+  }
+
+  small {
+    color: var(--p-text-muted-color, #6b7280);
+    font-style: italic;
+  }
+
+  code {
+    font-size: .75rem;
+    background: var(--p-surface-100, #f3f4f6);
+    padding: .1rem .3rem;
+    border-radius: .25rem;
+  }
+}

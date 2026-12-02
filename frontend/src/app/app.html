@@ -1,0 +1,66 @@
+<div class="layout-container">
+  <header class="layout-topbar">
+    <a class="logo" routerLink="/">
+      <i class="pi pi-heart-fill"></i>
+      PNI-HCE
+    </a>
+
+    @if (autenticado()) {
+      <nav>
+        @for (item of navVisible(); track item.route) {
+          <a [routerLink]="item.route" routerLinkActive="active">
+            <i [class]="item.icon"></i> {{ item.label }}
+          </a>
+        }
+      </nav>
+    }
+
+    <span class="spacer"></span>
+
+    <button
+      type="button"
+      class="topbar-icon-btn"
+      (click)="toggleDark()"
+      [attr.aria-label]="darkMode() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      [title]="darkMode() ? 'Modo claro' : 'Modo oscuro'">
+      <i [class]="darkMode() ? 'pi pi-sun' : 'pi pi-moon'"></i>
+    </button>
+
+    @if (autenticado()) {
+      <div class="usuario-box">
+        <i class="pi pi-user"></i>
+        <div class="usuario-info">
+          <span class="usuario-nombre">{{ nombreCorto() }}</span>
+          <span class="usuario-rol">{{ rolPrincipal() }}</span>
+        </div>
+        <button type="button" class="topbar-icon-btn" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <i class="pi pi-sign-out"></i>
+        </button>
+      </div>
+    } @else {
+      <p-button label="Iniciar sesión" icon="pi pi-sign-in" severity="secondary" (onClick)="login()" />
+    }
+
+    <span class="badge-sistema">Nodo Sur · Ayacucho</span>
+  </header>
+
+  <main class="layout-main">
+    @if (!autenticado()) {
+      <div class="bienvenida">
+        <i class="pi pi-shield" style="font-size: 3rem; color: var(--p-primary-500);"></i>
+        <h1>Plataforma Nacional de Interoperabilidad de HCE</h1>
+        <p>Inicie sesión con su cuenta institucional para acceder al sistema.</p>
+        <p-button label="Iniciar sesión con Keycloak" icon="pi pi-sign-in" (onClick)="login()" />
+      </div>
+    } @else {
+      <router-outlet />
+    }
+  </main>
+
+  <footer class="layout-footer">
+    PNI-HCE &mdash; Plataforma de Interoperabilidad de HCE &mdash; UNSCH 2026
+  </footer>
+</div>
+
+<p-toast position="top-right" />
+<p-confirmdialog />
