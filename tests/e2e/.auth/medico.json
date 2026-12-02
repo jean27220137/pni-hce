@@ -1,0 +1,45 @@
+{
+  "cookies": [
+    {
+      "name": "AUTH_SESSION_ID",
+      "value": "de909cb2-74cf-4db0-baa2-3cdbfa58c957",
+      "domain": "localhost",
+      "path": "/realms/pni-hce/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "KEYCLOAK_IDENTITY",
+      "value": "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIxODg0YmJhZS00OTcyLTQwYTUtYjExNS05NWEyMGZjYjM3NDgifQ.eyJleHAiOjE3OTYwODUxNTAsImlhdCI6MTc5NjA0OTE1MCwianRpIjoiNzExN2E4NDItNzQxNS00MzM5LTg1MDAtZDVmYjI4Njk5MTI3IiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MTgwL3JlYWxtcy9wbmktaGNlIiwic3ViIjoiMjE3ZmMwMzUtZDYxOS00NGE0LTgwYTctYmZkZDRlYTBjNWU2IiwidHlwIjoiU2VyaWFsaXplZC1JRCIsInNpZCI6ImRlOTA5Y2IyLTc0Y2YtNGRiMC1iYWEyLTNjZGJmYTU4Yzk1NyIsInN0YXRlX2NoZWNrZXIiOiJUQmNzZmJsR2taekpGVVBaSHZBbnlBZzV3WlpCbGlDSmk0WWlKcXhrQ2hJIn0.-8uAWxmtGikLegSsO73BNB92KBNnqyZnWRvTU9pd6DqLZSOWZ14dc7tcbjIDm7OySfb-XLE-zosvxLfoS0rnKg",
+      "domain": "localhost",
+      "path": "/realms/pni-hce/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "KEYCLOAK_SESSION",
+      "value": "\"pni-hce/217fc035-d619-44a4-80a7-bfdd4ea0c5e6/de909cb2-74cf-4db0-baa2-3cdbfa58c957\"",
+      "domain": "localhost",
+      "path": "/realms/pni-hce/",
+      "expires": 1796085150.455053,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:4200",
+      "localStorage": [
+        {
+          "name": "pni-hce.dark-mode",
+          "value": "0"
+        }
+      ]
+    }
+  ]
+}
