@@ -6,12 +6,15 @@ FROM jenkins/jenkins:lts-jdk21
 
 USER root
 
-# Paquetes base + Docker CLI + Azure CLI
+# Paquetes base + Docker CLI + Azure CLI + Node.js 22 (Angular >= 22 lo exige)
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      maven nodejs npm postgresql-client \
+      maven postgresql-client \
       ca-certificates curl gnupg lsb-release \
  && install -m 0755 -d /etc/apt/keyrings \
+ # Node.js 22 desde NodeSource (Debian default trae Node 20, Angular 22 exige >= 22.22)
+ && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+ && apt-get install -y --no-install-recommends nodejs \
  # Docker CLI (solo cliente, el daemon es el del host)
  && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
  && chmod a+r /etc/apt/keyrings/docker.gpg \
