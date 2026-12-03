@@ -75,10 +75,14 @@ az acr login --name "$ACR_NAME"
 echo "==> [4/5] Push de $IMAGEN"
 docker push "$IMAGEN"
 
-echo "==> [5/5] az containerapp update → $APP"
+echo "==> [5/5] az containerapp update → $APP (--no-wait)"
+# --no-wait: submit del PATCH y volvemos. Azure procesa async; evita que un
+# problema transitorio de DNS/red del cliente rompa el pipeline por un polling
+# que no agrega valor (el resultado se verifica después en el Portal / Monitor).
 az containerapp update \
   --name "$APP" \
   --resource-group "$RG_NAME" \
   --image "$IMAGEN" \
+  --no-wait \
   --output none
-echo "OK: $APP desplegado con $IMAGEN"
+echo "OK: $APP update enviado a Azure (se procesa en background)"
