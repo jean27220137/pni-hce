@@ -1,0 +1,10 @@
+<span
+  [class]="'firma-badge ' + badgeClass()"
+  [pTooltip]="tooltip()"
+  tooltipPosition="top"
+  [attr.aria-label]="'Estado de firma: ' + badgeLabel()"
+  role="status"
+>
+  <i [class]="'pi ' + badgeIcon()" aria-hidden="true"></i>
+  <span class="firma-texto">{{ badgeLabel() }}</span>
+</span>

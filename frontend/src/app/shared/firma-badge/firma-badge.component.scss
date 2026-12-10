@@ -1,0 +1,37 @@
+.firma-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: default;
+  white-space: nowrap;
+  max-width: 220px;
+
+  &.firma-valida {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  &.firma-invalida {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  &.firma-sin-firma {
+    background: var(--p-surface-100, #f3f4f6);
+    color: var(--p-text-muted-color, #9ca3af);
+    border: 1px solid var(--p-surface-200, #e5e7eb);
+  }
+
+  i { font-size: 0.85rem; }
+
+  .firma-texto {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

@@ -194,3 +194,40 @@ html.app-dark body {
     border: 1px solid #bfdbfe;
   }
 }
+
+/* a11y: visible focus outline for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--p-primary-500, #3b82f6);
+  outline-offset: 2px;
+}
+
+/* Skip-to-content link (screen readers) */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--p-primary-500, #3b82f6);
+  color: #fff;
+  padding: .4rem .8rem;
+  z-index: 9999;
+  border-radius: 0 0 .375rem 0;
+  font-size: .85rem;
+  text-decoration: none;
+
+  &:focus { top: 0; }
+}
+
+/* Responsive: layout-main padding reduction on small screens */
+@media (max-width: 600px) {
+  .layout-main {
+    padding: 1rem .75rem;
+  }
+
+  .layout-topbar {
+    padding: 0 .75rem;
+
+    nav { display: none; }
+  }
+
+  .page-header h1 { font-size: 1.15rem; }
+}

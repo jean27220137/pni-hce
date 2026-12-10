@@ -1,0 +1,26 @@
+.ev-skeleton {
+  padding: 0.5rem 0;
+}
+
+.ev-empty,
+.ev-forbidden,
+.ev-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--p-text-muted-color, #6b7280);
+}
+
+.ev-icon {
+  font-size: 2.5rem;
+  opacity: 0.45;
+}
+
+.ev-forbidden .ev-icon { color: var(--p-orange-400, #fb923c); }
+.ev-error .ev-icon    { color: var(--p-red-500, #ef4444); }
+
+p { margin: 0; }
+small { font-size: 0.8rem; }

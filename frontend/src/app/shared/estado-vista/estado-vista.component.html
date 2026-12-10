@@ -1,0 +1,46 @@
+@if (estado() === 'loading') {
+  <div class="ev-skeleton" aria-busy="true" aria-label="Cargando contenido...">
+    <p-skeleton height="1.6rem" width="55%" styleClass="mb-3" />
+    <p-skeleton height="1rem" width="90%" styleClass="mb-2" />
+    <p-skeleton height="1rem" width="80%" styleClass="mb-2" />
+    <p-skeleton height="1rem" width="70%" styleClass="mb-4" />
+    <p-skeleton height="1.3rem" width="45%" styleClass="mb-2" />
+    <p-skeleton height="1rem" width="85%" styleClass="mb-2" />
+    <p-skeleton height="1rem" width="60%" />
+  </div>
+}
+
+@if (estado() === 'vacio') {
+  <div class="ev-empty" role="status" aria-label="Sin datos">
+    <i class="pi pi-inbox ev-icon" aria-hidden="true"></i>
+    <p>No hay datos para mostrar.</p>
+  </div>
+}
+
+@if (estado() === 'forbidden') {
+  <div class="ev-forbidden" role="alert" aria-label="Sin permisos">
+    <i class="pi pi-lock ev-icon" aria-hidden="true"></i>
+    <p>No tiene permiso para acceder a este recurso.</p>
+    <small>Si necesita acceso, contacte al administrador de la plataforma.</small>
+  </div>
+}
+
+@if (estado() === 'error') {
+  <div class="ev-error" role="alert" aria-label="Error">
+    <i class="pi pi-exclamation-circle ev-icon" aria-hidden="true"></i>
+    <p>{{ errorMsg() }}</p>
+    <p-button
+      label="Reintentar"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="reintentar.emit()"
+      aria-label="Reintentar la operación"
+    />
+  </div>
+}
+
+<!-- ng-content proyecta el contenido del padre; se oculta cuando estado !== 'ok' -->
+<div [hidden]="estado() !== 'ok'">
+  <ng-content />
+</div>
