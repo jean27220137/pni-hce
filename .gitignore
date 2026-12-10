@@ -33,3 +33,6 @@ Thumbs.db
 tests/e2e/test-results/
 tests/e2e/playwright-report/
 tests/e2e/.auth/
+frontend/tests/e2e/.auth/
+frontend/test-results/
+frontend/coverage/

@@ -63,8 +63,10 @@ jobs:
           distribution: temurin
           cache: maven
 
-      - name: Instalar commons/firma (dependencia de gateway)
-        run: mvn -B -ntp -DskipTests install -f commons/firma/pom.xml
+      - name: Instalar commons/privacidad y commons/firma
+        run: |
+          mvn -B -ntp -DskipTests install -f commons/privacidad/pom.xml
+          mvn -B -ntp -DskipTests install -f commons/firma/pom.xml
 
       - name: mvn verify — ${{ matrix.service }}
         working-directory: services/${{ matrix.service }}
@@ -99,8 +101,10 @@ jobs:
           distribution: temurin
           cache: maven
 
-      - name: Instalar commons/firma
-        run: mvn -B -ntp -DskipTests install -f commons/firma/pom.xml
+      - name: Instalar commons/privacidad y commons/firma
+        run: |
+          mvn -B -ntp -DskipTests install -f commons/privacidad/pom.xml
+          mvn -B -ntp -DskipTests install -f commons/firma/pom.xml
 
       - name: mvn verify — simulador-${{ matrix.simulator }}
         working-directory: simulators/${{ matrix.simulator }}
@@ -125,6 +129,27 @@ jobs:
         working-directory: frontend
         run: npm ci --legacy-peer-deps
 
+      - name: Tests unitarios con cobertura
+        working-directory: frontend
+        run: npm run test:coverage
+
       - name: Build producción
         working-directory: frontend
         run: npx ng build --configuration=production
+
+      - name: Upload cobertura frontend
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 7
+
+      - name: Análisis SonarCloud (frontend)
+        if: ${{ !env.ACT }}
+        uses: SonarSource/sonarcloud-github-action@v3
+        with:
+          projectBaseDir: frontend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

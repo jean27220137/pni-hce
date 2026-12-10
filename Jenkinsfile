@@ -121,9 +121,11 @@ pipeline {
           when { expression { env.MAVEN_PATHS?.trim() } }
           steps {
             script {
-              // 'commons/firma' es dependencia de gateway, sim-posta y sim-clinica.
-              // Lo instalamos SIEMPRE antes de buildear los demás, para que su jar
-              // esté disponible en ~/.m2/repository de Jenkins.
+              // commons/privacidad y commons/firma son dependencias de microservicios.
+              // Se instalan antes que los servicios para que sus jars estén en ~/.m2.
+              dir('commons/privacidad') {
+                sh 'mvn -B -ntp -DskipTests install'
+              }
               dir('commons/firma') {
                 sh 'mvn -B -ntp -DskipTests install'
               }
@@ -148,6 +150,7 @@ pipeline {
               // --legacy-peer-deps porque el lockfile mezcla versiones Angular 20/22;
               // production build genera dist/pni-hce-portal/browser (lo que consume el Dockerfile).
               sh 'npm ci --legacy-peer-deps || npm install --legacy-peer-deps'
+              sh 'npm run test:coverage'
               sh 'npm run build -- --configuration production'
             }
           }
@@ -175,6 +178,19 @@ pipeline {
                   -Dsonar.qualitygate.timeout=300"""
               }
             }
+          }
+        }
+      }
+    }
+
+    stage('Análisis SonarQube Frontend') {
+      when { expression { env.COMPONENTES_AFECTADOS?.split(',')?.contains('frontend') } }
+      steps {
+        dir('frontend') {
+          withSonarQubeEnv('sonarqube') {
+            // sonar-scanner lee sonar-project.properties; el lcov lo generó test:coverage.
+            // SONAR_HOST_URL y SONAR_AUTH_TOKEN los inyecta withSonarQubeEnv.
+            sh 'npx sonar-scanner'
           }
         }
       }
