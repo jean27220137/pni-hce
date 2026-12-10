@@ -9,6 +9,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -31,12 +33,17 @@ public class AuditController {
 
     private final AccesoRepository repo;
 
+    /**
+     * AUD-RF-01: registra el evento; usuario se toma del JWT, el campo del body es ignorado.
+     * AUD-RF-05: inmutabilidad garantizada por trigger DB (V3__audit_inmutable.sql).
+     */
     @PostMapping("/accesos")
-    @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<Void> registrar(@Valid @RequestBody RegistrarAccesoRequest req) {
+    @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
+    public ResponseEntity<Void> registrar(@Valid @RequestBody RegistrarAccesoRequest req,
+                                          @AuthenticationPrincipal Jwt jwt) {
         Acceso a = new Acceso();
         a.setDniMasked(req.dniMasked());
-        a.setUsuario(req.usuario());
+        a.setUsuario(jwt != null ? jwt.getClaimAsString("preferred_username") : null);
         a.setEstablecimientoOrigen(req.establecimientoOrigen());
         a.setRenipressConsultado(req.renipressConsultado());
         a.setOperacion(req.operacion());

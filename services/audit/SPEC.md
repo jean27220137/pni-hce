@@ -25,10 +25,11 @@ Registrar cada intento de acceso a una historia clínica para cumplir con el tra
 
 | ID | Descripción |
 |---|---|
-| AUD-RF-01 | Registrar un evento de acceso (`POST /accesos`). Devuelve 201 sin cuerpo. |
-| AUD-RF-02 | El campo `dniMasked` debe cumplir el formato enmascarado (1 dígito + 3 asteriscos + 3-4 dígitos). |
+| AUD-RF-01 | Registrar un evento de acceso (`POST /accesos`). Devuelve 201. Solo roles MEDICO, ADMIN_ESTABLECIMIENTO, ADMIN_PLATAFORMA. El campo `usuario` se toma del JWT (`preferred_username`); el campo `usuario` del body es ignorado. |
+| AUD-RF-02 | El campo `dniMasked` debe cumplir el formato enmascarado (`\\d{1}\\*{3}\\d{3}`). |
 | AUD-RF-03 | Los campos `renipressConsultado` y `operacion` son obligatorios; si faltan, 400 con ProblemDetail. |
 | AUD-RF-04 | Cada registro es inmutable (`creado_en` se asigna en `@PrePersist`, no actualizable). |
+| AUD-RF-05 | Los registros de auditoría son inmutables a nivel DB: un trigger `BEFORE UPDATE OR DELETE` en `audit.acceso` rechaza cualquier modificación posterior al INSERT. |
 
 ## 4. Requisitos no funcionales
 
