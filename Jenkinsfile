@@ -19,9 +19,9 @@ pipeline {
 
   environment {
     // Infra Azure
-    ACR_NAME               = 'acrpnihce9890'
-    RG_NAME                = 'rg-pnihce'
-    AZURE_SUBSCRIPTION_ID  = 'c1fc9614-73c0-40c4-9496-ad630b7c15da'
+    ACR_NAME  = 'acrpnihce9890'
+    RG_NAME   = 'rg-pnihce'
+    // AZURE_SUBSCRIPTION_ID y credenciales Azure se inyectan en withCredentials del stage Deploy.
     // IMAGE_TAG se setea dinámicamente en 'Checkout' con env.IMAGE_TAG.
     // No lo declaramos aquí porque el bloque 'environment' se evalúa en cada stage
     // y sobreescribiría el valor establecido en el script de Checkout.
@@ -195,9 +195,10 @@ pipeline {
       steps {
         input message: "¿Desplegar [${env.COMPONENTES_AFECTADOS}] a Azure Container Apps?", ok: 'Desplegar'
         withCredentials([
-          string(credentialsId: 'azure-sp-app-id',   variable: 'AZURE_SP_APP_ID'),
-          string(credentialsId: 'azure-sp-password', variable: 'AZURE_SP_PASSWORD'),
-          string(credentialsId: 'azure-tenant-id',   variable: 'AZURE_TENANT_ID')
+          string(credentialsId: 'azure-sp-app-id',       variable: 'AZURE_SP_APP_ID'),
+          string(credentialsId: 'azure-sp-password',     variable: 'AZURE_SP_PASSWORD'),
+          string(credentialsId: 'azure-tenant-id',       variable: 'AZURE_TENANT_ID'),
+          string(credentialsId: 'azure-subscription-id', variable: 'AZURE_SUBSCRIPTION_ID')
         ]) {
           script {
             env.COMPONENTES_AFECTADOS.split(',').each { comp ->
