@@ -8,6 +8,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { MessageModule } from 'primeng/message';
 import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
+import { ConfirmationService } from 'primeng/api';
 import { ConsentService } from '../../core/services/consent.service';
 
 type Estado = 'idle' | 'loading' | 'ok' | 'error';
@@ -20,6 +21,7 @@ type Estado = 'idle' | 'loading' | 'ok' | 'error';
 })
 export class RegistrarConsentimientoComponent {
   private consent = inject(ConsentService);
+  private confirmacion = inject(ConfirmationService);
 
   dni = signal('');
   estadoSeleccionado = signal<'GRANTED' | 'REVOKED'>('GRANTED');
@@ -43,6 +45,24 @@ export class RegistrarConsentimientoComponent {
       return;
     }
 
+    if (this.estadoSeleccionado() === 'REVOKED') {
+      const dniMask = `${d[0]}***${d.slice(5)}`;
+      this.confirmacion.confirm({
+        header: 'Confirmar revocación',
+        message: `¿Revocar el consentimiento del paciente con DNI <strong>${dniMask}</strong>?<br><br>El paciente no podrá ser consultado hasta que otorgue nuevamente su consentimiento.`,
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: 'Revocar',
+        rejectLabel: 'Cancelar',
+        acceptButtonProps: { severity: 'danger' },
+        accept: () => this.ejecutarRegistro(d)
+      });
+      return;
+    }
+
+    this.ejecutarRegistro(d);
+  }
+
+  private ejecutarRegistro(d: string): void {
     this.estado.set('loading');
 
     this.consent.registrar(d, {

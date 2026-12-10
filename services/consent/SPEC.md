@@ -29,6 +29,7 @@ Registrar y consultar el consentimiento del paciente para que sus datos clínico
 | CONS-RF-03 | El DNI en el path se valida: exactamente 8 dígitos; si no, 400 con ProblemDetail. |
 | CONS-RF-04 | El estado en el body acepta solo `GRANTED` o `REVOKED`; si no, 400 con ProblemDetail. |
 | CONS-RF-05 | El DNI nunca se almacena en claro: se persiste el HMAC-SHA256(DNI, pepper). |
+| CONS-RF-06 | El portal exige confirmación explícita (diálogo modal) antes de ejecutar una revocación (estado `REVOKED`). El diálogo muestra el DNI enmascarado y una advertencia de impacto. |
 
 ## 4. Requisitos no funcionales
 
