@@ -110,6 +110,20 @@ Flyway de cada servicio detecta la base vacía y aplica su `V1__init_*.sql` +
 - El gateway documenta en su README que **cualquier consulta cross-service
   debe pasar por el servicio dueño del dato** (no hay acceso directo a su BD).
 
+## Nota sobre el entorno de desarrollo local
+
+El `docker-compose.dev.yml` levanta **un único PostgreSQL** con los tres schemas
+(`mpi`, `audit`, `consent`) en la misma database `pnihce`. Esto es intencional:
+simplifica el setup local sin necesidad de crear tres databases manualmente.
+
+La separación en databases distintas **aplica únicamente en Azure** (staging y
+producción). El script `infra/deploy/bootstrap-databases.sh` crea las tres
+databases cuando se hace el primer despliegue en el `pg-pnihce` Flexible Server.
+
+Los tests de integración usan Testcontainers con un PostgreSQL efímero por
+servicio, respetando el aislamiento (cada contenedor tiene solo sus propios
+schemas).
+
 ## Trazabilidad
 
 - Requisitos: `ARCH-RF-01` (aislamiento de datos entre microservicios).

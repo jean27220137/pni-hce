@@ -15,7 +15,7 @@ Plataforma que permite que dos establecimientos de salud distintos (una posta de
 |---|---|
 | Docker Desktop | 4.x (con compose plugin) |
 | Java (JDK) | 21 |
-| Node.js | 20 LTS |
+| Node.js | 22 LTS |
 | Maven | 3.9+ (o usar `./mvnw` incluido en cada servicio) |
 | IDE | IntelliJ IDEA 2024.1+ **o** VS Code con extensiones Java |
 
@@ -155,7 +155,7 @@ make test-load-consent
 |---|---|
 | `services/gateway` | Orquestador: consent → MPI → FHIR adapters → audit |
 | `services/mpi` | Índice Maestro de Pacientes (DNI ↔ establecimiento) |
-| `services/consent` | Consentimiento informado (SHA-256 del DNI, Ley 29733) |
+| `services/consent` | Consentimiento informado (HMAC-SHA256 del DNI, Ley 29733) |
 | `services/audit` | Registro de accesos inmutable |
 | `simulators/` | HIS ficticios con adaptador FHIR R4 |
 | `frontend/` | Angular 22 + PrimeNG 22 |
@@ -187,4 +187,4 @@ feature/* → develop (pruebas) → main (producción)
 |---|---|---|
 | Desarrollo | Laptop (IDE + Docker infra) | ver arriba |
 | QA / CI | GitHub Actions | automático en cada push |
-| Producción | AWS EC2 | aprobación manual en `main` |
+| Producción | Azure Container Apps | aprobación manual en `main` |

@@ -13,6 +13,7 @@ import pe.edu.unsch.pnihce.gateway.api.dto.HistoriaResponse;
 import pe.edu.unsch.pnihce.gateway.api.dto.HistoriaResponse.FirmaInfo;
 import pe.edu.unsch.pnihce.gateway.client.AuditClient;
 import pe.edu.unsch.pnihce.gateway.exception.AccesoDenegadoException;
+import pe.edu.unsch.pnihce.gateway.util.DniMask;
 import pe.edu.unsch.pnihce.gateway.client.ConsentClient;
 import pe.edu.unsch.pnihce.gateway.client.FhirClient;
 import pe.edu.unsch.pnihce.gateway.client.MpiClient;
@@ -31,7 +32,7 @@ public class HistoriaService {
     private final VerificadorFirma verificadorFirma;
 
     public Mono<HistoriaResponse> obtenerHistoria(String dni) {
-        String dniMasked = AuditClient.mask(dni);
+        String dniMasked = DniMask.mask(dni);
 
         // Capturar contexto de seguridad en el hilo servlet ANTES de entrar a la cadena reactiva.
         // SecurityContextHolder es ThreadLocal; dentro de flatMap puede perderse.

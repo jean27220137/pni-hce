@@ -45,9 +45,9 @@ Saber **dónde** tiene historial clínico cada paciente. El MPI vincula el DNI c
 | MPI-RF-04 | Rechazar vinculaciones a establecimientos inexistentes o inactivos (422). |
 | MPI-RF-05 | Cachear el resultado de la búsqueda en Redis por 10 minutos e invalidarlo al registrar una vinculación de ese DNI. |
 | MPI-RF-06 | Las búsquedas leen de la réplica de lectura; las escrituras van al primario. |
-| MPI-RNF-01 | Búsqueda por DNI: p95 < 200 ms con caché y < 500 ms sin caché, con 500 usuarios concurrentes. |
+| MPI-RNF-01 | Búsqueda por DNI: p95 < 200 ms con caché y < 500 ms sin caché, con 500 usuarios concurrentes. **[Validado con k6: `tests/load/mpi-load.js`]** |
 | MPI-RNF-02 | El servicio es *stateless* y debe poder ejecutarse en N réplicas. |
-| MPI-RNF-03 | Nunca escribir el DNI completo en logs (enmascarar: `7***1234`). |
+| MPI-RNF-03 | Nunca escribir el DNI completo en logs (enmascarar: `7***567`). **[Implícito en `MpiService.mask()`]** |
 
 ## 4. API
 

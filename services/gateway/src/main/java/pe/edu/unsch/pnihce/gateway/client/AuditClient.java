@@ -5,6 +5,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import pe.edu.unsch.pnihce.gateway.util.DniMask;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -46,8 +47,4 @@ public class AuditClient {
             .subscribe();
     }
 
-    public static String mask(String dni) {
-        if (dni == null || dni.length() < 4) return "****";
-        return dni.charAt(0) + "***" + dni.substring(dni.length() - 3);
-    }
 }

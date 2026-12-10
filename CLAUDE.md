@@ -40,7 +40,7 @@ Detalle y reflexiones por sprint en `docs/metodologia/scrum.md`.
 ## Convenciones
 - Paquetes: `pe.edu.unsch.pnihce.<servicio>`
 - API: `/api/v1/<recurso>`, JSON, errores con RFC 7807 (Problem Details)
-- Nunca registrar DNI ni nombres completos en logs (enmascarar `7***1234`).
+- Nunca registrar DNI ni nombres completos en logs (enmascarar `7***567`).
 - Migraciones de base de datos con Flyway, nunca `ddl-auto=update`.
 - Tests: JUnit 5 + Testcontainers para integración.
 - Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`).

@@ -3,6 +3,8 @@ package pe.edu.unsch.pnihce.mpi.api;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.annotation.Transactional;
+import pe.edu.unsch.pnihce.mpi.service.MpiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -149,5 +151,14 @@ class MpiControllerIntegrationTest {
                 .andExpect(status().isCreated());
 
         assertThat(vinculoRepo.findByDniOrderByUltimaAtencionDesc("71234567")).hasSize(1);
+    }
+
+    // MPI-RF-06: buscarPorDni usa @Transactional(readOnly=true)
+    @Test
+    void buscarPorDni_metodoTieneTransactionalReadOnly() throws NoSuchMethodException {
+        var method = MpiService.class.getMethod("buscarPorDni", String.class);
+        var txAnnotation = method.getAnnotation(Transactional.class);
+        assertThat(txAnnotation).isNotNull();
+        assertThat(txAnnotation.readOnly()).isTrue();
     }
 }

@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Pattern;
 
 public record RegistrarAccesoRequest(
     @NotBlank
-    @Pattern(regexp = "\\d{1}\\*{3}\\d{3,4}", message = "Se requiere DNI enmascarado")
+    @Pattern(regexp = "\\d{1}\\*{3}\\d{3}", message = "Se requiere DNI enmascarado")
     String dniMasked,
 
     String usuario,

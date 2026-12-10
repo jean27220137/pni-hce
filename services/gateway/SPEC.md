@@ -38,8 +38,8 @@ Cliente → GET /api/v1/pacientes/{dni}/historia
 
 | ID | Descripción |
 |---|---|
-| GW-RNF-01 | Tiempo de respuesta p95 < 2000ms con todos los adaptadores disponibles (200 VUs). |
-| GW-RNF-02 | El fallo del servicio Audit no bloquea la respuesta al usuario (fire-and-forget). El fallo del servicio Consent retorna 503 (fail-closed: datos de salud requieren consentimiento verificable). |
-| GW-RNF-03 | Virtual threads habilitados (`spring.threads.virtual.enabled=true`). |
-| GW-RNF-04 | Timeout de conexión a servicios downstream: 2 s (hardcoded). |
-| GW-RNF-05 | Timeout de respuesta a servicios downstream: configurable via `app.http.timeout-ms` (default 5 s). |
+| GW-RNF-01 | Tiempo de respuesta p95 < 2000ms con todos los adaptadores disponibles (200 VUs). **[Validado con k6: `tests/load/historia-load.js`]** |
+| GW-RNF-02 | El fallo del servicio Audit no bloquea la respuesta al usuario (fire-and-forget). El fallo del servicio Consent retorna 503 (fail-closed: datos de salud requieren consentimiento verificable). **[JUnit: `HistoriaControllerTest#obtenerHistoria_consentCaido_devuelve503`]** |
+| GW-RNF-03 | Virtual threads habilitados (`spring.threads.virtual.enabled=true`). **[Configuración en `application.properties`]** |
+| GW-RNF-04 | Timeout de conexión a servicios downstream: 2 s (hardcoded). **[Configuración en `WebClientConfig`]** |
+| GW-RNF-05 | Timeout de respuesta a servicios downstream: configurable via `app.http.timeout-ms` (default 5 s). **[Configuración en `WebClientConfig` / `FhirClient`]** |
