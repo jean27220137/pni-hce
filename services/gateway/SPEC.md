@@ -26,7 +26,7 @@ Cliente → GET /api/v1/pacientes/{dni}/historia
 | ID | Descripción |
 |---|---|
 | GW-RF-01 | `GET /api/v1/pacientes/{dni}/historia` devuelve la historia agregada. |
-| GW-RF-02 | Si el paciente no tiene consentimiento, devuelve 403 con ProblemDetail. |
+| GW-RF-02 | Si el paciente no tiene consentimiento registrado (404 del servicio consent) o su estado es REVOKED, devuelve 403. Si el servicio consent no está disponible (5xx/timeout), devuelve 503 (fail-closed). |
 | GW-RF-03 | DNI debe tener exactamente 8 dígitos; si no, 400 con ProblemDetail. |
 | GW-RF-04 | Las llamadas a los adaptadores FHIR se ejecutan en paralelo. |
 | GW-RF-05 | Si un adaptador FHIR falla, el establecimiento aparece con `disponible=false` (soft circuit break). |
@@ -38,5 +38,5 @@ Cliente → GET /api/v1/pacientes/{dni}/historia
 | ID | Descripción |
 |---|---|
 | GW-RNF-01 | Tiempo de respuesta p95 < 2000ms con todos los adaptadores disponibles (200 VUs). |
-| GW-RNF-02 | El fallo del servicio Audit o Consent no bloquea la respuesta al usuario (fail-open). |
+| GW-RNF-02 | El fallo del servicio Audit no bloquea la respuesta al usuario (fire-and-forget). El fallo del servicio Consent retorna 503 (fail-closed: datos de salud requieren consentimiento verificable). |
 | GW-RNF-03 | Virtual threads habilitados (`spring.threads.virtual.enabled=true`). |

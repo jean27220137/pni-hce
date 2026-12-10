@@ -14,6 +14,7 @@ import pe.edu.unsch.pnihce.gateway.client.AuditClient;
 import pe.edu.unsch.pnihce.gateway.client.ConsentClient;
 import pe.edu.unsch.pnihce.gateway.client.FhirClient;
 import pe.edu.unsch.pnihce.gateway.client.MpiClient;
+import pe.edu.unsch.pnihce.gateway.exception.ServicioNoDisponibleException;
 import reactor.core.publisher.Mono;
 
 import java.util.Collections;
@@ -127,15 +128,17 @@ class HistoriaControllerTest {
         verifyNoInteractions(fhirClient);
     }
 
-    // GW-RNF-02: fallo del ConsentClient → acceso no se deniega como 403
+    // GW-RF-02 / GW-RNF-02: consent caído → 503 (fail-closed, no fail-open)
     @Test
-    void obtenerHistoria_consentClientFalla_noEs403() throws Exception {
-        when(consentClient.tieneConsentimiento(DNI)).thenReturn(Mono.error(new RuntimeException("consent down")));
+    void obtenerHistoria_consentCaido_devuelve503() throws Exception {
+        when(consentClient.tieneConsentimiento(DNI))
+            .thenReturn(Mono.error(new ServicioNoDisponibleException("consent")));
 
-        MvcResult res = mvc.perform(get("/api/v1/pacientes/{dni}/historia", DNI)).andReturn();
-        int status = res.getResponse().getStatus();
-        // Puede ser 500 o lo que sea, pero NO 403 (acceso denegado)
-        assert status != 403 : "No debe denegar acceso cuando consent falla";
+        perform(get("/api/v1/pacientes/{dni}/historia", DNI))
+            .andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.title").value("Servicio de consentimiento no disponible"));
+
+        verifyNoInteractions(mpiClient, fhirClient);
     }
 
     // GW-RNF-02: fallo del AuditClient no bloquea la respuesta

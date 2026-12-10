@@ -19,6 +19,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(pd);
     }
 
+    /** GW-RF-02: consent caído → 503 (fail-closed por datos de salud). */
+    @ExceptionHandler(ServicioNoDisponibleException.class)
+    public ResponseEntity<ProblemDetail> handleServicioNoDisponible(ServicioNoDisponibleException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+        pd.setType(URI.create("https://pnihce.unsch.edu.pe/errors/servicio-no-disponible"));
+        pd.setTitle("Servicio de consentimiento no disponible");
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(pd);
+    }
+
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ProblemDetail> handleConstraintViolation(ConstraintViolationException ex) {
         String detail = ex.getConstraintViolations().stream()
