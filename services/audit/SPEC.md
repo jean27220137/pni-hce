@@ -36,3 +36,4 @@ Registrar cada intento de acceso a una historia clínica para cumplir con el tra
 | ID | Descripción |
 |---|---|
 | AUD-RNF-01 | El gateway llama al audit con fire-and-forget: un fallo del servicio no bloquea la respuesta al usuario. |
+| AUD-RNF-02 | La tabla `audit.acceso` está particionada por rango mensual de `creado_en` (DEFAULT + 6 meses). La PK incluye `creado_en` para garantizar el partition pruning. Los registros de diferentes meses van a diferentes particiones. **[JUnit: `AuditControllerIntegrationTest#acceso_particionPorMes_diferentesParticiones`]** |

@@ -16,6 +16,22 @@ Se exige demostrar escalabilidad de frontend, backend y base de datos, caché y 
 | Frontend | Archivos estáticos en Cloudflare Pages / CDN | Sin carga sobre la VM |
 | Resiliencia | Circuit breaker y timeout por establecimiento | Apagar el simulador de la posta y ver que la clínica sigue operando |
 
+## Dimensionamiento de conexiones HikariCP
+
+Fórmula: `réplicas_por_servicio × pool_size < max_connections_postgres`
+
+| Variable | Valor |
+|---|---|
+| Servicios con DB | 3 (MPI, Audit, Consent) |
+| Réplicas máximas por servicio (Azure) | 5 |
+| `maximumPoolSize` por instancia | 5 |
+| Total de conexiones posibles | 3 × 5 × 5 = **75** |
+| Azure B1ms PostgreSQL `max_connections` | ~107 |
+| Margen para admin/CLI | ~32 |
+
+`maximumPoolSize=5` configurado en todos los servicios con DB (`spring.datasource.hikari.maximum-pool-size=5`).
+
 ## Consecuencias
 - (+) Todos los ítems de escalabilidad se demuestran con costo casi cero.
 - (−) Las réplicas comparten CPU; la mejora medida será modesta. Se aclara en el informe que en producción cada réplica va en su propia máquina.
+- (+) HikariCP dimensionado para nunca agotar las conexiones del servidor PostgreSQL flexible de Azure.

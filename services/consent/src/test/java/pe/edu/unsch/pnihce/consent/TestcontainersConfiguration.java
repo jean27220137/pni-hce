@@ -14,9 +14,9 @@ public class TestcontainersConfiguration {
     @ServiceConnection
     PostgreSQLContainer<?> postgresContainer() {
         return new PostgreSQLContainer<>(DockerImageName.parse("postgres:16"))
-                .withDatabaseName("pnihce")
-                .withUsername("pnihce")
-                .withPassword("pnihce_test");
+                .withDatabaseName("consent_db")
+                .withUsername("consent_user")
+                .withPassword("consent_test");
     }
 
     @Bean

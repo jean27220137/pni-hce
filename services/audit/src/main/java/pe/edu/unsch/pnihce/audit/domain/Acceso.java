@@ -9,6 +9,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "acceso", schema = "audit")
+@IdClass(AccesoId.class)
 @Getter
 @Setter
 public class Acceso {
@@ -38,6 +39,8 @@ public class Acceso {
 
     private String detalle;
 
+    // Parte de la PK compuesta (AUD-RNF-02): requerido por particionamiento por rango
+    @Id
     @Column(name = "creado_en", nullable = false, updatable = false)
     private OffsetDateTime creadoEn;
 

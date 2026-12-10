@@ -15,7 +15,7 @@ services:
       - "5432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./postgres/init-dev:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pnihce -d pnihce"]
       interval: 5s
@@ -110,9 +110,9 @@ services:
       - "8081:8081"
     environment:
       SPRING_PROFILES_ACTIVE: dev
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pnihce
-      SPRING_DATASOURCE_USERNAME: pnihce
-      SPRING_DATASOURCE_PASSWORD: pnihce_dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mpi_db
+      SPRING_DATASOURCE_USERNAME: mpi_user
+      SPRING_DATASOURCE_PASSWORD: mpi_dev
       SPRING_DATA_REDIS_HOST: redis
     depends_on:
       postgres: { condition: service_healthy }
@@ -131,9 +131,9 @@ services:
       - "8082:8082"
     environment:
       SPRING_PROFILES_ACTIVE: dev
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pnihce
-      SPRING_DATASOURCE_USERNAME: pnihce
-      SPRING_DATASOURCE_PASSWORD: pnihce_dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/audit_db
+      SPRING_DATASOURCE_USERNAME: audit_user
+      SPRING_DATASOURCE_PASSWORD: audit_dev
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:
@@ -150,9 +150,9 @@ services:
       - "8083:8083"
     environment:
       SPRING_PROFILES_ACTIVE: dev
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pnihce
-      SPRING_DATASOURCE_USERNAME: pnihce
-      SPRING_DATASOURCE_PASSWORD: pnihce_dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/consent_db
+      SPRING_DATASOURCE_USERNAME: consent_user
+      SPRING_DATASOURCE_PASSWORD: consent_dev
       SPRING_DATA_REDIS_HOST: redis
     depends_on:
       postgres: { condition: service_healthy }

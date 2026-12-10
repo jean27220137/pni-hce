@@ -35,7 +35,9 @@ class AuditControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        repo.deleteAll();
+        // TRUNCATE bypasses the row-level immutability trigger (AUD-RF-05)
+        // and clears all partitions atomically
+        jdbc.execute("TRUNCATE TABLE audit.acceso");
     }
 
     // AUD-RF-01: registro correcto → 201 sin cuerpo
@@ -157,5 +159,37 @@ class AuditControllerIntegrationTest {
             jdbc.execute("UPDATE audit.acceso SET operacion='HACK' WHERE id='" + id + "'"))
             .isInstanceOf(Exception.class)
             .hasMessageContaining("inmutables");
+    }
+
+    // AUD-RNF-02: registros de diferentes meses van a particiones diferentes
+    @Test
+    void acceso_particionPorMes_diferentesParticiones() throws Exception {
+        // Mes 2026-11 → acceso_2026_11
+        jdbc.execute("""
+            INSERT INTO audit.acceso
+              (id, dni_masked, renipress_consultado, operacion, exitoso, creado_en)
+            VALUES
+              (gen_random_uuid(), '7***567', 'POSTA0001', 'CONSULTA_HISTORIA', true,
+               '2026-11-15 10:00:00+00')
+        """);
+
+        // Mes 2026-12 → acceso_2026_12
+        jdbc.execute("""
+            INSERT INTO audit.acceso
+              (id, dni_masked, renipress_consultado, operacion, exitoso, creado_en)
+            VALUES
+              (gen_random_uuid(), '7***567', 'POSTA0001', 'CONSULTA_HISTORIA', true,
+               '2026-12-15 10:00:00+00')
+        """);
+
+        // Verificar que cada partición tiene exactamente 1 registro
+        Long nov = jdbc.queryForObject(
+            "SELECT count(*) FROM audit.acceso_2026_11", Long.class);
+        Long dec = jdbc.queryForObject(
+            "SELECT count(*) FROM audit.acceso_2026_12", Long.class);
+
+        assertThat(nov).isEqualTo(1L);
+        assertThat(dec).isEqualTo(1L);
+        assertThat(repo.count()).isEqualTo(2L);
     }
 }

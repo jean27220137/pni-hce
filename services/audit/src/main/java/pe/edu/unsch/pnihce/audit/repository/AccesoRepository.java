@@ -3,11 +3,11 @@ package pe.edu.unsch.pnihce.audit.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import pe.edu.unsch.pnihce.audit.domain.Acceso;
+import pe.edu.unsch.pnihce.audit.domain.AccesoId;
 
 import java.time.OffsetDateTime;
-import java.util.UUID;
 
-public interface AccesoRepository extends JpaRepository<Acceso, UUID>, JpaSpecificationExecutor<Acceso> {
+public interface AccesoRepository extends JpaRepository<Acceso, AccesoId>, JpaSpecificationExecutor<Acceso> {
 
     long countByCreadoEnAfter(OffsetDateTime desde);
 
