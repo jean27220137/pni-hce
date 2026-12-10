@@ -31,7 +31,8 @@ Cliente → GET /api/v1/pacientes/{dni}/historia
 | GW-RF-04 | Las llamadas a los adaptadores FHIR se ejecutan en paralelo. |
 | GW-RF-05 | Si un adaptador FHIR falla, el establecimiento aparece con `disponible=false` (soft circuit break). |
 | GW-RF-06 | El DNI nunca se registra en logs: solo la forma enmascarada. |
-| GW-RF-07 | Cada acceso queda registrado en el servicio Audit (fire-and-forget). |
+| GW-RF-07 | Cada acceso queda registrado en el servicio Audit (fire-and-forget), incluyendo accesos denegados. |
+| GW-RF-08 | Solo usuarios con roles MEDICO, ADMIN_ESTABLECIMIENTO o ADMIN_PLATAFORMA pueden consultar historias; AUDITOR → 403. |
 
 ## 4. Requisitos no funcionales
 
@@ -40,3 +41,5 @@ Cliente → GET /api/v1/pacientes/{dni}/historia
 | GW-RNF-01 | Tiempo de respuesta p95 < 2000ms con todos los adaptadores disponibles (200 VUs). |
 | GW-RNF-02 | El fallo del servicio Audit no bloquea la respuesta al usuario (fire-and-forget). El fallo del servicio Consent retorna 503 (fail-closed: datos de salud requieren consentimiento verificable). |
 | GW-RNF-03 | Virtual threads habilitados (`spring.threads.virtual.enabled=true`). |
+| GW-RNF-04 | Timeout de conexión a servicios downstream: 2 s (hardcoded). |
+| GW-RNF-05 | Timeout de respuesta a servicios downstream: configurable via `app.http.timeout-ms` (default 5 s). |

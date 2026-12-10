@@ -1,17 +1,24 @@
 package pe.edu.unsch.pnihce.gateway.client;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.util.Map;
 
 @Component
+@Slf4j
 public class FhirClient {
 
     private final WebClient webClient;
+
+    @Value("${app.http.timeout-ms:5000}")
+    private int timeoutMs;
 
     public FhirClient(WebClient webClient) {
         this.webClient = webClient;
@@ -29,12 +36,16 @@ public class FhirClient {
             .uri(fhirBaseUrl + "/Patient/{id}/$summary", idLocal)
             .retrieve()
             .toEntity((Class<Map<String, Object>>) (Class<?>) Map.class)
+            .timeout(Duration.ofMillis(timeoutMs))
             .map(resp -> {
                 HttpHeaders h = resp.getHeaders();
                 String jws = h.getFirst("X-FHIR-Bundle-Signature");
                 return new BundleFirmado(resp.getBody(), jws);
             })
             .onErrorResume(WebClientResponseException.NotFound.class, ex -> Mono.empty())
-            .onErrorResume(ex -> Mono.empty());
+            .onErrorResume(ex -> {
+                log.warn("FhirClient: error al consultar {}/{}: {}", fhirBaseUrl, idLocal, ex.getMessage());
+                return Mono.empty();
+            });
     }
 }
