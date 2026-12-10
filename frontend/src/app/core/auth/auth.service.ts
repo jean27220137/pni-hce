@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { OAuthService } from 'angular-oauth2-oidc';
 import { authConfig } from './auth.config';
 
-export type Rol = 'MEDICO' | 'ADMIN_ESTABLECIMIENTO' | 'AUDITOR' | 'ADMIN_PLATAFORMA';
+export type Rol = 'MEDICO' | 'ADMIN_ESTABLECIMIENTO' | 'AUDITOR' | 'ADMIN_PLATAFORMA' | 'PACIENTE';
 
 export interface Perfil {
   preferredUsername: string;
@@ -60,7 +60,7 @@ export class AuthService {
     const claims = this.oauth.getIdentityClaims() as Record<string, unknown>;
     const realmAccess = claims['realm_access'] as { roles?: string[] } | undefined;
     const roles = (realmAccess?.roles ?? [])
-      .filter((r: string) => ['MEDICO','ADMIN_ESTABLECIMIENTO','AUDITOR','ADMIN_PLATAFORMA'].includes(r)) as Rol[];
+      .filter((r: string) => ['MEDICO','ADMIN_ESTABLECIMIENTO','AUDITOR','ADMIN_PLATAFORMA','PACIENTE'].includes(r)) as Rol[];
 
     const dniClaim = claims['dni'];
     const cmpClaim = claims['cmp'];

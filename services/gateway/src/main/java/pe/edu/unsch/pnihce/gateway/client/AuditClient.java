@@ -26,11 +26,14 @@ public class AuditClient {
      * GW-RF-07: fire-and-forget; audit no debe bloquear la respuesta al usuario.
      * usuario y token se capturan en el hilo servlet (antes de la cadena reactiva)
      * y se pasan como parámetros para evitar pérdida de contexto en flatMap.
+     * dniHmac es el HMAC-SHA256 del DNI real, para que el paciente pueda
+     * consultar sus propios accesos (AUD-RF-06).
      */
-    public void registrar(String dniMasked, String renipressConsultado,
+    public void registrar(String dniMasked, String dniHmac, String renipressConsultado,
                           boolean exitoso, String usuario, String token) {
         Map<String, Object> body = new HashMap<>();
         body.put("dniMasked", dniMasked);
+        if (dniHmac != null) body.put("dniHmac", dniHmac);
         body.put("usuario", usuario);
         body.put("renipressConsultado", renipressConsultado);
         body.put("operacion", "CONSULTA_HISTORIA");

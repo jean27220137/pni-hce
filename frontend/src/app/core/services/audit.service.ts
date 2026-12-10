@@ -58,6 +58,11 @@ export class AuditService {
     return this.http.get<AccesosPage>(`${API}/accesos`, { params });
   }
 
+  misAccesos(page = 0, size = 20): Observable<AccesosPage> {
+    const params = new HttpParams().set('page', String(page)).set('size', String(size));
+    return this.http.get<AccesosPage>(`${API}/mis-accesos`, { params });
+  }
+
   estadisticas(): Observable<AuditStats> {
     return this.http.get<AuditStats>(`${API}/estadisticas`);
   }

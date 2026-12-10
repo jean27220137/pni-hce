@@ -20,7 +20,8 @@ const NAV: NavItem[] = [
   { label: 'Buscar Paciente',   icon: 'pi pi-search',   route: '/buscar',          roles: ['MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA'] },
   { label: 'Establecimientos',  icon: 'pi pi-building', route: '/establecimientos', roles: 'cualquiera' },
   { label: 'Consentimiento',    icon: 'pi pi-shield',   route: '/consentimiento',  roles: ['MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA'] },
-  { label: 'Auditoría',         icon: 'pi pi-list',     route: '/auditoria',       roles: ['AUDITOR','ADMIN_PLATAFORMA'] }
+  { label: 'Auditoría',         icon: 'pi pi-list',     route: '/auditoria',       roles: ['AUDITOR','ADMIN_PLATAFORMA'] },
+  { label: 'Mis accesos',       icon: 'pi pi-eye',      route: '/mis-accesos',     roles: ['PACIENTE'] }
 ];
 
 @Component({

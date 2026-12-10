@@ -19,6 +19,7 @@ import pe.edu.unsch.pnihce.audit.api.dto.EstadisticasResponse;
 import pe.edu.unsch.pnihce.audit.api.dto.RegistrarAccesoRequest;
 import pe.edu.unsch.pnihce.audit.domain.Acceso;
 import pe.edu.unsch.pnihce.audit.repository.AccesoRepository;
+import pe.edu.unsch.pnihce.commons.privacidad.DniPseudonimizador;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -32,6 +33,7 @@ import java.util.Map;
 public class AuditController {
 
     private final AccesoRepository repo;
+    private final DniPseudonimizador pseudonimizador;
 
     /**
      * AUD-RF-01: registra el evento; usuario se toma del JWT, el campo del body es ignorado.
@@ -43,6 +45,7 @@ public class AuditController {
                                           @AuthenticationPrincipal Jwt jwt) {
         Acceso a = new Acceso();
         a.setDniMasked(req.dniMasked());
+        a.setDniHmac(req.dniHmac());
         a.setUsuario(jwt != null ? jwt.getClaimAsString("preferred_username") : null);
         a.setEstablecimientoOrigen(req.establecimientoOrigen());
         a.setRenipressConsultado(req.renipressConsultado());
@@ -76,21 +79,39 @@ public class AuditController {
         Page<Acceso> p = repo.findAll(spec,
                 PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "creadoEn")));
 
-        List<AccesoResponse> items = p.getContent().stream()
-                .map(a -> new AccesoResponse(
-                        a.getId(),
-                        a.getDniMasked(),
-                        a.getUsuario(),
-                        a.getEstablecimientoOrigen(),
-                        a.getRenipressConsultado(),
-                        a.getOperacion(),
-                        a.isExitoso(),
-                        a.getDetalle(),
-                        a.getCreadoEn()))
-                .toList();
+        List<AccesoResponse> items = p.getContent().stream().map(this::toResponse).toList();
 
         return Map.of(
                 "items", items,
+                "page", p.getNumber(),
+                "size", p.getSize(),
+                "totalElements", p.getTotalElements(),
+                "totalPages", p.getTotalPages());
+    }
+
+    /**
+     * AUD-RF-06: paciente consulta sus propios accesos.
+     * El DNI se extrae del claim "dni" del JWT (atributo de realm Keycloak).
+     */
+    @GetMapping("/mis-accesos")
+    @PreAuthorize("hasRole('PACIENTE')")
+    public Map<String, Object> misAccesos(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        String dni = jwt.getClaimAsString("dni");
+        if (dni == null || !dni.matches("\\d{8}")) {
+            return Map.of("items", List.of(), "page", 0, "size", size,
+                    "totalElements", 0L, "totalPages", 0);
+        }
+
+        String hmac = pseudonimizador.pseudonimizar(dni);
+        Page<Acceso> p = repo.findByDniHmacOrderByCreadoEnDesc(hmac,
+                PageRequest.of(page, Math.min(size, 100)));
+
+        return Map.of(
+                "items", p.getContent().stream().map(this::toResponse).toList(),
                 "page", p.getNumber(),
                 "size", p.getSize(),
                 "totalElements", p.getTotalElements(),
@@ -108,5 +129,18 @@ public class AuditController {
         long fallidos = repo.countByExitoso(false);
         double tasa = total == 0 ? 0.0 : (double) exitosos / total * 100.0;
         return new EstadisticasResponse(total, hoy, exitosos, fallidos, Math.round(tasa * 100.0) / 100.0);
+    }
+
+    private AccesoResponse toResponse(Acceso a) {
+        return new AccesoResponse(
+                a.getId(),
+                a.getDniMasked(),
+                a.getUsuario(),
+                a.getEstablecimientoOrigen(),
+                a.getRenipressConsultado(),
+                a.getOperacion(),
+                a.isExitoso(),
+                a.getDetalle(),
+                a.getCreadoEn());
     }
 }

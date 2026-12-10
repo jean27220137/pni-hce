@@ -21,6 +21,10 @@ public class Acceso {
     @Column(name = "dni_masked", nullable = false)
     private String dniMasked;
 
+    /** HMAC-SHA256 del DNI real; permite consulta por el paciente sin exponer el DNI (AUD-RF-06). */
+    @Column(name = "dni_hmac", length = 64)
+    private String dniHmac;
+
     /** Nombre de usuario del portal (JWT preferred_username) que originó el acceso (AUD-RF-04). */
     @Column(name = "usuario")
     private String usuario;

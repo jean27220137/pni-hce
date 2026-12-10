@@ -10,10 +10,34 @@
   "resetPasswordAllowed": true,
   "roles": {
     "realm": [
-      { "name": "MEDICO",                 "description": "Profesional de salud habilitado" },
-      { "name": "ADMIN_ESTABLECIMIENTO",  "description": "Administra médicos y estadísticas de su establecimiento" },
-      { "name": "AUDITOR",                "description": "Puede consultar la auditoría completa sin acceder a HCE" },
-      { "name": "ADMIN_PLATAFORMA",       "description": "Administrador global del sistema" }
+      {
+        "name": "MEDICO",
+        "description": "Profesional de salud habilitado"
+      },
+      {
+        "name": "ADMIN_ESTABLECIMIENTO",
+        "description": "Administra médicos y estadísticas de su establecimiento"
+      },
+      {
+        "name": "AUDITOR",
+        "description": "Puede consultar la auditoría completa sin acceder a HCE"
+      },
+      {
+        "name": "ADMIN_PLATAFORMA",
+        "description": "Administrador global del sistema"
+      },
+      {
+        "name": "PACIENTE",
+        "description": "Rol para pacientes: consulta de sus propios accesos (AUD-RF-06)",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "SERVICIO",
+        "description": "Rol para clientes machine-to-machine (simuladores, servicios internos)",
+        "composite": false,
+        "clientRole": false
+      }
     ]
   },
   "clients": [
@@ -32,12 +56,34 @@
         "http://localhost:4200",
         "https://pnihce.xyz"
       ],
-      "defaultClientScopes": ["roles-pni"],
-      "optionalClientScopes": ["offline_access"],
+      "defaultClientScopes": [
+        "roles-pni"
+      ],
+      "optionalClientScopes": [
+        "offline_access"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "+"
-      }
+      },
+      "protocolMappers": [
+        {
+          "name": "dni-attribute-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "dni",
+            "claim.name": "dni",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attrs": "false"
+          }
+        }
+      ]
     },
     {
       "clientId": "pnihce-admin-api",
@@ -48,10 +94,23 @@
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
-      "defaultClientScopes": ["roles-pni"],
+      "defaultClientScopes": [
+        "roles-pni"
+      ],
       "attributes": {
         "access.token.lifespan": "900"
       }
+    },
+    {
+      "clientId": "sim-mpi-client",
+      "enabled": true,
+      "secret": "sim-mpi-secret-dev",
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "attributes": {},
+      "serviceAccountClientRoles": {}
     }
   ],
   "users": [
@@ -63,14 +122,26 @@
       "enabled": true,
       "emailVerified": true,
       "attributes": {
-        "dni": ["71234567"],
-        "cmp": ["12345"],
-        "establecimiento": ["POSTA0001"]
+        "dni": [
+          "71234567"
+        ],
+        "cmp": [
+          "12345"
+        ],
+        "establecimiento": [
+          "POSTA0001"
+        ]
       },
       "credentials": [
-        { "type": "password", "value": "medico123", "temporary": false }
+        {
+          "type": "password",
+          "value": "medico123",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["MEDICO"]
+      "realmRoles": [
+        "MEDICO"
+      ]
     },
     {
       "username": "dra.torres",
@@ -80,14 +151,26 @@
       "enabled": true,
       "emailVerified": true,
       "attributes": {
-        "dni": ["45678901"],
-        "cmp": ["67890"],
-        "establecimiento": ["CLINI0001"]
+        "dni": [
+          "45678901"
+        ],
+        "cmp": [
+          "67890"
+        ],
+        "establecimiento": [
+          "CLINI0001"
+        ]
       },
       "credentials": [
-        { "type": "password", "value": "medico123", "temporary": false }
+        {
+          "type": "password",
+          "value": "medico123",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["MEDICO"]
+      "realmRoles": [
+        "MEDICO"
+      ]
     },
     {
       "username": "admin.posta",
@@ -97,13 +180,23 @@
       "enabled": true,
       "emailVerified": true,
       "attributes": {
-        "dni": ["48900123"],
-        "establecimiento": ["POSTA0001"]
+        "dni": [
+          "48900123"
+        ],
+        "establecimiento": [
+          "POSTA0001"
+        ]
       },
       "credentials": [
-        { "type": "password", "value": "admin123", "temporary": false }
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["ADMIN_ESTABLECIMIENTO"]
+      "realmRoles": [
+        "ADMIN_ESTABLECIMIENTO"
+      ]
     },
     {
       "username": "auditor",
@@ -113,9 +206,15 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [
-        { "type": "password", "value": "auditor123", "temporary": false }
+        {
+          "type": "password",
+          "value": "auditor123",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["AUDITOR"]
+      "realmRoles": [
+        "AUDITOR"
+      ]
     },
     {
       "username": "admin",
@@ -125,9 +224,37 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [
-        { "type": "password", "value": "admin123", "temporary": false }
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["ADMIN_PLATAFORMA"]
+      "realmRoles": [
+        "ADMIN_PLATAFORMA"
+      ]
+    },
+    {
+      "username": "paciente.demo",
+      "enabled": true,
+      "email": "paciente.demo@pnihce.pe",
+      "firstName": "Demo",
+      "lastName": "Paciente",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "paciente123",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "dni": [
+          "12345678"
+        ]
+      },
+      "realmRoles": [
+        "PACIENTE"
+      ]
     }
   ],
   "clientScopes": [
@@ -135,7 +262,10 @@
       "name": "roles-pni",
       "description": "Claims custom (dni, cmp, establecimiento) + estándar (preferred_username, email, realm roles) para PNI-HCE",
       "protocol": "openid-connect",
-      "attributes": { "include.in.token.scope": "true", "display.on.consent.screen": "false" },
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
       "protocolMappers": [
         {
           "name": "username-mapper",
@@ -237,5 +367,8 @@
       ]
     }
   ],
-  "defaultDefaultClientScopes": ["roles-pni"]
+  "defaultDefaultClientScopes": [
+    "roles-pni"
+  ],
+  "scopeMappings": []
 }

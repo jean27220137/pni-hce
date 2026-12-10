@@ -39,6 +39,20 @@ public class AuditPassthroughController {
             .exchangeToMono(r -> r.toEntity(String.class));
     }
 
+    /** AUD-RF-06: paciente consulta sus propios accesos; el JWT contiene el claim "dni". */
+    @GetMapping("/mis-accesos")
+    @PreAuthorize("hasRole('PACIENTE')")
+    public Mono<ResponseEntity<String>> misAccesos(
+            @RequestParam(required = false) MultiValueMap<String, String> params) {
+        return webClient.get()
+            .uri(UriComponentsBuilder.fromUriString(auditBaseUrl)
+                .path("/api/v1/audit/mis-accesos")
+                .queryParams(params != null ? params : new LinkedMultiValueMap<>())
+                .build()
+                .toUri())
+            .exchangeToMono(r -> r.toEntity(String.class));
+    }
+
     @GetMapping("/estadisticas")
     @PreAuthorize("isAuthenticated()")
     public Mono<ResponseEntity<String>> estadisticas() {

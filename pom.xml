@@ -17,6 +17,7 @@
         desde la raíz del repositorio.
     -->
     <modules>
+        <module>commons/privacidad</module>
         <module>services/mpi</module>
         <module>services/consent</module>
         <module>services/audit</module>

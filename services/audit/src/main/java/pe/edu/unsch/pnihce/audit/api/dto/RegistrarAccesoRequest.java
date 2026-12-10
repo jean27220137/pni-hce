@@ -8,6 +8,8 @@ public record RegistrarAccesoRequest(
     @Pattern(regexp = "\\d{1}\\*{3}\\d{3}", message = "Se requiere DNI enmascarado")
     String dniMasked,
 
+    String dniHmac,
+
     String usuario,
 
     String establecimientoOrigen,

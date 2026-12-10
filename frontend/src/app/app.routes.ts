@@ -40,6 +40,12 @@ export const routes: Routes = [
       import('./features/auditoria/auditoria.component').then(m => m.AuditoriaComponent)
   },
   {
+    path: 'mis-accesos',
+    canActivate: [authGuard(['PACIENTE'])],
+    loadComponent: () =>
+      import('./features/mis-accesos/mis-accesos.component').then(m => m.MisAccesosComponent)
+  },
+  {
     path: 'sin-acceso',
     loadComponent: () =>
       import('./features/sin-acceso/sin-acceso.component').then(m => m.SinAccesoComponent)

@@ -1,0 +1,57 @@
+<div class="page-header">
+  <h1>¿Quién vio mi historia?</h1>
+  <p>Registro de accesos a su historia clínica electrónica.
+    @if (dniMasked()) {
+      DNI: <strong>{{ dniMasked() }}</strong>
+    }
+  </p>
+</div>
+
+<app-estado-vista
+  [estado]="estado()"
+  errorMsg="No se pudieron cargar sus accesos. Intente de nuevo."
+  (reintentar)="cargar({ first: 0, rows: 20 })"
+>
+  <p-table
+    [value]="accesos()"
+    [lazy]="true"
+    (onLazyLoad)="cargar($event)"
+    [paginator]="true"
+    [rows]="20"
+    [totalRecords]="total()"
+    [rowsPerPageOptions]="[10, 20, 50]"
+    styleClass="p-datatable-sm p-datatable-striped"
+    aria-label="Tabla de accesos a su historia clínica"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col">Fecha</th>
+        <th scope="col">Establecimiento consultado</th>
+        <th scope="col">Operación</th>
+        <th scope="col">Estado</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-a>
+      <tr>
+        <td>{{ a.creadoEn | date:'dd/MM/yyyy HH:mm':'':'es-PE' }}</td>
+        <td>{{ a.renipressConsultado }}</td>
+        <td>{{ a.operacion | titlecase }}</td>
+        <td>
+          <p-tag
+            [value]="a.exitoso ? 'Exitoso' : 'Fallido'"
+            [severity]="severidad(a.exitoso)"
+          />
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="4" class="empty-row">
+          No se han registrado accesos a su historia clínica.
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-estado-vista>

@@ -30,6 +30,7 @@ Registrar cada intento de acceso a una historia clínica para cumplir con el tra
 | AUD-RF-03 | Los campos `renipressConsultado` y `operacion` son obligatorios; si faltan, 400 con ProblemDetail. |
 | AUD-RF-04 | Cada registro es inmutable (`creado_en` se asigna en `@PrePersist`, no actualizable). |
 | AUD-RF-05 | Los registros de auditoría son inmutables a nivel DB: un trigger `BEFORE UPDATE OR DELETE` en `audit.acceso` rechaza cualquier modificación posterior al INSERT. |
+| AUD-RF-06 | El paciente puede consultar sus propios accesos vía `GET /mis-accesos` (rol `PACIENTE`). El endpoint extrae el DNI del claim `dni` del JWT, computa `HMAC-SHA256(dni, pepper)` y filtra por la columna `dni_hmac` (V5__add_dni_hmac.sql). El gateway registra el HMAC en cada `POST /accesos`. |
 
 ## 4. Requisitos no funcionales
 
