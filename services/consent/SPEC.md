@@ -35,3 +35,4 @@ Registrar y consultar el consentimiento del paciente para que sus datos clínico
 | ID | Descripción |
 |---|---|
 | CONS-RNF-01 | Seudonimización HMAC-SHA256: `DniHasher` usa `app.consent.dni-pepper` (env `CONSENT_DNI_PEPPER`). SHA-256 sin clave es reversible por fuerza bruta en 10^8 DNIs; HMAC elimina ese vector. p95 < 100ms con índice sobre `dni_hash`. Validado por test: mismo DNI → mismo hash; hash ≠ SHA-256 puro. |
+| CONS-RNF-02 | Cachear consultas de consentimiento en Redis por HMAC del DNI, TTL 60 s. Invalidar entrada al registrar o actualizar (`PUT`). Si Redis falla: WARN y continuar contra PostgreSQL, nunca 500. **[JUnit: `ConsentControllerIntegrationTest#consultar_segundaVez_devuelveFuenteCache` / `consultar_redisFalla_devuelveDesdeDb`]** |

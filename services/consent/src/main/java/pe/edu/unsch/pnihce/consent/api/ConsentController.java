@@ -5,14 +5,11 @@ import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.unsch.pnihce.consent.api.dto.ConsentimientoRequest;
 import pe.edu.unsch.pnihce.consent.api.dto.ConsentimientoResponse;
-import pe.edu.unsch.pnihce.consent.domain.Consentimiento;
-import pe.edu.unsch.pnihce.consent.repository.ConsentimientoRepository;
-import pe.edu.unsch.pnihce.consent.util.DniHasher;
+import pe.edu.unsch.pnihce.consent.service.ConsentService;
 
 @RestController
 @RequestMapping("/api/v1/consent")
@@ -20,26 +17,23 @@ import pe.edu.unsch.pnihce.consent.util.DniHasher;
 @Validated
 public class ConsentController {
 
-    private final ConsentimientoRepository repo;
-    private final DniHasher dniHasher;
+    private final ConsentService consentService;
 
     /** CONS-RF-01: consulta si el paciente tiene consentimiento activo. */
     @GetMapping("/pacientes/{dni}")
-    @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
     public ResponseEntity<ConsentimientoResponse> consultar(
             @PathVariable
             @Pattern(regexp = "\\d{8}", message = "El DNI debe tener exactamente 8 dígitos")
             String dni) {
 
-        return repo.findByDniHash(dniHasher.hash(dni))
-            .map(c -> ResponseEntity.ok(new ConsentimientoResponse(c.getEstado(), c.getActualizadoEn())))
-            .orElse(ResponseEntity.notFound().build());
+        return consentService.consultar(dni)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     /** CONS-RF-02: registra o actualiza el consentimiento (idempotente). */
     @PutMapping("/pacientes/{dni}")
-    @Transactional
     @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
     public ResponseEntity<ConsentimientoResponse> registrar(
             @PathVariable
@@ -47,17 +41,9 @@ public class ConsentController {
             String dni,
             @Valid @RequestBody ConsentimientoRequest req) {
 
-        String hash = dniHasher.hash(dni);
-        Consentimiento c = repo.findByDniHash(hash).orElseGet(Consentimiento::new);
-
-        boolean esNuevo = c.getId() == null;
-        c.setDniHash(hash);
-        c.setEstado(req.estado());
-        c.setEstablecimientoOrigen(req.establecimientoOrigen());
-        c.setObservacion(req.observacion());
-        repo.save(c);
-
-        var resp = ResponseEntity.ok(new ConsentimientoResponse(c.getEstado(), c.getActualizadoEn()));
-        return esNuevo ? ResponseEntity.status(201).body(resp.getBody()) : resp;
+        ConsentService.RegistrarResult result = consentService.registrar(dni, req);
+        return result.esNuevo()
+                ? ResponseEntity.status(201).body(result.response())
+                : ResponseEntity.ok(result.response());
     }
 }

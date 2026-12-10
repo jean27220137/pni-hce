@@ -153,8 +153,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pnihce
       SPRING_DATASOURCE_USERNAME: pnihce
       SPRING_DATASOURCE_PASSWORD: pnihce_dev
+      SPRING_DATA_REDIS_HOST: redis
     depends_on:
       postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8083/actuator/health || exit 1"]
       interval: 10s

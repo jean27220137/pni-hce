@@ -6,11 +6,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import pe.edu.unsch.pnihce.consent.TestcontainersConfiguration;
+import pe.edu.unsch.pnihce.consent.api.dto.ConsentimientoResponse;
 import pe.edu.unsch.pnihce.consent.repository.ConsentimientoRepository;
 import pe.edu.unsch.pnihce.consent.util.DniHasher;
 
@@ -30,12 +33,18 @@ class ConsentControllerIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ConsentimientoRepository repo;
     @Autowired DniHasher dniHasher;
+    @Autowired RedisTemplate<String, Object> redisTemplate;
+    @Autowired RedisConnectionFactory redisConnectionFactory;
 
     private static final String DNI = "71234567";
+    private static final String CACHE_KEY = "consent:hash:";
 
     @BeforeEach
     void setUp() {
         repo.deleteAll();
+        try (var conn = redisConnectionFactory.getConnection()) {
+            conn.serverCommands().flushAll();
+        }
     }
 
     // CONS-RF-01: consulta DNI sin consentimiento → 404
@@ -111,8 +120,47 @@ class ConsentControllerIntegrationTest {
     @Test
     void hmac_noCoincideConSha256Plano() {
         String hmac = dniHasher.hash(DNI);
-        // SHA-256 de "71234567" (hex)
         String sha256Plain = "62dba3eb5b6336c066e8157a60e2a1f15bd7f1675c5b0b9525169951053977ff";
         assertThat(hmac).isNotEqualTo(sha256Plain);
+    }
+
+    // CONS-RNF-02: primera GET popula el caché
+    @Test
+    void consultar_primeraVez_populaCache() throws Exception {
+        mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"GRANTED\"}"))
+            .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/v1/consent/pacientes/" + DNI).with(MEDICO))
+            .andExpect(status().isOk());
+
+        String cacheKey = CACHE_KEY + dniHasher.hash(DNI);
+        Object cached = redisTemplate.opsForValue().get(cacheKey);
+        assertThat(cached).isInstanceOf(ConsentimientoResponse.class);
+    }
+
+    // CONS-RNF-02: PUT invalida la caché
+    @Test
+    void registrar_put_invalidaCache() throws Exception {
+        mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"GRANTED\"}"))
+            .andExpect(status().isCreated());
+
+        // Primera GET → popula caché
+        mvc.perform(get("/api/v1/consent/pacientes/" + DNI).with(MEDICO))
+            .andExpect(status().isOk());
+
+        String cacheKey = CACHE_KEY + dniHasher.hash(DNI);
+        assertThat(redisTemplate.opsForValue().get(cacheKey)).isNotNull();
+
+        // PUT → invalida caché
+        mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"REVOKED\"}"))
+            .andExpect(status().isOk());
+
+        assertThat(redisTemplate.opsForValue().get(cacheKey)).isNull();
     }
 }

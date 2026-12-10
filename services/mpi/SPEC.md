@@ -48,6 +48,8 @@ Saber **dónde** tiene historial clínico cada paciente. El MPI vincula el DNI c
 | MPI-RNF-01 | Búsqueda por DNI: p95 < 200 ms con caché y < 500 ms sin caché, con 500 usuarios concurrentes. **[Validado con k6: `tests/load/mpi-load.js`]** |
 | MPI-RNF-02 | El servicio es *stateless* y debe poder ejecutarse en N réplicas. |
 | MPI-RNF-03 | Nunca escribir el DNI completo en logs (enmascarar: `7***567`). **[Implícito en `MpiService.mask()`]** |
+| MPI-RNF-04 | Exponer contadores Micrometer `mpi.cache.hit` y `mpi.cache.miss` en `/actuator/prometheus` y `/actuator/metrics`. **[JUnit: `MpiServiceResilienceTest#contadores_incrementan_segun_origen`]** |
+| MPI-RNF-05 | Si Redis falla (lectura o escritura): registrar WARN y continuar contra PostgreSQL. Nunca devolver 500 por fallo de caché. **[JUnit: `MpiServiceResilienceTest#redisFalla_sigueRespondiendo`]** |
 
 ## 4. API
 

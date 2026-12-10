@@ -1,6 +1,7 @@
 package pe.edu.unsch.pnihce.mpi.service;
 
-import lombok.RequiredArgsConstructor;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
@@ -17,7 +18,6 @@ import java.time.Duration;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class MpiService {
 
@@ -27,10 +27,25 @@ public class MpiService {
     private final EstablecimientoRepository establecimientoRepo;
     private final VinculoPacienteRepository vinculoRepo;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final Counter cacheHitCounter;
+    private final Counter cacheMissCounter;
 
-    /**
-     * @return true si es una vinculación nueva, false si fue actualización (MPI-RF-01)
-     */
+    public MpiService(EstablecimientoRepository establecimientoRepo,
+                      VinculoPacienteRepository vinculoRepo,
+                      RedisTemplate<String, Object> redisTemplate,
+                      MeterRegistry meterRegistry) {
+        this.establecimientoRepo = establecimientoRepo;
+        this.vinculoRepo = vinculoRepo;
+        this.redisTemplate = redisTemplate;
+        this.cacheHitCounter = Counter.builder("mpi.cache.hit")
+                .description("Búsquedas respondidas desde Redis")
+                .register(meterRegistry);
+        this.cacheMissCounter = Counter.builder("mpi.cache.miss")
+                .description("Búsquedas respondidas desde PostgreSQL")
+                .register(meterRegistry);
+    }
+
+    /** @return true si es una vinculación nueva (MPI-RF-01) */
     @Transactional
     public boolean registrarVinculo(RegistrarVinculoRequest req) {
         Establecimiento est = establecimientoRepo
@@ -60,10 +75,13 @@ public class MpiService {
             esNuevo = true;
         }
 
-        // Invalidar caché (MPI-RF-05)
-        redisTemplate.delete(CACHE_PREFIX + req.dni());
+        // MPI-RF-05: invalidar caché (MPI-RNF-05: tolerante a fallos)
+        try {
+            redisTemplate.delete(CACHE_PREFIX + req.dni());
+        } catch (Exception e) {
+            log.warn("Redis no disponible al invalidar caché dni={}: {}", mask(req.dni()), e.getMessage());
+        }
         log.info("Vinculación registrada dni={} renipress={} nuevo={}", mask(req.dni()), req.codigoRenipress(), esNuevo);
-
         return esNuevo;
     }
 
@@ -72,13 +90,20 @@ public class MpiService {
     @SuppressWarnings("unchecked")
     public VinculoPacienteResponse buscarPorDni(String dni) {
         String cacheKey = CACHE_PREFIX + dni;
-        Object cached = redisTemplate.opsForValue().get(cacheKey);
-        if (cached instanceof VinculoPacienteResponse resp) {
-            return resp;
+
+        // MPI-RNF-05: Redis puede fallar — WARN y continuar contra DB
+        try {
+            Object cached = redisTemplate.opsForValue().get(cacheKey);
+            if (cached instanceof VinculoPacienteResponse resp) {
+                cacheHitCounter.increment();
+                log.debug("Búsqueda dni={} fuente=cache", mask(dni));
+                return new VinculoPacienteResponse(resp.dni(), resp.establecimientos(), "cache");
+            }
+        } catch (Exception e) {
+            log.warn("Redis no disponible al leer caché dni={}: {}", mask(dni), e.getMessage());
         }
 
         List<VinculoPaciente> vinculos = vinculoRepo.findByDniOrderByUltimaAtencionDesc(dni);
-
         List<EstablecimientoVinculoDto> dtos = vinculos.stream()
                 .map(v -> new EstablecimientoVinculoDto(
                         v.getEstablecimiento().getCodigoRenipress(),
@@ -91,7 +116,14 @@ public class MpiService {
                 .toList();
 
         VinculoPacienteResponse response = new VinculoPacienteResponse(dni, dtos, "db");
-        redisTemplate.opsForValue().set(cacheKey, response, CACHE_TTL);
+        cacheMissCounter.increment();
+
+        try {
+            redisTemplate.opsForValue().set(cacheKey, response, CACHE_TTL);
+        } catch (Exception e) {
+            log.warn("Redis no disponible al escribir caché dni={}: {}", mask(dni), e.getMessage());
+        }
+
         log.debug("Búsqueda dni={} establecimientos={} fuente=db", mask(dni), dtos.size());
         return response;
     }
