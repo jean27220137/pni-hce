@@ -3,9 +3,6 @@ package pe.edu.unsch.pnihce.gateway.client;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -24,11 +21,13 @@ public class AuditClient {
         this.auditBaseUrl = auditBaseUrl;
     }
 
-    /** Fire-and-forget: audit no debe bloquear la respuesta al usuario. */
-    public void registrar(String dniMasked, String renipressConsultado, boolean exitoso) {
-        String usuario = usuarioActual();
-        String token   = tokenActual();
-
+    /**
+     * GW-RF-07: fire-and-forget; audit no debe bloquear la respuesta al usuario.
+     * usuario y token se capturan en el hilo servlet (antes de la cadena reactiva)
+     * y se pasan como parámetros para evitar pérdida de contexto en flatMap.
+     */
+    public void registrar(String dniMasked, String renipressConsultado,
+                          boolean exitoso, String usuario, String token) {
         Map<String, Object> body = new HashMap<>();
         body.put("dniMasked", dniMasked);
         body.put("usuario", usuario);
@@ -39,29 +38,12 @@ public class AuditClient {
         var req = webClient.post()
             .uri(auditBaseUrl + "/api/v1/audit/accesos")
             .contentType(MediaType.APPLICATION_JSON);
-        if (token != null) req.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+        if (token != null) req = req.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         req.bodyValue(body)
             .retrieve()
             .toBodilessEntity()
             .onErrorComplete()
             .subscribe();
-    }
-
-    private String usuarioActual() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth instanceof JwtAuthenticationToken jwtAuth) {
-            Jwt jwt = jwtAuth.getToken();
-            return jwt.getClaimAsString("preferred_username");
-        }
-        return auth != null ? auth.getName() : null;
-    }
-
-    private String tokenActual() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth instanceof JwtAuthenticationToken jwtAuth) {
-            return jwtAuth.getToken().getTokenValue();
-        }
-        return null;
     }
 
     public static String mask(String dni) {

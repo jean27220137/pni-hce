@@ -22,7 +22,10 @@ import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
@@ -68,7 +71,7 @@ class HistoriaControllerTest {
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta()), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
             Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
-        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean());
+        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
 
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isOk())
@@ -107,7 +110,7 @@ class HistoriaControllerTest {
         when(mpiClient.buscarEstablecimientos(DNI)).thenReturn(
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta()), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(Mono.empty());
-        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean());
+        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
 
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isOk())
@@ -126,6 +129,17 @@ class HistoriaControllerTest {
             .andExpect(jsonPath("$.establecimientos", hasSize(0)));
 
         verifyNoInteractions(fhirClient);
+    }
+
+    // GW-RF-07: acceso denegado por consentimiento también se audita (exitoso=false)
+    @Test
+    void obtenerHistoria_sinConsentimiento_registraAuditFallido() throws Exception {
+        when(consentClient.tieneConsentimiento(DNI)).thenReturn(Mono.just(false));
+
+        perform(get("/api/v1/pacientes/{dni}/historia", DNI))
+            .andExpect(status().isForbidden());
+
+        verify(auditClient).registrar(anyString(), eq("CONSENT"), eq(false), any(), any());
     }
 
     // GW-RF-02 / GW-RNF-02: consent caído → 503 (fail-closed, no fail-open)
@@ -149,7 +163,7 @@ class HistoriaControllerTest {
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta()), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
             Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
-        doThrow(new RuntimeException("audit down")).when(auditClient).registrar(anyString(), anyString(), anyBoolean());
+        doThrow(new RuntimeException("audit down")).when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
 
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isOk())
@@ -168,12 +182,12 @@ class HistoriaControllerTest {
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta(), est2), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
             Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
-        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean());
+        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
 
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.establecimientos", hasSize(2)));
 
-        verify(auditClient, times(2)).registrar(anyString(), anyString(), anyBoolean());
+        verify(auditClient, times(2)).registrar(anyString(), anyString(), anyBoolean(), any(), any());
     }
 }
