@@ -1,55 +1,71 @@
 /**
  * Test de carga MPI — MPI-RNF-01
- * Objetivo: p95 < 200 ms (con caché), p95 < 500 ms (sin caché)
- * Uso: k6 run tests/load/mpi-load-test.js
- *      k6 run --env BASE_URL=http://host:8081 tests/load/mpi-load-test.js
+ * Thresholds: p95 < 200ms (caché), p95 < 500ms (db), error < 1%
+ *
+ * Uso local (dev):
+ *   k6 run tests/load/mpi-load-test.js
+ *   k6 run --env SCENARIO=stress tests/load/mpi-load-test.js
+ *
+ * Uso Azure:
+ *   k6 run --env PROFILE=prod \
+ *           --env MPI_URL=https://mpi.pnihce.xyz \
+ *           --env KC_URL=https://auth.pnihce.xyz \
+ *           --env KC_USER=medico-prod --env KC_PASS=<pass> \
+ *           --env SCENARIO=load \
+ *           tests/load/mpi-load-test.js
  */
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Rate, Trend } from 'k6/metrics';
+import { SharedArray } from 'k6/data';
+import { config, buildScenario, resultFile } from './lib/config.js';
+import { obtenerToken, renovarSiExpira, headersAuth } from './lib/auth.js';
 
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:8081';
-
-// Métricas personalizadas
-const errorRate   = new Rate('error_rate');
-const cacheHits   = new Rate('cache_hit_rate');
-const latencyDb   = new Trend('latency_db_ms',    true);
+const errorRate    = new Rate('error_rate');
+const latencyDb    = new Trend('latency_db_ms',    true);
 const latencyCache = new Trend('latency_cache_ms', true);
 
-// DNIs de prueba distribuidos en las tres particiones
-const DNIS = [
-  '12345678', '23456789', '34567890',   // partición 0 (00-39)
-  '45678901', '56789012', '67890123',   // partición 1 (40-69)
-  '71234567', '82345678', '91234567',   // partición 2 (70-99)
+// Cargar DNIs del CSV generado por LoadDataRunner (si existe)
+let csvDnis;
+try {
+  csvDnis = new SharedArray('dnis', function () {
+    const data = open('./data/dnis.csv');
+    return data.trim().split('\n').slice(1); // saltar cabecera
+  });
+} catch (_) {
+  csvDnis = null;
+}
+
+const FALLBACK_DNIS = [
+  '00000001', '00000002', '00000003',
+  '40000001', '40000002',
+  '70000001', '71234567',
 ];
 
 export const options = {
-  scenarios: {
-    ramp_up: {
-      executor: 'ramping-vus',
-      startVUs: 0,
-      stages: [
-        { duration: '30s', target: 100  },
-        { duration: '60s', target: 500  },   // pico: 500 VUs concurrentes
-        { duration: '30s', target: 500  },
-        { duration: '30s', target: 0    },
-      ],
-    },
-  },
+  scenarios: { main: buildScenario() },
   thresholds: {
-    // MPI-RNF-01
     'latency_cache_ms': ['p(95)<200'],
     'latency_db_ms':    ['p(95)<500'],
-    'error_rate':       ['rate<0.01'],    // < 1 % errores
+    'error_rate':       ['rate<0.01'],
     'http_req_duration':['p(95)<500'],
   },
 };
 
-export default function () {
-  const dni = DNIS[Math.floor(Math.random() * DNIS.length)];
-  const url = `${BASE_URL}/api/v1/mpi/pacientes/${dni}/establecimientos`;
+export function setup() {
+  return { auth: obtenerToken() };
+}
 
-  const res = http.get(url, { tags: { endpoint: 'buscarPaciente' } });
+export default function (data) {
+  data.auth = renovarSiExpira(data.auth);
+
+  const dnis = csvDnis && csvDnis.length > 0 ? csvDnis : FALLBACK_DNIS;
+  const dni  = dnis[Math.floor(Math.random() * dnis.length)];
+
+  const res = http.get(
+    `${config.mpiUrl}/api/v1/mpi/pacientes/${dni}/establecimientos`,
+    { headers: headersAuth(data.auth), tags: { endpoint: 'mpi_buscar' } },
+  );
 
   const ok = check(res, {
     'status 200': r => r.status === 200,
@@ -58,27 +74,37 @@ export default function () {
       catch { return false; }
     },
   });
-
   errorRate.add(!ok);
 
   if (res.status === 200) {
     try {
-      const body = JSON.parse(res.body);
-      if (body.fuente === 'cache') {
-        cacheHits.add(1);
+      const fuente = JSON.parse(res.body).fuente;
+      if (fuente === 'cache') {
         latencyCache.add(res.timings.duration);
       } else {
-        cacheHits.add(0);
         latencyDb.add(res.timings.duration);
       }
-    } catch (_) { /* ignore parse error */ }
+    } catch (_) {}
   }
 
   sleep(0.1);
 }
 
 export function handleSummary(data) {
+  const base = resultFile('mpi');
   return {
-    'tests/load/results/mpi-load-test-summary.json': JSON.stringify(data, null, 2),
+    [`${base}.json`]: JSON.stringify(data, null, 2),
+    [`${base}.html`]: htmlReport(data),
   };
+}
+
+function htmlReport(data) {
+  const p95 = ms => {
+    const v = data.metrics?.http_req_duration?.values?.['p(95)'];
+    return v != null ? v.toFixed(1) : 'N/A';
+  };
+  return `<!DOCTYPE html><html><body>
+<h1>MPI Load Test — ${__ENV.SCENARIO || 'load'}</h1>
+<p>p95: ${p95()} ms · errors: ${data.metrics?.error_rate?.values?.rate?.toFixed(4) ?? 'N/A'}</p>
+</body></html>`;
 }

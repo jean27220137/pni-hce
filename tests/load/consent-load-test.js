@@ -1,33 +1,43 @@
 /**
- * Test de carga Consent — consulta y registro de consentimiento
- * Uso: k6 run tests/load/consent-load-test.js
- * Requisitos: CONS-RNF-01 — p95 < 100ms
+ * Test de carga Consent — consulta y registro (CONS-RNF-01)
+ * Threshold: p95 consulta < 100ms, p95 registro < 150ms, error < 1%
+ *
+ * Uso local:
+ *   k6 run tests/load/consent-load-test.js
+ *   k6 run --env SCENARIO=stress tests/load/consent-load-test.js
+ *
+ * Uso Azure:
+ *   k6 run --env PROFILE=prod \
+ *           --env CONSENT_URL=https://consent.pnihce.xyz \
+ *           --env KC_URL=https://auth.pnihce.xyz \
+ *           --env KC_USER=medico-prod --env KC_PASS=<pass> \
+ *           tests/load/consent-load-test.js
  */
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Rate, Trend } from 'k6/metrics';
-
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:8083';
+import { SharedArray } from 'k6/data';
+import { config, buildScenario, resultFile } from './lib/config.js';
+import { obtenerToken, renovarSiExpira, headersAuth } from './lib/auth.js';
 
 const errorRate       = new Rate('error_rate');
 const latencyConsulta = new Trend('latency_consulta_ms', true);
 const latencyRegistro = new Trend('latency_registro_ms', true);
 
-// DNIs de prueba con consentimientos pre-cargados
-const DNIS = ['71234567', '45678901', '48900123'];
+let csvDnis;
+try {
+  csvDnis = new SharedArray('dnis', function () {
+    const data = open('./data/dnis.csv');
+    return data.trim().split('\n').slice(1);
+  });
+} catch (_) {
+  csvDnis = null;
+}
+
+const FALLBACK_DNIS = ['71234567', '45678901', '48900123'];
 
 export const options = {
-  scenarios: {
-    consultas: {
-      executor: 'ramping-vus',
-      startVUs: 0,
-      stages: [
-        { duration: '20s', target: 50  },
-        { duration: '40s', target: 200 },
-        { duration: '20s', target: 0   },
-      ],
-    },
-  },
+  scenarios: { main: buildScenario() },
   thresholds: {
     'latency_consulta_ms': ['p(95)<100'],
     'latency_registro_ms': ['p(95)<150'],
@@ -35,28 +45,38 @@ export const options = {
   },
 };
 
-export default function () {
-  const dni = DNIS[Math.floor(Math.random() * DNIS.length)];
-  const headers = { 'Content-Type': 'application/json' };
+export function setup() {
+  return { auth: obtenerToken() };
+}
+
+export default function (data) {
+  data.auth = renovarSiExpira(data.auth);
+  const headers = headersAuth(data.auth);
+
+  const dnis = csvDnis && csvDnis.length > 0 ? csvDnis : FALLBACK_DNIS;
+  const dni  = dnis[Math.floor(Math.random() * dnis.length)];
 
   // GET — consulta consentimiento
-  const getRes = http.get(`${BASE_URL}/api/v1/consent/pacientes/${dni}`);
+  const getRes = http.get(
+    `${config.consentUrl}/api/v1/consent/pacientes/${dni}`,
+    { headers, tags: { endpoint: 'consent_consultar' } },
+  );
   const getOk = check(getRes, {
-    'GET status 200 o 404': r => r.status === 200 || r.status === 404,
+    'GET 200 o 404': r => r.status === 200 || r.status === 404,
   });
   errorRate.add(!getOk);
   latencyConsulta.add(getRes.timings.duration);
 
-  // PUT — registrar/actualizar consentimiento (1 de cada 5 iteraciones)
+  // PUT — 1 de cada 5 iteraciones
   if (__ITER % 5 === 0) {
     const estado = Math.random() > 0.2 ? 'GRANTED' : 'REVOKED';
     const putRes = http.put(
-      `${BASE_URL}/api/v1/consent/pacientes/${dni}`,
+      `${config.consentUrl}/api/v1/consent/pacientes/${dni}`,
       JSON.stringify({ estado, establecimientoOrigen: 'POSTA0001' }),
-      { headers }
+      { headers, tags: { endpoint: 'consent_registrar' } },
     );
     const putOk = check(putRes, {
-      'PUT status 200 o 201': r => r.status === 200 || r.status === 201,
+      'PUT 200 o 201': r => r.status === 200 || r.status === 201,
     });
     errorRate.add(!putOk);
     latencyRegistro.add(putRes.timings.duration);
@@ -66,7 +86,19 @@ export default function () {
 }
 
 export function handleSummary(data) {
+  const base = resultFile('consent');
   return {
-    'tests/load/results/consent-load-test-summary.json': JSON.stringify(data, null, 2),
+    [`${base}.json`]: JSON.stringify(data, null, 2),
+    [`${base}.html`]: htmlReport(data),
   };
+}
+
+function htmlReport(data) {
+  const p95c = data.metrics?.latency_consulta_ms?.values?.['p(95)'];
+  const p95r = data.metrics?.latency_registro_ms?.values?.['p(95)'];
+  return `<!DOCTYPE html><html><body>
+<h1>Consent Load Test — ${__ENV.SCENARIO || 'load'}</h1>
+<p>p95 consulta: ${p95c != null ? p95c.toFixed(1) : 'N/A'} ms</p>
+<p>p95 registro: ${p95r != null ? p95r.toFixed(1) : 'N/A'} ms</p>
+</body></html>`;
 }

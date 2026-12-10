@@ -29,8 +29,7 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Resultados de pruebas
-tests/load/results/
+# Resultados de pruebas (k6 results se rastrean para el informe)
 tests/e2e/test-results/
 tests/e2e/playwright-report/
 tests/e2e/.auth/
