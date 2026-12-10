@@ -34,6 +34,19 @@ Cliente → GET /api/v1/pacientes/{dni}/historia
 | GW-RF-07 | Cada acceso queda registrado en el servicio Audit (fire-and-forget), incluyendo accesos denegados. |
 | GW-RF-08 | Solo usuarios con roles MEDICO, ADMIN_ESTABLECIMIENTO o ADMIN_PLATAFORMA pueden consultar historias; AUDITOR → 403. |
 
+## 3b. Rutas proxy (punto de entrada único — ADR-0008)
+
+El Gateway es el único punto de entrada del frontend. Además de orquestar la historia clínica,
+actúa como proxy transparente propagando el token Bearer al servicio destino.
+
+| ID | Ruta | Destino | Roles |
+|---|---|---|---|
+| GW-RF-09 | `GET/PUT /api/v1/mpi/**` | Servicio MPI | MEDICO, ADMIN_EST, ADMIN_PLATAFORMA (escritura: + SERVICIO) |
+| GW-RF-10 | `GET/PUT /api/v1/consent/**` | Servicio Consent | Lectura: auth; Escritura: MEDICO, ADMIN_EST, ADMIN_PLATAFORMA |
+| GW-RF-11 | `GET /api/v1/audit/accesos` | Servicio Audit | AUDITOR, ADMIN_PLATAFORMA |
+| GW-RF-11 | `GET /api/v1/audit/estadisticas` | Servicio Audit | Cualquier auth |
+| GW-RF-12 | `GET /api/v1/audit/mis-accesos` | Servicio Audit | PACIENTE, ADMIN_PLATAFORMA |
+
 ## 4. Requisitos no funcionales
 
 | ID | Descripción |
