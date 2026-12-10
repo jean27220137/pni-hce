@@ -145,19 +145,30 @@ a81e02c fix: alinear tipos JPA con columnas CHAR del schema
 
 ### Sprint 5 — Despliegue + Informe (en curso)
 
-**Meta:** Sistema desplegado en cloud público con dominio propio e informe final.
+**Meta:** Sistema desplegado en cloud público con pipeline CI/CD end-to-end e informe final.
 
 **Backlog del sprint:**
-- [ ] Azure Container Registry: subir imágenes Docker de los 4 servicios.
-- [ ] PostgreSQL Flexible Server (B1ms) con schema inicializado.
-- [ ] Azure Cache for Redis (Basic C0).
-- [ ] 4 × Azure Container Apps (gateway, mpi, audit, consent) con URLs independientes.
-- [ ] Azure Static Web App para el frontend Angular.
-- [ ] Cloudflare: zona DNS + registro A → IP del gateway + proxy activado.
-- [ ] Mejoras UI: dashboard, badge de cache, auditoría consultable.
-- [ ] Pruebas E2E con Playwright (3 flujos).
+- [x] Azure Container Registry: 9 imágenes Docker (4 microservicios + 4 simuladores + frontend).
+- [x] PostgreSQL Flexible Server (B1ms) con **database-per-service** (ADR-0012).
+- [x] Redis como Azure Container App (TCP interno) — Azure Cache for Redis retirándose.
+- [x] 4 × Azure Container Apps de microservicios + gateway con ingress externo.
+- [x] 4 × Azure Container Apps de simuladores FHIR (ingress interno).
+- [x] Frontend Angular como Container App con nginx como reverse proxy.
+- [x] Keycloak como Container App con realm importado automáticamente (ADR-0011).
+- [x] Pipeline Jenkins + SonarQube con **smart deploy** (detecta componentes afectados).
+- [x] Deploy automatizado a Azure via Service Principal + `az containerapp update`.
+- [x] Pruebas E2E con Playwright (7 flujos, storageState por rol).
+- [ ] Cloudflare: zona DNS + dominio `pnihce.xyz`.
+- [ ] k6 contra cloud para medir autoescalado en vivo.
 - [ ] Informe final (PDF, ~25 páginas).
 - [ ] Preparar presentación de 15 min.
+
+**Refactors arquitectónicos durante el sprint:**
+- Schema-per-service → **database-per-service** (ADR-0012): cada microservicio
+  dueño exclusivo de su database para cumplir el principio de encapsulamiento
+  de datos de microservicios.
+- Pipeline con detección de cambios por carpeta: solo re-despliega componentes
+  tocados por el commit, reduciendo tiempos de pipeline de 15 min a ~3 min.
 
 **Retrospectiva prevista:**
 - Medir si Azure for Students alcanza para toda la semana de pruebas (estimado US$17, margen abundante).
