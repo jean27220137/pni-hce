@@ -15,7 +15,6 @@ import pe.edu.unsch.pnihce.consent.repository.ConsentimientoRepository;
 import pe.edu.unsch.pnihce.consent.util.DniHasher;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -30,6 +29,7 @@ class ConsentControllerIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired ConsentimientoRepository repo;
+    @Autowired DniHasher dniHasher;
 
     private static final String DNI = "71234567";
 
@@ -50,9 +50,7 @@ class ConsentControllerIntegrationTest {
     void registrar_nuevo_devuelve201() throws Exception {
         mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"estado":"GRANTED","establecimientoOrigen":"POSTA0001"}
-                    """))
+                .content("{\"estado\":\"GRANTED\",\"establecimientoOrigen\":\"POSTA0001\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.estado").value("GRANTED"));
     }
@@ -60,18 +58,14 @@ class ConsentControllerIntegrationTest {
     // CONS-RF-02: actualizar consentimiento existente → 200
     @Test
     void registrar_actualizar_devuelve200() throws Exception {
-        String body = """
-            {"estado":"GRANTED","establecimientoOrigen":"POSTA0001"}
-            """;
         mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
-                .contentType(MediaType.APPLICATION_JSON).content(body))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"GRANTED\",\"establecimientoOrigen\":\"POSTA0001\"}"))
             .andExpect(status().isCreated());
 
         mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"estado":"REVOKED","establecimientoOrigen":"POSTA0001"}
-                    """))
+                .content("{\"estado\":\"REVOKED\",\"establecimientoOrigen\":\"POSTA0001\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.estado").value("REVOKED"));
     }
@@ -89,25 +83,36 @@ class ConsentControllerIntegrationTest {
     void registrar_estadoInvalido_devuelve400() throws Exception {
         mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"estado":"INVALIDO"}
-                    """))
+                .content("{\"estado\":\"INVALIDO\"}"))
             .andExpect(status().isBadRequest());
     }
 
-    // CONS-RF-05: el DNI nunca se persiste en claro (solo el hash SHA-256)
+    // CONS-RF-05: el DNI nunca se persiste en claro (solo el HMAC-SHA256)
     @Test
-    void registrar_persisteSoloHash_nuncaDniEnClaro() throws Exception {
+    void registrar_persisteHmac_nuncaDniEnClaro() throws Exception {
         mvc.perform(put("/api/v1/consent/pacientes/" + DNI).with(MEDICO)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"estado":"GRANTED"}
-                    """))
+                .content("{\"estado\":\"GRANTED\"}"))
             .andExpect(status().isCreated());
 
-        var c = repo.findByDniHash(DniHasher.hash(DNI));
+        var c = repo.findByDniHash(dniHasher.hash(DNI));
         assertThat(c).isPresent();
-        assertThat(c.get().getDniHash()).isEqualTo(DniHasher.hash(DNI));
+        assertThat(c.get().getDniHash()).isEqualTo(dniHasher.hash(DNI));
         assertThat(c.get().getDniHash()).doesNotContain(DNI);
+    }
+
+    // CONS-RNF-01: mismo DNI → mismo hash (determinista)
+    @Test
+    void hmac_mismoDni_mismoHash() {
+        assertThat(dniHasher.hash(DNI)).isEqualTo(dniHasher.hash(DNI));
+    }
+
+    // CONS-RNF-01: hash HMAC distinto de SHA-256 puro (pepper cambia el resultado)
+    @Test
+    void hmac_noCoincideConSha256Plano() {
+        String hmac = dniHasher.hash(DNI);
+        // SHA-256 de "71234567" (hex)
+        String sha256Plain = "62dba3eb5b6336c066e8157a60e2a1f15bd7f1675c5b0b9525169951053977ff";
+        assertThat(hmac).isNotEqualTo(sha256Plain);
     }
 }

@@ -21,8 +21,9 @@ import pe.edu.unsch.pnihce.consent.util.DniHasher;
 public class ConsentController {
 
     private final ConsentimientoRepository repo;
+    private final DniHasher dniHasher;
 
-    /** Consulta si el paciente tiene consentimiento activo. */
+    /** CONS-RF-01: consulta si el paciente tiene consentimiento activo. */
     @GetMapping("/pacientes/{dni}")
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
@@ -31,12 +32,12 @@ public class ConsentController {
             @Pattern(regexp = "\\d{8}", message = "El DNI debe tener exactamente 8 dígitos")
             String dni) {
 
-        return repo.findByDniHash(DniHasher.hash(dni))
+        return repo.findByDniHash(dniHasher.hash(dni))
             .map(c -> ResponseEntity.ok(new ConsentimientoResponse(c.getEstado(), c.getActualizadoEn())))
             .orElse(ResponseEntity.notFound().build());
     }
 
-    /** Registra o actualiza el consentimiento (idempotente). */
+    /** CONS-RF-02: registra o actualiza el consentimiento (idempotente). */
     @PutMapping("/pacientes/{dni}")
     @Transactional
     @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
@@ -46,7 +47,7 @@ public class ConsentController {
             String dni,
             @Valid @RequestBody ConsentimientoRequest req) {
 
-        String hash = DniHasher.hash(dni);
+        String hash = dniHasher.hash(dni);
         Consentimiento c = repo.findByDniHash(hash).orElseGet(Consentimiento::new);
 
         boolean esNuevo = c.getId() == null;

@@ -30,7 +30,7 @@ jobs:
             echo "Aplicando $f"
             psql -h localhost -U pnihce -d pnihce -v ON_ERROR_STOP=1 -f "$f"
           done
-      - name: Verificar particionamiento y datos de prueba
+      - name: Verificar particionamiento MPI
         env:
           PGPASSWORD: pnihce_ci
         run: |
@@ -43,9 +43,8 @@ jobs:
              SELECT '99000001', id, 'TEST-CI', current_date, current_date FROM mpi.establecimiento LIMIT 1;"
           psql -h localhost -U pnihce -d pnihce -t -c \
             "SELECT tableoid::regclass FROM mpi.vinculo_paciente WHERE dni='99000001';" | grep -q vinculo_paciente_p2
-          # Verificar que el hash SHA-256 del DNI de prueba está en consent
-          psql -h localhost -U pnihce -d pnihce -t -c \
-            "SELECT estado FROM consent.consentimiento WHERE dni_hash='62dba3eb5b6336c066e8157a60e2a1f15bd7f1675c5b0b9525169951053977ff';" | grep -q GRANTED
+          # Nota: la validación de consent usa HMAC-SHA256 (clave pepper);
+          # los hashes no son verificables en SQL sin la clave. Validado vía test de integración (build-services).
 
   build-services:
     name: Build y tests — servicios Java

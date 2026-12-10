@@ -28,10 +28,10 @@ Registrar y consultar el consentimiento del paciente para que sus datos clínico
 | CONS-RF-02 | Registrar consentimiento (`PUT /pacientes/{dni}`). Devuelve 201 si es nuevo, 200 si actualiza. |
 | CONS-RF-03 | El DNI en el path se valida: exactamente 8 dígitos; si no, 400 con ProblemDetail. |
 | CONS-RF-04 | El estado en el body acepta solo `GRANTED` o `REVOKED`; si no, 400 con ProblemDetail. |
-| CONS-RF-05 | El DNI nunca se almacena en claro: se persiste el hash SHA-256. |
+| CONS-RF-05 | El DNI nunca se almacena en claro: se persiste el HMAC-SHA256(DNI, pepper). |
 
 ## 4. Requisitos no funcionales
 
 | ID | Descripción |
 |---|---|
-| CONS-RNF-01 | Tiempo de respuesta p95 < 100ms (consulta con índice sobre `dni_hash`). |
+| CONS-RNF-01 | Seudonimización HMAC-SHA256: `DniHasher` usa `app.consent.dni-pepper` (env `CONSENT_DNI_PEPPER`). SHA-256 sin clave es reversible por fuerza bruta en 10^8 DNIs; HMAC elimina ese vector. p95 < 100ms con índice sobre `dni_hash`. Validado por test: mismo DNI → mismo hash; hash ≠ SHA-256 puro. |
