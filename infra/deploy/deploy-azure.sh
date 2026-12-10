@@ -76,6 +76,9 @@ echo "==> [4/5] Push de $IMAGEN"
 docker push "$IMAGEN"
 
 echo "==> [5/5] az containerapp update → $APP (--no-wait)"
+# IMPORTANTE: solo se actualiza la imagen. NO se tocan --min-replicas,
+# --max-replicas ni --scale-rule-* para no pisar la configuración de
+# autoescalado aplicada por infra/deploy/configure-scaling.sh (ADR-0013).
 # --no-wait: submit del PATCH y volvemos. Azure procesa async; evita que un
 # problema transitorio de DNS/red del cliente rompa el pipeline por un polling
 # que no agrega valor (el resultado se verifica después en el Portal / Monitor).
