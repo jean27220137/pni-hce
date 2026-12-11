@@ -1,0 +1,19 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Alta desde un simulador · comportamiento actual
+actor Cliente
+Cliente -> Simulador : POST /atenciones con DNI
+Simulador -> Simulador : Genera idLocal
+Simulador -> Keycloak : client_credentials
+Keycloak --> Simulador : Token si se autoriza
+Simulador ->> Gateway : PUT /api/v1/mpi/vinculos
+Simulador --> Cliente : 200 sin esperar confirmación de MPI
+Gateway -> MPI : PUT con Bearer
+MPI -> MPI : Comprueba roles
+note over Gateway,MPI : Gateway admite SERVICIO. MPI exige rol clínico o administrativo.
+note over Simulador : Genera el identificador sin persistir la atención en este controlador.
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Quién vio mi historia
+actor Paciente
+Paciente -> Portal : Abre Mis accesos
+Portal -> Gateway : GET /api/v1/audit/mis-accesos
+Gateway -> Audit : Reenvía Bearer
+Audit -> Audit : Lee claim dni y calcula HMAC
+Audit -> PostgreSQL : Filtra por dni_hmac, orden descendente
+PostgreSQL --> Audit : Página de accesos propios
+Audit --> Gateway : Filas, total y paginación
+Gateway --> Portal : Respuesta
+Portal --> Paciente : Lista de accesos
+@enduml

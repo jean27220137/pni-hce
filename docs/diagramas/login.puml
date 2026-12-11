@@ -1,0 +1,21 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Inicio de sesión OIDC
+actor Usuario
+participant Portal
+participant Keycloak
+participant Gateway
+Usuario -> Portal : Abre ruta protegida
+Portal -> Keycloak : Autorización, client_id y desafío PKCE
+Usuario -> Keycloak : Se autentica
+Keycloak --> Portal : Redirección con código
+Portal -> Keycloak : Código y verificador PKCE
+Keycloak --> Portal : Tokens
+Portal -> Gateway : API con Bearer
+Gateway -> Gateway : Valida JWT y roles
+Gateway --> Portal : Recurso o denegación
+@enduml

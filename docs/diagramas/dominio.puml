@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Dominio clínico y de interoperabilidad
+class Paciente
+class Establecimiento
+class Vinculo
+class Consentimiento
+class BundleFHIR
+class Acceso
+class Profesional
+Paciente "1" -- "0..*" Vinculo
+Establecimiento "1" -- "0..*" Vinculo
+Paciente "1" -- "0..1" Consentimiento
+Establecimiento --> BundleFHIR : entrega resumen
+Profesional --> BundleFHIR : consulta
+Profesional --> Acceso : identificado por JWT
+Acceso ..> Paciente : HMAC cuando existe
+note bottom of Paciente : Identidad conceptual, sin tabla central de pacientes.
+@enduml

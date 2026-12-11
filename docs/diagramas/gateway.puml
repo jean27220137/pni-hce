@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Gateway · Componentes (C4, nivel 3)
+!include <C4/C4_Component>
+Container_Boundary(b,"Gateway"){
+Component(h,"HistoriaController","Java","Entrada REST y validación")
+Component(s,"HistoriaService","Java","Orquestación Reactor")
+Component(c,"ConsentClient / MpiClient","Java","Permiso y localización")
+Component(f,"FhirClient","Java","Resumen FHIR")
+Component(v,"VerificadorFirma","Java","Verificación JWS")
+Component(a,"AuditClient","Java","Registro asíncrono")
+Component(p,"Controladores de paso","Java","MPI, Consent y Audit")
+Component(w,"WebClientConfig","Java","HTTP y propagación Bearer")
+}
+Rel(h,s,"Delega")
+Rel(s,c,"Consulta")
+Rel(s,f,"Consulta en paralelo")
+Rel(s,v,"Verifica")
+Rel(s,a,"Registra")
+Rel(p,w,"Reenvía")
+Rel(c,w,"Usa")
+Rel(f,w,"Usa")
+@enduml

@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title PNI-HCE · Contexto (C4, nivel 1)
+!include <C4/C4_Context>
+Person(m, "Personal de salud", "Médicos y administradores autorizados")
+Person(a, "Auditor", "Revisa los accesos")
+Person(p, "Paciente", "Consulta sus accesos")
+System(s, "PNI-HCE", "Índice, consentimiento, consulta federada y auditoría")
+System_Ext(k, "Keycloak", "Proveedor de identidad")
+System_Ext(h, "Posta MINSA y clínica privada", "Adaptadores FHIR simulados")
+Rel(m,s,"Consulta y gestiona consentimiento")
+Rel(a,s,"Audita")
+Rel(p,s,"Consulta su trazabilidad")
+Rel(s,k,"Valida identidad", "OIDC / JWT")
+Rel(s,h,"Consulta resúmenes", "FHIR R4")
+@enduml

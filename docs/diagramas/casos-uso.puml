@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Casos de uso del piloto
+left to right direction
+actor Médico as M
+actor Paciente as P
+actor Auditor as A
+actor Administrador as D
+actor Simulador as S
+rectangle "PNI-HCE" {
+usecase "Consultar historia federada" as H
+usecase "Buscar establecimientos" as B
+usecase "Otorgar o revocar permiso" as C
+usecase "Consultar mis accesos" as U
+usecase "Revisar auditoría" as R
+usecase "Vincular atención al MPI" as V
+}
+M --> H
+M --> B
+M --> C
+P --> U
+A --> R
+D --> H
+D --> R : admin. plataforma
+S --> V : integración parcial
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Consulta de historia federada
+actor Médico
+Médico -> Portal : Busca y abre historia
+Portal -> Gateway : GET historia con Bearer
+Gateway -> Consent : GET estado por DNI
+alt No existe o REVOKED
+Gateway ->> Audit : Intento denegado
+Gateway --> Portal : 403
+else Consent no disponible
+Gateway --> Portal : 503
+else GRANTED
+Gateway -> MPI : Establecimientos e identificadores locales
+loop Por establecimiento concurrente (flatMap)
+Gateway -> Adaptador : GET Patient/{id}/$summary
+Adaptador --> Gateway : Bundle y firma, o fallo
+Gateway -> Gateway : Verifica JWS o marca indisponibilidad
+Gateway ->> Audit : Resultado por establecimiento
+end
+Gateway --> Portal : Historia agregada
+end
+@enduml

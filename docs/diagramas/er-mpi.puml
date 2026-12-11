@@ -1,0 +1,29 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title mpi_db · esquema mpi
+entity establecimiento {
+id UUID PK
+codigo_renipress VARCHAR(20) UNIQUE
+nombre VARCHAR(200)
+tipo VARCHAR(20)
+sector VARCHAR(20)
+fhir_base_url VARCHAR(300)
+activo BOOLEAN
+creado_en TIMESTAMPTZ
+}
+entity vinculo_paciente {
+dni CHAR(8) PK
+id UUID PK
+establecimiento_id UUID FK
+id_local VARCHAR(64)
+primera_atencion DATE
+ultima_atencion DATE
+creado_en TIMESTAMPTZ
+UNIQUE (dni, establecimiento_id)
+}
+establecimiento ||--o{ vinculo_paciente : establecimiento_id
+@enduml

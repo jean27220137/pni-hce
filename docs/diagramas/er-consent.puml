@@ -1,0 +1,18 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title consent_db · esquema consent
+entity consentimiento {
+id UUID PK
+dni_hash CHAR(64) UNIQUE
+estado VARCHAR(10)
+establecimiento_origen VARCHAR(20) NULL
+observacion TEXT NULL
+creado_en TIMESTAMPTZ
+actualizado_en TIMESTAMPTZ
+}
+note right of consentimiento : CHECK estado IN (GRANTED, REVOKED)\nUna fila por HMAC de DNI
+@enduml

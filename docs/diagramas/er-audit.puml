@@ -1,0 +1,21 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title audit_db · esquema audit
+entity acceso {
+id UUID PK
+creado_en TIMESTAMPTZ PK
+dni_masked VARCHAR(10)
+dni_hmac VARCHAR(64) NULL
+usuario VARCHAR(100) NULL
+establecimiento_origen VARCHAR(20) NULL
+renipress_consultado VARCHAR(20)
+operacion VARCHAR(30)
+exitoso BOOLEAN
+detalle TEXT NULL
+}
+note right of acceso : Partición mensual por creado_en\nÍndice dni_hmac\nTrigger BEFORE UPDATE OR DELETE
+@enduml

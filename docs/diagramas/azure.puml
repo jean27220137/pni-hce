@@ -1,0 +1,34 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Topología Azure · diseño y destinos de despliegue
+cloud Cloudflare as CF
+cloud "Azure" {
+node "Container Apps" {
+component "Frontend Nginx" as N
+component Gateway as G
+component "MPI / Consent / Audit" as S
+component Keycloak as K
+component "Adaptadores FHIR" as F
+}
+artifact "ACR" as R
+database "PostgreSQL Flexible Server" as DB
+database "Redis" as C
+component "Static Web Apps\nprevisto en ADR-0009" as SW
+}
+CF ..> SW : portal previsto
+CF ..> N : origen por confirmar
+CF ..> G : api prevista
+CF ..> K : auth previsto
+N --> G : API
+G --> S : REST
+G --> F : FHIR
+S --> DB
+S --> C : MPI y Consent
+R --> N : imagen
+R --> G
+R --> S
+@enduml

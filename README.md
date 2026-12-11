@@ -7,7 +7,34 @@ Plataforma que permite que dos establecimientos de salud distintos (una posta de
 
 ---
 
+[![CI](https://github.com/jean27220137/pni-hce/actions/workflows/ci.yml/badge.svg)](https://github.com/jean27220137/pni-hce/actions/workflows/ci.yml)
+
+[Demo del piloto](https://pnihce.xyz) · Dominio previsto en el realm. **[VERIFICAR]** Disponibilidad pública y revisión desplegada.
+
+![Contenedores del piloto y dependencias clínicas](docs/diagramas/contenedores.svg)
+
+[Fuente editable del diagrama](docs/diagramas/contenedores.puml)
+
+## Cómo evaluar este proyecto
+
+1. Elegir un RF o RNF en [requerimientos](docs/requerimientos.md) y abrir el SPEC correspondiente. Usar el [índice de evidencias](docs/evidencias/README.md) para distinguir los artefactos disponibles de las mediciones pendientes.
+2. Revisar los [modelos y secuencias](docs/analisis-diseno.md) y seguir la consulta de un paciente sintético desde el portal hasta los adaptadores. Contrastar el resultado con el registro de auditoría.
+3. En el entorno de prueba, comparar consentimiento otorgado y revocado, una sede disponible y otra caída y la consulta del paciente con la del auditor. Registrar fecha, entorno y commit.
+4. Revisar el build y los tests del mismo commit. Para rendimiento, contrastar carga realmente alcanzada, p95 y errores con los RNF y completar las evidencias de infraestructura.
+
+| Documentación | Qué permite comprobar |
+|---|---|
+| [Requerimientos](docs/requerimientos.md) | Actores, criterios de aceptación y catálogo de los cinco SPEC |
+| [Análisis y diseño](docs/analisis-diseno.md) | Casos de uso, dominio, ER y secuencias |
+| [Arquitectura](docs/arquitectura.md) | C4, Azure, CI/CD y 13 ADR |
+| [Cloudflare](docs/infra/cloudflare.md) | Configuración prevista y capturas pendientes |
+| [Escalabilidad](docs/escalabilidad.md) | Mecanismos, metas y plantilla para k6 |
+| [Evidencias](docs/evidencias/README.md) | Índice de evaluación y rutas de entrega |
+| [SDD](docs/metodologia/sdd.md) y [Scrum](docs/metodologia/scrum.md) | Metodología y sprints |
+
 ## Inicio rápido — desarrollo local
+
+Para preparar los certificados de prueba que necesitan los adaptadores, consultar la [guía de PKI](infra/pki/README.md).
 
 ### Requisitos previos
 
@@ -16,7 +43,7 @@ Plataforma que permite que dos establecimientos de salud distintos (una posta de
 | Docker Desktop | 4.x (con compose plugin) |
 | Java (JDK) | 21 |
 | Node.js | 22 LTS |
-| Maven | 3.9+ (o usar `./mvnw` incluido en cada servicio) |
+| Maven | 3.9+ (o usar `./mvnw` incluido en services/mpi) |
 | IDE | IntelliJ IDEA 2024.1+ **o** VS Code con extensiones Java |
 
 ---
@@ -24,11 +51,11 @@ Plataforma que permite que dos establecimientos de salud distintos (una posta de
 ### Paso 1 — Levantar la infraestructura con Docker
 
 ```bash
-docker compose -f infra/docker-compose.dev.yml up -d postgres redis posta-adapter clinica-adapter
+docker compose -f infra/docker-compose.dev.yml up -d postgres redis keycloak posta-adapter clinica-adapter
 ```
 
 Esto inicia:
-- **PostgreSQL 16** en `localhost:5432` — esquemas `mpi`, `audit`, `consent` creados automáticamente desde `infra/postgres/init/`
+- **PostgreSQL 16** en `localhost:5432` — bases `mpi_db`, `audit_db` y `consent_db` inicializadas desde `infra/postgres/init-dev/`; Flyway aplica los esquemas por servicio
 - **Redis 7** en `localhost:6379` — caché para el MPI
 - **posta-adapter** en `localhost:8091` — simulador FHIR de la Posta de Salud San Juan Bautista
 - **clinica-adapter** en `localhost:8092` — simulador FHIR de la Clínica Santa María
@@ -53,7 +80,7 @@ docker compose -f infra/docker-compose.dev.yml ps
 #### IntelliJ IDEA
 
 1. `File → Open` → seleccionar **`pom.xml` en la raíz del repositorio**.
-2. IntelliJ detectará los 4 módulos Maven (`mpi`, `audit`, `consent`, `gateway`) automáticamente.
+2. IntelliJ importará los módulos del POM raíz, incluidos `commons/privacidad`, `mpi`, `audit`, `consent` y `gateway`.
 3. Las configuraciones de ejecución aparecerán en el menú desplegable:
 
 ```
@@ -94,13 +121,7 @@ npm start            # equivale a: ng serve --proxy-config proxy.conf.json
 
 El frontend queda disponible en **http://localhost:4200**
 
-El `proxy.conf.json` enruta las llamadas API:
-
-| Ruta | Destino |
-|---|---|
-| `/api/v1/mpi/**` | `http://localhost:8081` |
-| `/api/v1/pacientes/**` | `http://localhost:8080` (gateway) |
-| `/api/v1/consent/**` | `http://localhost:8083` |
+El [proxy de desarrollo](frontend/proxy.conf.json) apunta las llamadas `/api/v1/` al Gateway en `http://localhost:8080`. La autenticación del portal usa Keycloak en `http://localhost:8180`.
 
 ---
 

@@ -1,0 +1,29 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Integración y despliegue · dos ejecutores
+rectangle Git as G
+rectangle "GitHub Actions\npush / PR a main o develop" as A
+rectangle "PostgreSQL de CI\nValidación de esquema" as SQL
+rectangle "Matriz Maven\nServicios y simuladores" as M
+rectangle "Angular\nCobertura, build y SonarCloud" as U
+rectangle "Jenkins\nDetecta componentes afectados" as J
+rectangle "Build y pruebas\nMaven / npm" as T
+rectangle "SonarQube\nJaCoCo / LCOV" as S
+rectangle "main + aprobación manual" as P
+artifact "Imagen en ACR" as R
+node "Azure Container Apps" as Z
+G --> A
+A --> SQL
+A --> M
+A --> U
+G --> J
+J --> T
+T --> S
+S --> P
+P --> R
+R --> Z
+@enduml

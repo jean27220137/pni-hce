@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title Otorgamiento y revocación
+actor Profesional
+Profesional -> Portal : Elige DNI y estado
+alt REVOKED
+Portal -> Profesional : Muestra confirmación
+break Cancela
+Portal --> Profesional : Mantiene estado anterior
+end
+Profesional -> Portal : Confirma
+end
+Portal -> Gateway : PUT consentimiento
+Gateway -> Consent : Propaga token y estado
+Consent -> Consent : Calcula HMAC del DNI
+Consent -> PostgreSQL : Inserta o actualiza estado
+Consent -> Redis : Elimina clave del estado anterior
+Consent --> Portal : 201 o 200 vía Gateway
+note over Gateway,Consent : En la próxima consulta de historia, REVOKED deriva en 403.
+@enduml

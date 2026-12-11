@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title MPI · Componentes (C4, nivel 3)
+!include <C4/C4_Component>
+Container_Boundary(b,"MPI"){
+Component(c,"MpiController","Java","REST, validación y roles")
+Component(s,"MpiService","Java","Vinculación y búsqueda")
+Component(e,"EstablecimientoRepository","Java","Catálogo")
+Component(v,"VinculoPacienteRepository","Java","Vínculos por DNI")
+Component(r,"RedisTemplate","Java","Cache-aside")
+Component(m,"MeterRegistry","Java","Contadores hit y miss")
+}
+Rel(c,s,"Delega")
+Rel(s,e,"Valida establecimiento")
+Rel(s,v,"Consulta o actualiza")
+Rel(s,r,"Lee, escribe e invalida")
+Rel(s,m,"Cuenta resultados")
+@enduml

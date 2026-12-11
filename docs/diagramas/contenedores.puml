@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+title PNI-HCE · Contenedores (C4, nivel 2)
+!include <C4/C4_Container>
+Person(u,"Usuario","Rol del realm pni-hce")
+System_Ext(k,"Keycloak","OIDC")
+System_Ext(f,"Posta y clínica","Simuladores FHIR R4")
+System_Boundary(s,"PNI-HCE"){
+ Container(ui,"Portal","Angular + PrimeNG","Interfaz por rol")
+ Container(g,"Gateway","Spring MVC + WebClient","Autoriza y agrega")
+ Container(m,"MPI","Spring Boot","Índice de vínculos")
+ Container(c,"Consent","Spring Boot","Decisión de acceso")
+ Container(a,"Audit","Spring Boot","Trazas")
+ ContainerDb(md,"mpi_db","PostgreSQL","Establecimientos y vínculos")
+ ContainerDb(cd,"consent_db","PostgreSQL","Consentimientos")
+ ContainerDb(ad,"audit_db","PostgreSQL","Accesos")
+ ContainerDb(r,"Redis","Caché","Resultados con TTL")
+}
+Rel(u,ui,"Usa")
+Rel(ui,k,"Inicia sesión")
+Rel(ui,g,"Consulta", "JWT / HTTP")
+Rel(g,m,"Localiza")
+Rel(g,c,"Comprueba permiso")
+Rel(g,a,"Registra o consulta")
+Rel(g,f,"Solicita resumen")
+Rel(m,md,"Lee y escribe")
+Rel(c,cd,"Lee y escribe")
+Rel(a,ad,"Inserta y consulta")
+Rel(m,r,"Cachea vínculos")
+Rel(c,r,"Cachea estado")
+@enduml
