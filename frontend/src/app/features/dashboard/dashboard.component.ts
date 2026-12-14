@@ -10,7 +10,7 @@ import { MessageModule } from 'primeng/message';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { MpiService, MpiStats } from '../../core/services/mpi.service';
-import { AuditService, AuditStats, Acceso } from '../../core/services/audit.service';
+import { AuditService, AuditStats, Acceso, EstadisticasPorUsuario } from '../../core/services/audit.service';
 
 const RECIENTES_KEY = 'pni-hce.recientes';
 
@@ -39,6 +39,7 @@ export class DashboardComponent implements OnInit {
   private auth = inject(AuthService);
 
   puedeVerAuditoria = computed(() => this.auth.tieneRol('AUDITOR', 'ADMIN_PLATAFORMA'));
+  puedeVerPorUsuario = computed(() => this.auth.tieneRol('AUDITOR', 'ADMIN_PLATAFORMA', 'ADMIN_ESTABLECIMIENTO'));
   esMedico = computed(() => this.auth.tieneRol('MEDICO'));
   esAdmin = computed(() => this.auth.tieneRol('ADMIN_ESTABLECIMIENTO', 'ADMIN_PLATAFORMA'));
 
@@ -47,6 +48,7 @@ export class DashboardComponent implements OnInit {
   kpis = signal<Kpi[]>([]);
   ultimosAccesos = signal<Acceso[]>([]);
   auditStats = signal<AuditStats | null>(null);
+  statsPorUsuario = signal<EstadisticasPorUsuario[]>([]);
   pacientesRecientes = signal<string[]>([]);
 
   maskDni = maskDni;
@@ -63,14 +65,18 @@ export class DashboardComponent implements OnInit {
       this.audit.estadisticas().toPromise().catch(() => null),
       this.puedeVerAuditoria()
         ? this.audit.listar({ page: 0, size: 8 }).toPromise().catch(() => null)
+        : Promise.resolve(null),
+      this.puedeVerPorUsuario()
+        ? this.audit.estadisticasPorUsuario().toPromise().catch(() => null)
         : Promise.resolve(null)
-    ]).then(([mpiStats, aud, accesosPage]) => {
+    ]).then(([mpiStats, aud, accesosPage, porUsuario]) => {
       if (!mpiStats && !aud) {
         this.error.set('No se pudo cargar la información del panel. Verifique que los servicios estén activos.');
       }
       this.kpis.set(this.armarKpis(mpiStats, aud));
       this.auditStats.set(aud ?? null);
       this.ultimosAccesos.set(accesosPage?.items ?? []);
+      this.statsPorUsuario.set(porUsuario ?? []);
       this.loading.set(false);
     });
   }

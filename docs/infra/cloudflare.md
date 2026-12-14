@@ -1,16 +1,23 @@
-# Cloudflare · checklist de verificación
+# Cloudflare para la demo de PNI-HCE
 
-**Estado:** configuración prevista para la zona `pnihce.xyz`. No se ha consultado ni modificado la cuenta. Completar cada fila con fecha, entorno y evidencia del panel. El portal construye rutas relativas `/api/v1/`; publicar un hostname `api` requiere verificar también cómo el origen del portal reenvía esas peticiones. El issuer de producción apunta a un dominio de Container Apps. **[VERIFICAR]** Compatibilidad entre issuer, redirecciones y `auth.pnihce.xyz`. [ADR de despliegue](../adr/0009-despliegue-azure-container-apps.md) · [Configuración del portal](../../frontend/src/app/core/auth/auth.config.ts)
+El portal académico está publicado en [pni-hce.jean-ramos-27.workers.dev](https://pni-hce.jean-ramos-27.workers.dev). Cloudflare asigna y resuelve el subdominio `workers.dev` de la cuenta. El piloto usa ese nombre gratuito. [Referencia de Workers](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
 
-| Hecho | Control | Qué debe verse | Espacio reservado para captura (desde docs/evidencias/) |
-|---|---|---|---|
-| ☐ | DNS de raíz, api y auth | Registrar el destino real de cada nombre de pnihce.xyz y dejar visibles los tres estados Proxied. Confirmar qué origen sirve el portal. | `cloudflare/13-dns.png` |
-| ☐ | SSL/TLS Full (strict) | Comprobar que el origen presenta un certificado válido para el nombre usado. Capturar el modo seleccionado. | `cloudflare/13-tls.png` |
-| ☐ | Always Use HTTPS | Capturar el ajuste y comprobar la redirección HTTP a HTTPS. | `cloudflare/13-https.png` |
-| ☐ | HSTS | Capturar max-age y las opciones vigentes para subdominios. Identificar los hosts cubiertos. | `cloudflare/13-hsts.png` |
-| ☐ | Reglas de caché de estáticos | Mostrar condiciones por ruta /assets/ y por extensión .js o .css. Limitar la larga duración a recursos versionados. Comprobar un segundo GET con sus cabeceras. | `cloudflare/13-estaticos.png` |
-| ☐ | Bypass de /api | Incluir /api y sus subrutas. Comprobar que una respuesta clínica autenticada evita la caché compartida. Ocultar Authorization y el contenido clínico. | `cloudflare/13-api.png` |
-| ☐ | WAF managed rules | Mostrar conjunto administrado y estado activo para la zona. Anotar el alcance disponible en el plan. | `cloudflare/13-waf.png` |
-| ☐ | Rate limiting de pacientes | Mostrar la condición de /api/v1/pacientes y subrutas, umbral, intervalo y acción. Registrar valores reales y evidencia de eventos en una prueba autorizada. | `cloudflare/13-limite.png` |
+## Configuración utilizada
 
-**Registro de comprobación:** fecha ____ · responsable ____ · revisión desplegada ____ · resultado ____ . Usar datos sintéticos y ocultar credenciales, tokens y números de cuenta en las capturas.
+- Cloudflare sirve el build Angular con Workers Static Assets. Las rutas del portal usan el fallback de aplicación de página única.
+- El Worker redirige HTTP a HTTPS, devuelve HSTS y marca como inmutables los bundles con hash. El HTML de entrada conserva la política de revalidación de Static Assets.
+- Las solicitudes de `/api/v1/` llegan por el mismo dominio y se reenvían mediante HTTPS al Gateway de Azure. El Worker impide almacenar estas respuestas en una caché compartida. Keycloak mantiene su issuer de Azure y acepta la URI de retorno y el origen exactos del portal de Cloudflare.
+- Para publicar desde la raíz del repositorio, ejecuta `npm --prefix frontend ci`, `npm --prefix frontend run build -- --configuration production` y `wrangler deploy --config infra/cloudflare/wrangler.toml`. La configuración de Wrangler vive en el repositorio. La URI de retorno y el origen se agregan al cliente público `pnihce-portal` de Keycloak de cada ambiente.
+
+## Evidencia para el criterio 10
+
+| Control | Resultado comprobado | Qué capturar |
+|---|---|---|
+| DNS administrado | El subdominio `workers.dev` responde al abrir el enlace público. | Triggers del Worker con el enlace, o respuesta del resolvedor DNS y URL en el navegador. |
+| HTTPS y HSTS | `308` de HTTP a HTTPS, y `Strict-Transport-Security: max-age=31536000` sobre HTTPS. | Ubicación del 308 y HSTS de la respuesta 200. |
+| CDN y caché | Bundle JavaScript con nombre versionado, `CF-Cache-Status: HIT` e `immutable`. HTML de entrada con revalidación. | DevTools o terminal, mostrando solo las cabeceras de respuesta. |
+| API | La solicitud anónima llegó al Gateway y devolvió `401`, `CF-Cache-Status: DYNAMIC` y `private, no-store`. La ruta de historia autenticada también devolvió `private, no-store`. | Estado, `CF-Cache-Status` y `Cache-Control`. |
+| Autenticación | Inicio de sesión OIDC en navegador y canje de código HTTP 200 con una cuenta sintética. | Barra del portal público tras el retorno de Keycloak. Excluye código y tokens. |
+| Consulta clínica | **[VERIFICAR]** El Gateway de Azure con imagen `8c8022d` devolvió `404` en rutas MPI/Consent y `403` en la historia de prueba, también al consultar directamente el Gateway. | Mantener el ensayo local para el flujo clínico hasta actualizar y comprobar el backend. |
+
+La zona personalizada con registros raíz, API y autenticación propios, reglas de WAF administradas y límite por tasa queda **[VERIFICAR]**. El subdominio gratuito acredita DNS administrado por Cloudflare, entrega HTTPS y CDN sobre el portal publicado. La URL del Gateway permanece en el origen existente de Azure.

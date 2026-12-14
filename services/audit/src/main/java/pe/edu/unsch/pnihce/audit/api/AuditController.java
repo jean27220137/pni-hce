@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import pe.edu.unsch.pnihce.audit.api.dto.AccesoResponse;
+import pe.edu.unsch.pnihce.audit.api.dto.EstadisticasPorUsuario;
 import pe.edu.unsch.pnihce.audit.api.dto.EstadisticasResponse;
 import pe.edu.unsch.pnihce.audit.api.dto.RegistrarAccesoRequest;
 import pe.edu.unsch.pnihce.audit.domain.Acceso;
@@ -23,7 +24,7 @@ import pe.edu.unsch.pnihce.commons.privacidad.DniPseudonimizador;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -118,17 +119,34 @@ public class AuditController {
                 "totalPages", p.getTotalPages());
     }
 
-    /** AUD-RF-03: Estadísticas globales para el dashboard. */
+    private static final ZoneId LIMA = ZoneId.of("America/Lima");
+
+    /** AUD-RF-03 / AUD-RF-07: Estadísticas globales. "Hoy" se calcula en zona America/Lima. */
     @GetMapping("/estadisticas")
     @PreAuthorize("isAuthenticated()")
     public EstadisticasResponse estadisticas() {
         long total = repo.count();
-        OffsetDateTime inicioDia = LocalDate.now().atStartOfDay().atOffset(ZoneOffset.UTC);
+        OffsetDateTime inicioDia = LocalDate.now(LIMA).atStartOfDay(LIMA).toOffsetDateTime();
         long hoy = repo.countByCreadoEnAfter(inicioDia);
         long exitosos = repo.countByExitoso(true);
         long fallidos = repo.countByExitoso(false);
         double tasa = total == 0 ? 0.0 : (double) exitosos / total * 100.0;
         return new EstadisticasResponse(total, hoy, exitosos, fallidos, Math.round(tasa * 100.0) / 100.0);
+    }
+
+    /**
+     * AUD-RF-08: conteo de consultas del día por usuario.
+     * El gateway pasa ?establecimiento= para ADMIN_ESTABLECIMIENTO; AUDITOR y ADMIN_PLATAFORMA
+     * no envían el parámetro y reciben todos los usuarios.
+     */
+    @GetMapping("/estadisticas/por-usuario")
+    @PreAuthorize("hasAnyRole('AUDITOR','ADMIN_PLATAFORMA','ADMIN_ESTABLECIMIENTO')")
+    public List<EstadisticasPorUsuario> estadisticasPorUsuario(
+            @RequestParam(required = false) String establecimiento) {
+        OffsetDateTime inicioDia = LocalDate.now(LIMA).atStartOfDay(LIMA).toOffsetDateTime();
+        return repo.contarPorUsuario(inicioDia, establecimiento).stream()
+                .map(row -> new EstadisticasPorUsuario((String) row[0], (long) row[1]))
+                .toList();
     }
 
     private AccesoResponse toResponse(Acceso a) {

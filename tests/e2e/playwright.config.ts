@@ -53,6 +53,17 @@ export default defineConfig({
         storageState: join(AUTH_DIR, 'admin.json')
       },
       testMatch: /.*\.admin\.spec\.ts/
+    },
+
+    // 5. Tests ADMIN_ESTABLECIMIENTO (admin.posta)
+    {
+      name: 'admin-posta',
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: join(AUTH_DIR, 'admin-posta.json')
+      },
+      testMatch: /.*\.admin-posta\.spec\.ts/
     }
   ]
 });

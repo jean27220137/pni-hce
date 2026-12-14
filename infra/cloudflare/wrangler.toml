@@ -1,0 +1,14 @@
+name = "pni-hce"
+main = "worker.mjs"
+compatibility_date = "2026-12-14"
+workers_dev = true
+preview_urls = false
+
+[vars]
+GATEWAY_ORIGIN = "https://gateway.orangesmoke-13750eaa.brazilsouth.azurecontainerapps.io"
+
+[assets]
+directory = "../../frontend/dist/pni-hce-portal/browser"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true

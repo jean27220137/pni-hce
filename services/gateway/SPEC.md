@@ -45,6 +45,7 @@ actúa como proxy transparente propagando el token Bearer al servicio destino.
 | GW-RF-10 | `GET/PUT /api/v1/consent/**` | Servicio Consent | Lectura: auth; Escritura: MEDICO, ADMIN_EST, ADMIN_PLATAFORMA |
 | GW-RF-11 | `GET /api/v1/audit/accesos` | Servicio Audit | AUDITOR, ADMIN_PLATAFORMA |
 | GW-RF-11 | `GET /api/v1/audit/estadisticas` | Servicio Audit | Cualquier auth |
+| GW-RF-11c | `GET /api/v1/audit/estadisticas/por-usuario` | Servicio Audit | AUDITOR, ADMIN_PLATAFORMA, ADMIN_ESTABLECIMIENTO; para ADMIN_ESTAB el gateway añade `?establecimiento=<sede del JWT>` para filtrar solo su propia sede. |
 | GW-RF-12 | `GET /api/v1/audit/mis-accesos` | Servicio Audit | PACIENTE, ADMIN_PLATAFORMA |
 | GW-RF-13 | El proxy conserva el estado y las cabeceras de extremo a extremo, junto con el cuerpo de las rutas que lo exponen. Tomcat decide cómo enmarcar cada respuesta HTTP al cliente. |
 

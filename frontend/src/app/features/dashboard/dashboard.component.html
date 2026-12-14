@@ -113,6 +113,39 @@
   </section>
 }
 
+<!-- Actividad de hoy por médico (AUDITOR / ADMIN_*) -->
+@if (puedeVerPorUsuario()) {
+  <section class="accesos-section">
+    <div class="section-head">
+      <h2><i class="pi pi-users" aria-hidden="true"></i> Actividad de hoy por médico</h2>
+    </div>
+
+    @if (loading()) {
+      <p-skeleton height="120px" />
+    } @else if (statsPorUsuario().length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-inbox" aria-hidden="true"></i>
+        <p>Sin consultas registradas hoy.</p>
+      </div>
+    } @else {
+      <p-table [value]="statsPorUsuario()" styleClass="p-datatable-sm" data-testid="tabla-por-usuario">
+        <ng-template #header>
+          <tr>
+            <th>Médico</th>
+            <th style="text-align:right">Consultas hoy</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr>
+            <td>{{ row.usuario }}</td>
+            <td style="text-align:right">{{ row.consultasHoy }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+}
+
 <!-- Últimos accesos auditados (AUDITOR/ADMIN) -->
 @if (puedeVerAuditoria()) {
   <section class="accesos-section">

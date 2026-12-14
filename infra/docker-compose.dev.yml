@@ -173,10 +173,21 @@ services:
       APP_MPI_BASE_URL: http://mpi:8081
       APP_CONSENT_BASE_URL: http://consent:8083
       APP_AUDIT_BASE_URL: http://audit:8082
+      # Simuladores de identidad (dentro de la red Docker el host es el nombre del servicio)
+      APP_RENIEC_BASE_URL: http://reniec-sim:8093
+      APP_CMP_BASE_URL: http://cmp-sim:8094
+      # Keycloak: dentro de Docker el puerto interno es 8080, no 8180
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_SECRET: admin-api-secret-dev
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/pni-hce
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/pni-hce/protocol/openid-connect/certs
     depends_on:
-      mpi:     { condition: service_healthy }
-      consent: { condition: service_healthy }
-      audit:   { condition: service_healthy }
+      mpi:          { condition: service_healthy }
+      consent:      { condition: service_healthy }
+      audit:        { condition: service_healthy }
+      keycloak:     { condition: service_healthy }
+      reniec-sim:   { condition: service_healthy }
+      cmp-sim:      { condition: service_healthy }
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8080/actuator/health || exit 1"]
       interval: 10s

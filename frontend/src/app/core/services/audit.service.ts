@@ -30,6 +30,11 @@ export interface AuditStats {
   tasaExito: number;
 }
 
+export interface EstadisticasPorUsuario {
+  usuario: string;
+  consultasHoy: number;
+}
+
 export interface AuditFiltros {
   desde?: string;
   hasta?: string;
@@ -66,5 +71,9 @@ export class AuditService {
 
   estadisticas(): Observable<AuditStats> {
     return this.http.get<AuditStats>(`${API}/estadisticas`);
+  }
+
+  estadisticasPorUsuario(): Observable<EstadisticasPorUsuario[]> {
+    return this.http.get<EstadisticasPorUsuario[]>(`${API}/estadisticas/por-usuario`);
   }
 }
