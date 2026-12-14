@@ -66,6 +66,7 @@ export default function (data) {
 }
 
 export function handleSummary(data) {
+  const { setup_data, ...resultado } = data;
   const destino = __ENV.DEMO_SUMMARY || 'tests/load/results/demo-smoke.json';
-  return { [destino]: JSON.stringify(data, null, 2) };
+  return { [destino]: JSON.stringify(resultado, null, 2) };
 }
