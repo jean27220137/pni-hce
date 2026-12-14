@@ -25,8 +25,25 @@ token=$(curl -fsS 'http://localhost:8180/realms/pni-hce/protocol/openid-connect/
   --data 'client_id=pnihce-portal&grant_type=password&username=admin.posta&password=admin123' |
   node -pe 'JSON.parse(require("node:fs").readFileSync(0,"utf8")).access_token')
 [[ -n "$token" && "$token" != undefined ]]
-for caso in '71234567 GRANTED POSTA0001' '45678901 GRANTED POSTA0001' \
-            '48900123 GRANTED CLINI0001' '70111222 REVOKED POSTA0001'; do
+
+# Guion original: 4 pacientes
+for caso in '71234567 GRANTED POSTA0001' '71234567 GRANTED CLINI0001' \
+            '45678901 GRANTED POSTA0001' \
+            '48900123 GRANTED CLINI0001' \
+            '70111222 REVOKED POSTA0001'; do
+  read -r dni estado origen <<< "$caso"
+  curl -fsS -o /dev/null -X PUT "http://localhost:8083/api/v1/consent/pacientes/$dni" \
+    -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+    --data "{\"estado\":\"$estado\",\"establecimientoOrigen\":\"$origen\"}"
+done
+
+# Pacientes ampliados: 5 nuevos DNIs
+for caso in '72345678 GRANTED POSTA0001' \
+            '73456789 GRANTED POSTA0001' \
+            '74567890 GRANTED CLINI0001' \
+            '75678901 GRANTED POSTA0001' \
+            '76789012 GRANTED POSTA0001' \
+            '76789012 GRANTED CLINI0001'; do
   read -r dni estado origen <<< "$caso"
   curl -fsS -o /dev/null -X PUT "http://localhost:8083/api/v1/consent/pacientes/$dni" \
     -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
@@ -35,15 +52,18 @@ done
 
 # Solo vínculos sintéticos reservados para el guion. Mantiene las URL de cada adaptador.
 {
-  printf '%s\n' 'DELETE FROM mpi.vinculo_paciente WHERE dni IN ($$71234567$$, $$45678901$$, $$48900123$$, $$70111222$$, $$60000002$$);'
+  printf '%s\n' "DELETE FROM mpi.vinculo_paciente WHERE dni IN (\$\$71234567\$\$, \$\$45678901\$\$, \$\$48900123\$\$, \$\$70111222\$\$, \$\$72345678\$\$, \$\$73456789\$\$, \$\$74567890\$\$, \$\$75678901\$\$, \$\$76789012\$\$, \$\$60000002\$\$);"
   cat services/mpi/src/main/resources/db/migration/V2__datos_prueba.sql \
-      services/mpi/src/main/resources/db/demo/V3__paciente_demo_revocado.sql
+      services/mpi/src/main/resources/db/demo/V3__paciente_demo_revocado.sql \
+      services/mpi/src/main/resources/db/migration/V3__pacientes_ampliados.sql
 } | "${psql[@]}" -d mpi_db --single-transaction --file=-
 
-"${compose[@]}" exec -T redis redis-cli DEL mpi:dni:71234567 mpi:dni:45678901 \
-  mpi:dni:48900123 mpi:dni:70111222 mpi:dni:60000001 mpi:dni:60000002
+"${compose[@]}" exec -T redis redis-cli DEL \
+  mpi:dni:71234567 mpi:dni:45678901 mpi:dni:48900123 mpi:dni:70111222 \
+  mpi:dni:72345678 mpi:dni:73456789 mpi:dni:74567890 mpi:dni:75678901 \
+  mpi:dni:76789012 mpi:dni:60000001 mpi:dni:60000002
 
 if "$clear_audit"; then
   "${psql[@]}" -d audit_db -c 'TRUNCATE TABLE audit.acceso'
 fi
-echo "Datos del guion restaurados."
+echo "Datos del guion restaurados (10 pacientes de demo)."

@@ -1,0 +1,108 @@
+{
+  "resourceType": "Bundle",
+  "id": "summary-POSTA-HC-000982",
+  "type": "searchset",
+  "total": 9,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "POSTA-HC-000982",
+        "identifier": [{"system": "http://posta-posta0001.minsa.gob.pe/his/patients", "value": "POSTA-HC-000982"}],
+        "name": [{"use": "official", "family": "Torres Quispe", "given": ["María"]}],
+        "gender": "female",
+        "birthDate": "1972-07-22",
+        "address": [{"city": "Ayacucho", "state": "Ayacucho", "country": "PE"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-001",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+        "type": [{"text": "Control trimestral – Diabetes mellitus tipo 2"}],
+        "subject": {"reference": "Patient/POSTA-HC-000982"},
+        "period": {"start": "2026-07-10T08:30:00-05:00", "end": "2026-07-10T09:00:00-05:00"},
+        "serviceProvider": {"display": "Puesto de Salud San Juan Bautista"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-001",
+        "clinicalStatus": {"coding": [{"code": "active"}]},
+        "subject": {"reference": "Patient/POSTA-HC-000982"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11", "display": "Diabetes mellitus tipo 2"}]},
+        "onsetDateTime": "2023-01-20",
+        "recordedDate": "2023-01-20"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-HBA1C",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "laboratory"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "4548-4", "display": "Hemoglobin A1c/Hemoglobin.total in Blood"}], "text": "HbA1c"},
+        "subject": {"reference": "Patient/POSTA-HC-000982"},
+        "effectiveDateTime": "2026-07-10",
+        "valueQuantity": {"value": 7.2, "unit": "%", "system": "http://unitsofmeasure.org", "code": "%"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-GLUC",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "laboratory"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "2345-7", "display": "Glucose [Mass/volume] in Serum or Plasma"}], "text": "Glucosa en ayunas"},
+        "subject": {"reference": "Patient/POSTA-HC-000982"},
+        "effectiveDateTime": "2026-07-10",
+        "valueQuantity": {"value": 125, "unit": "mg/dL", "system": "http://unitsofmeasure.org", "code": "mg/dL"},
+        "referenceRange": [{"low": {"value": 70, "unit": "mg/dL"}, "high": {"value": 100, "unit": "mg/dL"}, "text": "70–100 mg/dL en ayunas"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-PESO",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}], "text": "Peso"},
+        "subject": {"reference": "Patient/POSTA-HC-000982"},
+        "effectiveDateTime": "2026-07-10",
+        "valueQuantity": {"value": 68, "unit": "kg"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "ALG-001",
+        "criticality": "low",
+        "patient": {"reference": "Patient/POSTA-HC-000982"},
+        "code": {"text": "Ácaros del polvo"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-001",
+        "status": "active",
+        "subject": {"reference": "Patient/POSTA-HC-000982"},
+        "medication": {"concept": {"coding": [{"system": "http://snomed.info/sct", "code": "372567009", "display": "Metformin"}], "text": "Metformina 850 mg c/12h"}},
+        "dateAsserted": "2023-01-20"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "VAC-001",
+        "status": "completed",
+        "vaccineCode": {"coding": [{"system": "http://hl7.org/fhir/sid/cvx", "code": "141"}], "text": "Influenza estacional 2026"},
+        "patient": {"reference": "Patient/POSTA-HC-000982"},
+        "occurrenceDateTime": "2026-04-15"
+      }
+    }
+  ]
+}

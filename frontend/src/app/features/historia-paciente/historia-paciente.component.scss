@@ -153,6 +153,11 @@
     color: #b91c1c;
     border: 1px solid #fecaca;
   }
+  &.criticidad-moderate {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+  }
   &.criticidad-low {
     background: #fefce8;
     color: #92400e;
@@ -193,6 +198,170 @@
   word-break: break-all;
 }
 
+/* Resumen global del paciente */
+.resumen-global {
+  margin-bottom: 1.5rem;
+  border: 2px solid var(--pni-primary-light, #dbeafe);
+  border-radius: .75rem;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+
+  .seccion-titulo--global {
+    color: var(--pni-primary, #1a56db);
+    font-size: .95rem;
+  }
+}
+
+.resumen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.resumen-bloque {
+  &__titulo {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--p-text-muted-color, #6b7280);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin: 0 0 .4rem;
+
+    i { font-size: .8rem; }
+  }
+
+  &--alerta .resumen-bloque__titulo {
+    color: #b45309;
+  }
+}
+
+.resumen-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: .85rem;
+
+  li {
+    padding: .2rem 0;
+    border-bottom: 1px solid rgba(0,0,0,.05);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+
+    &:last-child { border-bottom: none; }
+  }
+}
+
+.fuente-est-tag {
+  font-size: .7rem;
+  background: var(--pni-primary-light, #dbeafe);
+  color: var(--pni-primary, #1a56db);
+  border-radius: 999px;
+  padding: .1rem .45rem;
+  white-space: nowrap;
+}
+
+/* Timeline de atenciones */
+.timeline-lista {
+  gap: 0;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 1.1rem;
+    top: .6rem;
+    bottom: .6rem;
+    width: 2px;
+    background: var(--p-surface-200, #e5e7eb);
+  }
+
+  li {
+    background: transparent;
+    padding: .35rem .5rem .35rem 2.4rem;
+    position: relative;
+    flex-direction: column;
+    gap: .15rem;
+  }
+}
+
+.timeline-dot {
+  position: absolute;
+  left: .7rem;
+  top: .6rem;
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: var(--pni-primary, #1a56db);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--pni-primary-light, #dbeafe);
+}
+
+.timeline-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+}
+
+/* Vacunas */
+.vacunas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: .5rem;
+}
+
+.tarjeta-vacuna {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .2rem;
+  padding: .6rem .75rem;
+  border-radius: .5rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+
+  &__icono {
+    color: #16a34a;
+    font-size: .9rem;
+  }
+
+  &__nombre {
+    font-size: .82rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  &__fecha {
+    font-size: .72rem;
+    color: #15803d;
+    text-transform: capitalize;
+  }
+}
+
+/* Procedimientos e informes */
+.item-resultado {
+  font-size: .78rem;
+  color: #374151;
+  font-style: italic;
+  flex-basis: 100%;
+  padding-left: .25rem;
+  border-left: 2px solid var(--p-surface-300, #d1d5db);
+  margin-top: .15rem;
+}
+
+.item-conclusion {
+  font-size: .78rem;
+  color: #374151;
+  font-style: italic;
+  flex-basis: 100%;
+  padding-left: .25rem;
+  border-left: 2px solid var(--pni-primary-light, #dbeafe);
+  margin-top: .15rem;
+}
+
 /* Responsive ≥360px */
 @media (max-width: 600px) {
   .est-titulo { gap: .35rem; }
@@ -200,4 +369,6 @@
   .datos-lista { grid-template-columns: 1fr; }
   .fhir-lista li { flex-direction: column; gap: .2rem; }
   .item-titulo { min-width: unset; }
+  .resumen-grid { grid-template-columns: 1fr; }
+  .vacunas-grid { grid-template-columns: 1fr 1fr; }
 }

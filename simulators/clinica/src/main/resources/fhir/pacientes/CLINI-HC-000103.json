@@ -1,0 +1,97 @@
+{
+  "resourceType": "Bundle",
+  "id": "summary-CLINI-HC-000103",
+  "type": "searchset",
+  "total": 8,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "CLINI-HC-000103",
+        "identifier": [{"system": "http://clinica-clini0001.privado.pe/his/patients", "value": "CLINI-HC-000103"}],
+        "name": [{"use": "official", "family": "Palomino Ccente", "given": ["Raúl"]}],
+        "gender": "male",
+        "birthDate": "1965-03-18",
+        "address": [{"city": "Huanta", "state": "Ayacucho", "country": "PE"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-001",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+        "type": [{"text": "Consulta cardiológica – Cardiopatía aterosclerótica, seguimiento"}],
+        "subject": {"reference": "Patient/CLINI-HC-000103"},
+        "period": {"start": "2026-10-20T10:00:00-05:00", "end": "2026-10-20T11:00:00-05:00"},
+        "serviceProvider": {"display": "Clínica Santa María"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-001",
+        "clinicalStatus": {"coding": [{"code": "active"}]},
+        "subject": {"reference": "Patient/CLINI-HC-000103"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "I25.1", "display": "Cardiopatía aterosclerótica con angina de pecho"}]},
+        "onsetDateTime": "2024-02-14",
+        "recordedDate": "2024-02-14"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-HB",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "laboratory"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "718-7", "display": "Hemoglobin [Mass/volume] in Blood"}], "text": "Hemoglobina"},
+        "subject": {"reference": "Patient/CLINI-HC-000103"},
+        "effectiveDateTime": "2026-10-20",
+        "valueQuantity": {"value": 13.5, "unit": "g/dL"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-001",
+        "status": "active",
+        "subject": {"reference": "Patient/CLINI-HC-000103"},
+        "medication": {"concept": {"coding": [{"system": "http://snomed.info/sct", "code": "387458008", "display": "Aspirin"}], "text": "Aspirina 100 mg c/24h"}},
+        "dateAsserted": "2024-02-14"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-002",
+        "status": "active",
+        "subject": {"reference": "Patient/CLINI-HC-000103"},
+        "medication": {"concept": {"coding": [{"system": "http://snomed.info/sct", "code": "373444002", "display": "Atorvastatin"}], "text": "Atorvastatina 20 mg c/24h (noche)"}},
+        "dateAsserted": "2024-02-14"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "PROC-001",
+        "status": "completed",
+        "subject": {"reference": "Patient/CLINI-HC-000103"},
+        "code": {"coding": [{"system": "http://snomed.info/sct", "code": "29303009", "display": "Electrocardiogram procedure"}], "text": "Electrocardiograma de 12 derivaciones"},
+        "performedDateTime": "2026-10-20",
+        "outcome": {"text": "Ritmo sinusal. Cambios isquémicos leves en V4-V6 (descenso ST <1mm). Sin evidencia de IAM agudo."}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "DR-001",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": "CUS", "display": "Cardiac ultrasound"}]}],
+        "code": {"text": "ECG 12 derivaciones"},
+        "subject": {"reference": "Patient/CLINI-HC-000103"},
+        "effectiveDateTime": "2026-10-20",
+        "conclusion": "Ritmo sinusal 68 lpm. Cambios isquémicos leves en cara lateral (V4-V6). Se ajusta dosis de estatina. Control en 3 meses."
+      }
+    }
+  ]
+}

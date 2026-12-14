@@ -1,0 +1,74 @@
+{
+  "resourceType": "Bundle",
+  "id": "summary-POSTA-HC-000986",
+  "type": "searchset",
+  "total": 6,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "POSTA-HC-000986",
+        "identifier": [{"system": "http://posta-posta0001.minsa.gob.pe/his/patients", "value": "POSTA-HC-000986"}],
+        "name": [{"use": "official", "family": "Cárdenas Sulca", "given": ["Luis"]}],
+        "gender": "male",
+        "birthDate": "1970-11-25",
+        "address": [{"city": "Ayacucho", "state": "Ayacucho", "country": "PE"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-001",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+        "type": [{"text": "Control EPOC – exacerbación leve con oximetría"}],
+        "subject": {"reference": "Patient/POSTA-HC-000986"},
+        "period": {"start": "2026-10-22T07:30:00-05:00", "end": "2026-10-22T08:15:00-05:00"},
+        "serviceProvider": {"display": "Puesto de Salud San Juan Bautista"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-001",
+        "clinicalStatus": {"coding": [{"code": "active"}]},
+        "subject": {"reference": "Patient/POSTA-HC-000986"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "J44.1", "display": "EPOC con exacerbación aguda"}]},
+        "onsetDateTime": "2019-05-10",
+        "recordedDate": "2019-05-10"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-SPO2",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "2708-6", "display": "Oxygen saturation in Arterial blood"}], "text": "Saturación O₂"},
+        "subject": {"reference": "Patient/POSTA-HC-000986"},
+        "effectiveDateTime": "2026-10-22",
+        "valueQuantity": {"value": 90, "unit": "%"},
+        "referenceRange": [{"low": {"value": 92, "unit": "%"}, "text": "EPOC ≥ 92%"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "ALG-001",
+        "criticality": "low",
+        "patient": {"reference": "Patient/POSTA-HC-000986"},
+        "code": {"text": "Irritación por exposición a humo de tabaco (ex-fumador 30 paquetes-año)"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-001",
+        "status": "active",
+        "subject": {"reference": "Patient/POSTA-HC-000986"},
+        "medication": {"concept": {"text": "Bromuro de ipratropio 20 mcg inhalador 2 puff c/6h"}},
+        "dateAsserted": "2019-05-10"
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "resourceType": "Bundle",
+  "id": "summary-POSTA-HC-000981",
+  "type": "searchset",
+  "total": 12,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "POSTA-HC-000981",
+        "identifier": [{"system": "http://posta-posta0001.minsa.gob.pe/his/patients", "value": "POSTA-HC-000981"}],
+        "name": [{"use": "official", "family": "Pérez Flores", "given": ["Juan"]}],
+        "gender": "male",
+        "birthDate": "1985-03-15",
+        "address": [{"city": "Ayacucho", "state": "Ayacucho", "country": "PE"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-001",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+        "type": [{"text": "Control de paciente crónico – Hipertensión"}],
+        "subject": {"reference": "Patient/POSTA-HC-000981"},
+        "period": {"start": "2026-09-18T09:00:00-05:00", "end": "2026-09-18T09:30:00-05:00"},
+        "serviceProvider": {"display": "Puesto de Salud San Juan Bautista"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-002",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "IMP"},
+        "type": [{"text": "Hospitalización – Neumonía adquirida en comunidad"}],
+        "subject": {"reference": "Patient/POSTA-HC-000981"},
+        "period": {"start": "2026-10-05T14:00:00-05:00", "end": "2026-10-10T11:00:00-05:00"},
+        "serviceProvider": {"display": "Puesto de Salud San Juan Bautista"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-001",
+        "clinicalStatus": {"coding": [{"code": "active"}]},
+        "subject": {"reference": "Patient/POSTA-HC-000981"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "I10", "display": "Hipertensión esencial (primaria)"}]},
+        "onsetDateTime": "2024-03-15",
+        "recordedDate": "2024-03-15"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-002",
+        "clinicalStatus": {"coding": [{"code": "resolved"}]},
+        "subject": {"reference": "Patient/POSTA-HC-000981"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "J18.9", "display": "Neumonía no especificada"}]},
+        "onsetDateTime": "2026-10-05",
+        "recordedDate": "2026-10-05"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-PA",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs", "display": "Signos vitales"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "55284-4", "display": "Blood pressure panel"}], "text": "Presión arterial"},
+        "subject": {"reference": "Patient/POSTA-HC-000981"},
+        "effectiveDateTime": "2026-10-05",
+        "valueString": "145/92 mmHg"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-PESO",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}], "text": "Peso"},
+        "subject": {"reference": "Patient/POSTA-HC-000981"},
+        "effectiveDateTime": "2026-10-05",
+        "valueQuantity": {"value": 76, "unit": "kg", "system": "http://unitsofmeasure.org", "code": "kg"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "ALG-001",
+        "clinicalStatus": {"coding": [{"code": "active"}]},
+        "type": "allergy",
+        "criticality": "low",
+        "patient": {"reference": "Patient/POSTA-HC-000981"},
+        "code": {"coding": [{"system": "http://snomed.info/sct", "code": "256262001", "display": "Pollen allergy"}], "text": "Alergia al polen"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-001",
+        "status": "active",
+        "subject": {"reference": "Patient/POSTA-HC-000981"},
+        "medication": {"concept": {"coding": [{"system": "http://snomed.info/sct", "code": "372756006", "display": "Losartan"}], "text": "Losartán 50 mg c/24h"}},
+        "dateAsserted": "2024-03-15"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-002",
+        "status": "completed",
+        "subject": {"reference": "Patient/POSTA-HC-000981"},
+        "medication": {"concept": {"text": "Amoxicilina 500 mg c/8h × 7d"}},
+        "dateAsserted": "2026-10-05"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "VAC-001",
+        "status": "completed",
+        "vaccineCode": {"coding": [{"system": "http://hl7.org/fhir/sid/cvx", "code": "141"}], "text": "Influenza estacional 2026"},
+        "patient": {"reference": "Patient/POSTA-HC-000981"},
+        "occurrenceDateTime": "2026-04-10"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "VAC-002",
+        "status": "completed",
+        "vaccineCode": {"coding": [{"system": "http://hl7.org/fhir/sid/cvx", "code": "208"}], "text": "COVID-19 mRNA – Dosis refuerzo"},
+        "patient": {"reference": "Patient/POSTA-HC-000981"},
+        "occurrenceDateTime": "2025-09-20"
+      }
+    }
+  ]
+}

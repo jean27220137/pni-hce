@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, JsonPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -18,6 +18,14 @@ export interface Alergia { id: string; descripcion: string; criticidad: string; 
 export interface Medicamento { id: string; descripcion: string; estado: string; }
 export interface Encuentro { id: string; tipo: string; periodo: string; }
 export interface Observacion { id: string; descripcion: string; valor: string; fecha: string; }
+export interface Inmunizacion { id: string; vacuna: string; fecha: string; }
+export interface Procedimiento { id: string; descripcion: string; fecha: string; resultado: string; }
+export interface InformeDiagnostico { id: string; titulo: string; fecha: string; conclusion: string; }
+export interface ResumenGlobal {
+  condicionesUnicas: Condicion[];
+  medicamentosActivos: Medicamento[];
+  todasAlergias: Array<Alergia & { fuente: string }>;
+}
 
 const TIPO_SEVERITY: Record<string, 'success' | 'info' | 'warn' | 'danger'> = {
   HOSPITAL: 'danger', CENTRO_SALUD: 'warn', POSTA: 'info', CLINICA: 'success'
@@ -62,6 +70,26 @@ export class HistoriaPacienteComponent {
   errorMsg = signal('');
   dniMasked = signal('');
   tipoSeverity = TIPO_SEVERITY;
+
+  resumenGlobal = computed<ResumenGlobal | null>(() => {
+    const r = this.resultado();
+    if (!r || r.establecimientos.length === 0) return null;
+    const condMap = new Map<string, Condicion>();
+    const medMap = new Map<string, Medicamento>();
+    const alergias: Array<Alergia & { fuente: string }> = [];
+    for (const est of r.establecimientos) {
+      if (!est.disponible) continue;
+      this.condicionesDeBundle(est).forEach(c => condMap.set(c.codigo + '|' + c.descripcion, c));
+      this.medicamentosDeBundle(est)
+        .filter(m => m.estado === 'active')
+        .forEach(m => medMap.set(m.descripcion, m));
+      this.alergiasDeBundle(est).forEach(a => alergias.push({ ...a, fuente: est.nombre }));
+    }
+    const condicionesUnicas = Array.from(condMap.values());
+    const medicamentosActivos = Array.from(medMap.values());
+    if (condicionesUnicas.length === 0 && medicamentosActivos.length === 0 && alergias.length === 0) return null;
+    return { condicionesUnicas, medicamentosActivos, todasAlergias: alergias };
+  });
 
   private dni = '';
 
@@ -161,5 +189,51 @@ export class HistoriaPacienteComponent {
         fecha: String(r['effectiveDateTime'] ?? '')
       };
     });
+  }
+
+  inmunizacionesDeBundle(est: EstablecimientoResumen): Inmunizacion[] {
+    const bundle = est.resumenFhir as Record<string, unknown> | null;
+    return entradas(bundle, 'Immunization').map(r => ({
+      id: String(r['id'] ?? ''),
+      vacuna: textoConcepto(r['vaccineCode']) || '—',
+      fecha: String(r['occurrenceDateTime'] ?? r['occurrenceString'] ?? '')
+    }));
+  }
+
+  procedimientosDeBundle(est: EstablecimientoResumen): Procedimiento[] {
+    const bundle = est.resumenFhir as Record<string, unknown> | null;
+    return entradas(bundle, 'Procedure').map(r => {
+      const outcome = r['outcome'] as Record<string, unknown> | undefined;
+      return {
+        id: String(r['id'] ?? ''),
+        descripcion: textoConcepto(r['code']) || '—',
+        fecha: String(r['performedDateTime'] ?? r['performedPeriod'] ?? ''),
+        resultado: String(outcome?.['text'] ?? '')
+      };
+    });
+  }
+
+  informesDeBundle(est: EstablecimientoResumen): InformeDiagnostico[] {
+    const bundle = est.resumenFhir as Record<string, unknown> | null;
+    return entradas(bundle, 'DiagnosticReport').map(r => ({
+      id: String(r['id'] ?? ''),
+      titulo: textoConcepto(r['code']) || '—',
+      fecha: String(r['effectiveDateTime'] ?? r['effectivePeriod'] ?? ''),
+      conclusion: String(r['conclusion'] ?? '')
+    }));
+  }
+
+  tieneDatos(est: EstablecimientoResumen): boolean {
+    return !!(
+      this.pacienteDeBundle(est) ||
+      this.condicionesDeBundle(est).length ||
+      this.alergiasDeBundle(est).length ||
+      this.medicamentosDeBundle(est).length ||
+      this.encuentrosDeBundle(est).length ||
+      this.observacionesDeBundle(est).length ||
+      this.inmunizacionesDeBundle(est).length ||
+      this.procedimientosDeBundle(est).length ||
+      this.informesDeBundle(est).length
+    );
   }
 }

@@ -18,14 +18,37 @@ Las contraseñas de esta tabla son del entorno local. En Azure, configura creden
 
 ## Pacientes de prueba
 
-| DNI | Estado inicial | Resultado esperado |
-| --- | --- | --- |
-| `71234567` | Posta y Clínica, GRANTED | Dos establecimientos, firmas válidas y secciones FHIR distintas |
-| `45678901` | Posta, GRANTED | Una historia firmada. Caso para revocar |
-| `48900123` | Clínica, GRANTED | Una historia firmada |
-| `70111222` | Posta, REVOKED | La historia se bloquea con HTTP 403 hasta otorgar consentimiento |
-| `60000001` | Sin vínculos ni consentimiento | El buscador muestra el estado vacío |
-| `60000002` | Reservado para el alta durante la demo | Aparece una vinculación con la Posta tras el registro de atención |
+### Guion principal (pasos 1–10)
+
+| DNI | Nombre | Establecimientos | Consentimiento inicial | Resultado esperado |
+| --- | --- | --- | --- | --- |
+| `71234567` | Juan Pérez Flores | Posta + Clínica | GRANTED ambos | Dos establecimientos, HTA/neumonía en Posta; lumbalgia/TAG en Clínica, firmas JWS válidas |
+| `45678901` | María Torres Quispe | Posta | GRANTED | Historia DM2 con HbA1c LOINC. Caso para revocar consentimiento |
+| `48900123` | Rosa Medina Huamán | Clínica | GRANTED | Historia de parto con procedimiento y DiagnosticReport |
+| `70111222` | Lucía Ayala Sánchez | Posta | REVOKED | HTTP 403 hasta que `admin.posta` otorgue consentimiento |
+| `60000001` | Pedro Ccente Quispe | Sin vínculos | Sin consentimiento | El buscador muestra el estado vacío |
+| `60000002` | Gloria Sulca Mendoza | Reservado (alta demo) | Sin consentimiento | Aparece vínculo POSTA0001 tras registrar atención en el simulador |
+
+### Pacientes adicionales (exploración libre y robustez)
+
+| DNI | Nombre | Establecimiento | id local | Resumen clínico |
+| --- | --- | --- | --- | --- |
+| `72345678` | Carlos Flores Quispe | Posta | POSTA-HC-000984 | Asma J45.0, SpO₂ 94%, Salbutamol, vacuna neumococo |
+| `73456789` | Ana Medina Palomino | Posta | POSTA-HC-000985 | Gestante 28 sem, anemia D50.9, Hb 10.2 g/dL, TDaP 2026 |
+| `74567890` | Raúl Palomino Ccente | Clínica | CLINI-HC-000103 | Cardiopatía aterosclerótica I25.1, ECG con cambios isquémicos, Aspirina + Atorvastatina |
+| `75678901` | Luis Cárdenas Sulca | Posta | POSTA-HC-000986 | EPOC J44.1, SpO₂ 90%, Bromuro de ipratropio |
+| `76789012` | Sofía Huanca Ríos | Posta + Clínica | POSTA-HC-000987 / CLINI-HC-000104 | Acné L70.0 en Posta; extracción dental en Clínica, dos firmas JWS distintas |
+
+### Médicos ficticios disponibles en el simulador CMP (uso en paso 10)
+
+| CMP | DNI | Nombre | Especialidad |
+| --- | --- | --- | --- |
+| `12345` | `40000001` | Juan Pérez Flores | Medicina General |
+| `67890` | `40000002` | María Torres Quispe | Pediatría |
+| `33333` | `40000007` | Carlos Ramírez Huamán | Cirugía General |
+| `55555` | `40000010` | Roberto Chávez Morales | Medicina Interna |
+| `66666` | `40000011` | Carmen Quispe Palomino | Ginecología |
+| `77777` | `40000012` | Miguel Huamán Flores | Pediatría |
 
 ## Demostración
 
