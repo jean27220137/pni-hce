@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CardModule } from 'primeng/card';
@@ -8,6 +8,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 
+import { AuthService } from '../../core/auth/auth.service';
 import { MpiService, MpiStats } from '../../core/services/mpi.service';
 import { AuditService, AuditStats, Acceso } from '../../core/services/audit.service';
 
@@ -28,6 +29,9 @@ interface Kpi {
 export class DashboardComponent implements OnInit {
   private mpi = inject(MpiService);
   private audit = inject(AuditService);
+  private auth = inject(AuthService);
+
+  puedeVerAuditoria = computed(() => this.auth.tieneRol('AUDITOR', 'ADMIN_PLATAFORMA'));
 
   loading = signal(true);
   error = signal('');
@@ -38,7 +42,9 @@ export class DashboardComponent implements OnInit {
     Promise.all([
       this.mpi.stats().toPromise().catch(() => null),
       this.audit.estadisticas().toPromise().catch(() => null),
-      this.audit.listar({ page: 0, size: 8 }).toPromise().catch(() => null)
+      this.puedeVerAuditoria()
+        ? this.audit.listar({ page: 0, size: 8 }).toPromise().catch(() => null)
+        : Promise.resolve(null)
     ]).then(([mpiStats, auditStats, accesosPage]) => {
       if (!mpiStats && !auditStats) {
         this.error.set('No se pudo cargar la información del panel. Verifique que los servicios estén activos.');

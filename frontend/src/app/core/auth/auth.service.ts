@@ -29,10 +29,9 @@ export class AuthService {
   async init(): Promise<void> {
     try {
       await this.oauth.loadDiscoveryDocumentAndTryLogin();
-      if (this.oauth.hasValidAccessToken()) {
-        this.perfil.set(this.extraerPerfil());
-      }
+      this.perfil.set(this.oauth.hasValidAccessToken() ? this.extraerPerfil() : null);
     } catch (e) {
+      this.perfil.set(null);
       console.warn('[auth] no se pudo inicializar OIDC', e);
     }
   }
@@ -56,8 +55,11 @@ export class AuthService {
     return roles.some(r => p.roles.includes(r));
   }
 
-  private extraerPerfil(): Perfil {
-    const claims = this.oauth.getIdentityClaims() as Record<string, unknown>;
+  private extraerPerfil(): Perfil | null {
+    const claims = this.oauth.getIdentityClaims() as Record<string, unknown> | null;
+    if (!claims || typeof claims['preferred_username'] !== 'string' || !claims['preferred_username']) {
+      return null;
+    }
     const realmAccess = claims['realm_access'] as { roles?: string[] } | undefined;
     const roles = (realmAccess?.roles ?? [])
       .filter((r: string) => ['MEDICO','ADMIN_ESTABLECIMIENTO','AUDITOR','ADMIN_PLATAFORMA','PACIENTE'].includes(r)) as Rol[];
@@ -67,7 +69,7 @@ export class AuthService {
     const estabClaim = claims['establecimiento'];
 
     return {
-      preferredUsername: claims['preferred_username'] as string,
+      preferredUsername: claims['preferred_username'],
       nombreCompleto: `${claims['given_name'] ?? ''} ${claims['family_name'] ?? ''}`.trim(),
       email: claims['email'] as string,
       roles,

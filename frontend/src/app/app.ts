@@ -2,7 +2,6 @@ import { Component, HostBinding, computed, effect, inject, signal } from '@angul
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MenuModule } from 'primeng/menu';
 import { AuthService, Rol } from './core/auth/auth.service';
 
@@ -26,7 +25,7 @@ const NAV: NavItem[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ButtonModule, ToastModule, ConfirmDialogModule, MenuModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ButtonModule, ToastModule, MenuModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

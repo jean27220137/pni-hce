@@ -25,21 +25,21 @@ public class ConsentPassthroughController {
 
     @GetMapping("/pacientes/{dni}")
     @PreAuthorize("isAuthenticated()")
-    public Mono<ResponseEntity<String>> consultar(@PathVariable String dni) {
+    public Mono<ResponseEntity<byte[]>> consultar(@PathVariable String dni) {
         return webClient.get()
             .uri(consentBaseUrl + "/api/v1/consent/pacientes/{dni}", dni)
-            .exchangeToMono(r -> r.toEntity(String.class));
+            .exchangeToMono(RespuestaProxy::conCuerpo);
     }
 
     @PutMapping(value = "/pacientes/{dni}", consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
-    public Mono<ResponseEntity<String>> registrar(
+    public Mono<ResponseEntity<byte[]>> registrar(
             @PathVariable String dni,
             @RequestBody String body) {
         return webClient.put()
             .uri(consentBaseUrl + "/api/v1/consent/pacientes/{dni}", dni)
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(body)
-            .exchangeToMono(r -> r.toEntity(String.class));
+            .exchangeToMono(RespuestaProxy::conCuerpo);
     }
 }

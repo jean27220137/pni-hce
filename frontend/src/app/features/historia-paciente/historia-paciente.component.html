@@ -168,6 +168,7 @@
             <p-panel
               header="Ver FHIR (Bundle)"
               [toggleable]="true"
+              [toggleButtonProps]="{ ariaLabel: 'Mostrar u ocultar el Bundle FHIR de ' + est.nombre }"
               [collapsed]="true"
               styleClass="fhir-raw-panel"
             >

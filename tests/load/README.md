@@ -109,3 +109,13 @@ Los resultados se guardan en `tests/load/results/` con el formato:
 | Consent | `latency_consulta_ms` p95 | < 100 ms |
 | Gateway | `latency_historia_ms` p95 | < 2000 ms |
 | Todos | `error_rate` | < 1% |
+
+## Comprobación corta para el ensayo
+
+Con el perfil de demo y las dos sedes activas, este escenario comprueba por el Gateway la localización, el consentimiento otorgado y las dos firmas de la historia. Usa un paciente sintético fijo, por lo que favorece la caché caliente y sirve como prueba de regresión antes de grabar.
+
+```bash
+k6 run -e DEMO_VUS=25 -e DEMO_DURATION=45s tests/load/demo-smoke.js
+```
+
+El archivo de salida por defecto es `tests/load/results/demo-smoke.json`. Usa `DEMO_SUMMARY` para elegir una ruta distinta. Los objetivos del escenario de capacidad siguen en los SPEC.

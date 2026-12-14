@@ -1,7 +1,7 @@
 # SPEC — Portal Angular PNI-HCE
 
 - **Versión:** 0.1 · **Estado:** Activo
-- **Framework:** Angular 22 + PrimeNG 22
+- **Framework:** Angular 21 + PrimeNG 21
 - **Puerto (dev):** 4200 · **Proxy:** todo `/api/v1/**` → Gateway (puerto 8080)
 
 ## 1. Propósito

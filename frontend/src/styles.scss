@@ -30,7 +30,7 @@ html.app-dark body {
   gap: 1rem;
   padding: 0 1.5rem;
   height: 60px;
-  background: var(--p-primary-500, #3b82f6);
+  background: #065f46;
   color: #fff;
   box-shadow: 0 2px 4px rgba(0,0,0,.12);
 
@@ -51,7 +51,7 @@ html.app-dark body {
     margin-left: 1rem;
 
     a {
-      color: rgba(255,255,255,.85);
+      color: #fff;
       text-decoration: none;
       padding: .35rem .75rem;
       border-radius: .375rem;
@@ -114,7 +114,6 @@ html.app-dark body {
     }
     .usuario-rol {
       font-size: .68rem;
-      opacity: .85;
       letter-spacing: .3px;
     }
   }

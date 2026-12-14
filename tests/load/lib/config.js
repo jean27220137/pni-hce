@@ -14,8 +14,8 @@ const PROFILES = {
     kcUrl:      __ENV.KC_URL      || 'http://localhost:8180',
     kcRealm:    'pni-hce',
     kcClient:   'pnihce-portal',
-    kcUser:     __ENV.KC_USER     || 'medico-dev',
-    kcPass:     __ENV.KC_PASS     || 'medico-dev',
+    kcUser:     __ENV.KC_USER     || 'dr.perez',
+    kcPass:     __ENV.KC_PASS     || 'medico123',
   },
   prod: {
     mpiUrl:     __ENV.MPI_URL,

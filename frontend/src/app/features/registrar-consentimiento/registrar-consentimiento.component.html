@@ -75,3 +75,5 @@
 @if (estado() === 'error') {
   <p-message severity="error">{{ errorMsg() }}</p-message>
 }
+
+<p-confirmdialog header="Confirmación de consentimiento" [pt]="{ host: { 'aria-label': 'Confirmación de consentimiento' } }" />

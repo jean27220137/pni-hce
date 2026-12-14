@@ -9,13 +9,14 @@ import { MessageModule } from 'primeng/message';
 import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
 import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConsentService } from '../../core/services/consent.service';
 
 type Estado = 'idle' | 'loading' | 'ok' | 'error';
 
 @Component({
   selector: 'app-registrar-consentimiento',
-  imports: [FormsModule, InputTextModule, ButtonModule, SelectButtonModule, TextareaModule, MessageModule, CardModule, TagModule],
+  imports: [FormsModule, InputTextModule, ButtonModule, SelectButtonModule, TextareaModule, MessageModule, CardModule, TagModule, ConfirmDialogModule],
   templateUrl: './registrar-consentimiento.component.html',
   styleUrl: './registrar-consentimiento.component.scss'
 })

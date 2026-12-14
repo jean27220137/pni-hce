@@ -28,7 +28,7 @@ public class AuditPassthroughController {
 
     @GetMapping("/accesos")
     @PreAuthorize("hasAnyRole('AUDITOR','ADMIN_PLATAFORMA')")
-    public Mono<ResponseEntity<String>> listarAccesos(
+    public Mono<ResponseEntity<byte[]>> listarAccesos(
             @RequestParam(required = false) MultiValueMap<String, String> params) {
         return webClient.get()
             .uri(UriComponentsBuilder.fromUriString(auditBaseUrl)
@@ -36,13 +36,13 @@ public class AuditPassthroughController {
                 .queryParams(params != null ? params : new LinkedMultiValueMap<>())
                 .build()
                 .toUri())
-            .exchangeToMono(r -> r.toEntity(String.class));
+            .exchangeToMono(RespuestaProxy::conCuerpo);
     }
 
     /** AUD-RF-06: paciente consulta sus propios accesos; el JWT contiene el claim "dni". */
     @GetMapping("/mis-accesos")
     @PreAuthorize("hasRole('PACIENTE')")
-    public Mono<ResponseEntity<String>> misAccesos(
+    public Mono<ResponseEntity<byte[]>> misAccesos(
             @RequestParam(required = false) MultiValueMap<String, String> params) {
         return webClient.get()
             .uri(UriComponentsBuilder.fromUriString(auditBaseUrl)
@@ -50,14 +50,14 @@ public class AuditPassthroughController {
                 .queryParams(params != null ? params : new LinkedMultiValueMap<>())
                 .build()
                 .toUri())
-            .exchangeToMono(r -> r.toEntity(String.class));
+            .exchangeToMono(RespuestaProxy::conCuerpo);
     }
 
     @GetMapping("/estadisticas")
     @PreAuthorize("isAuthenticated()")
-    public Mono<ResponseEntity<String>> estadisticas() {
+    public Mono<ResponseEntity<byte[]>> estadisticas() {
         return webClient.get()
             .uri(auditBaseUrl + "/api/v1/audit/estadisticas")
-            .exchangeToMono(r -> r.toEntity(String.class));
+            .exchangeToMono(RespuestaProxy::conCuerpo);
     }
 }

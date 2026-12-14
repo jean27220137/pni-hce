@@ -180,7 +180,7 @@ make test-load-consent
 | `services/consent` | Consentimiento informado (HMAC-SHA256 del DNI, Ley 29733) |
 | `services/audit` | Registro de accesos inmutable |
 | `simulators/` | HIS ficticios con adaptador FHIR R4 |
-| `frontend/` | Angular 22 + PrimeNG 22 |
+| `frontend/` | Angular 21 + PrimeNG 21 |
 | `infra/` | Docker Compose (dev/prod), SQL de inicialización |
 | `tests/e2e/` | Playwright |
 | `tests/load/` | k6 |

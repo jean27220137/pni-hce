@@ -12,6 +12,11 @@ import { MessageService } from 'primeng/api';
 
 import { AuditService, Acceso, AuditFiltros } from '../../core/services/audit.service';
 
+function csvCelda(valor: string): string {
+  const texto = /^[\s]*[=+@-]/u.test(valor) ? "'" + valor : valor;
+  return '"' + texto.replaceAll('"', '""') + '"';
+}
+
 @Component({
   selector: 'app-auditoria',
   imports: [
@@ -107,8 +112,8 @@ export class AuditoriaComponent implements OnInit {
         a.establecimientoOrigen ?? '',
         a.renipressConsultado,
         a.exitoso ? 'SI' : 'NO',
-        (a.detalle ?? '').replace(/,/g, ';').replace(/\n/g, ' ')
-      ].map(v => `"${v}"`).join(','))
+        a.detalle ?? ''
+      ].map(csvCelda).join(','))
     ].join('\n');
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

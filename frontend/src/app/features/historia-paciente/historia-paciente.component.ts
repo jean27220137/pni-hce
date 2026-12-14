@@ -141,7 +141,9 @@ export class HistoriaPacienteComponent {
       const period = r['period'] as Record<string, string> | undefined;
       return {
         id: String(r['id'] ?? ''),
-        tipo: primerCodigo(r, 'type'),
+        tipo: Array.isArray(r['type'])
+          ? textoConcepto(r['type'][0]) || '—'
+          : primerCodigo(r, 'type'),
         periodo: period ? `${period['start'] ?? ''} – ${period['end'] ?? ''}` : '—'
       };
     });
