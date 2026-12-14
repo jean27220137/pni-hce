@@ -40,6 +40,7 @@ Las contraseñas de esta tabla son del entorno local. En Azure, configura creden
 | 7 | Entra como `auditor`, abre Auditoría, localiza un acceso reciente y exporta CSV. Intenta abrir `/buscar` | La auditoría muestra el usuario, el DNI enmascarado y el estado. El acceso a la búsqueda se bloquea. |
 | 8 | Con `paciente.demo`, abre Mis accesos | Aparecen las consultas de ambos médicos a su propia historia. |
 | 9 | Con `admin`, presenta el tablero y la lista de establecimientos | Se ven los indicadores globales. Si ya tienes una corrida en Azure, presenta sus métricas junto al reporte k6. |
+| 10 | Con `admin.posta` abre **Usuarios** → botón "Registrar médico" → ingresa DNI de un médico válido del simulador RENIEC y su CMP → completa email/contraseña → crea | El nuevo médico aparece en la tabla con estado habilitado. Cierra la ventana con la contraseña temporal. Luego intenta crear un usuario de otra clínica: recibe 403. |
 
 ## Preparar y repetir el ensayo
 

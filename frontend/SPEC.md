@@ -19,6 +19,8 @@ El portal interactúa **exclusivamente** con el Gateway; nunca llama directament
 | UI-RF-05 | Rol PACIENTE: ver listado de accesos propios (`GET /api/v1/audit/mis-accesos`). Muestra el usuario que realizó cada consulta y enmascara el DNI. |
 | UI-RF-06 | Auditoría paginada con filtros de fecha/operación/resultado (rol AUDITOR/ADMIN_PLATAFORMA). |
 | UI-RF-07 | Dashboard con estadísticas: establecimientos activos, pacientes indexados, accesos hoy. |
+| UI-RF-08 | Gestión de usuarios (`/usuarios`): tabla con buscador, filtros por rol y establecimiento, paginación, columnas nombre/usuario/rol/establecimiento/CMP/estado, acciones ver/resetear contraseña. Guard: `ADMIN_ESTABLECIMIENTO`, `ADMIN_PLATAFORMA`. |
+| UI-RF-09 | Registrar médico: diálogo de 2 pasos. Paso 1: DNI → autocompleta nombres desde RENIEC; CMP → valida en CMP. Paso 2: usuario/email/rol/establecimiento. Al crear, mostrar contraseña temporal una sola vez con botón copiar. |
 
 ## 3. Requisitos no funcionales
 
@@ -30,6 +32,8 @@ El portal interactúa **exclusivamente** con el Gateway; nunca llama directament
 | UI-RNF-04 | Responsive desde 360 px; foco visible; aria-labels; contraste AA. Meta Lighthouse ≥ 90 en Accesibilidad y Buenas prácticas. |
 | UI-RNF-05 | DNI enmascarado en listados (formato `7***567`). |
 | UI-RNF-06 | Cobertura de tests unitarios ≥ 70% de líneas globales, ≥ 80% en `core/`. Reporte lcov. |
+| UI-RNF-07 | Layout tipo aplicación clínica: sidebar izquierdo colapsable (220 px expandido / 60 px colapsado). En móvil (< 768 px) el sidebar se reemplaza por menú hamburguesa con overlay. Topbar: nombre, rol y establecimiento del usuario, botón cerrar sesión, breadcrumbs. |
+| UI-RNF-08 | Tema coherente: color primario institucional azul salud (`--pni-primary: #1a56db`), tipografía system-ui, tarjetas con sombra, tablas zebra. Tokens CSS centralizados en `styles.scss`. |
 
 ## 4. Rutas
 
@@ -41,4 +45,5 @@ El portal interactúa **exclusivamente** con el Gateway; nunca llama directament
 | `/consentimiento` | RegistrarConsentimientoComponent | MEDICO, ADMIN_EST, ADMIN_PLATAFORMA |
 | `/auditoria` | AuditoriaComponent | AUDITOR, ADMIN_PLATAFORMA |
 | `/mis-accesos` | MisAccesosComponent | PACIENTE, ADMIN_PLATAFORMA |
+| `/usuarios` | UsuariosComponent | ADMIN_ESTABLECIMIENTO, ADMIN_PLATAFORMA |
 | `/sin-acceso` | SinAccesoComponent | libre |
