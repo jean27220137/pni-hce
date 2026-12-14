@@ -14,14 +14,12 @@ describe('RegistrarConsentimientoComponent', () => {
     registrar.mockReset();
     confirm.mockClear();
     TestBed.configureTestingModule({
-      imports: [RegistrarConsentimientoComponent],
       providers: [
         { provide: ConsentService, useValue: { registrar } },
         { provide: ConfirmationService, useValue: { confirm } },
       ],
     });
-    TestBed.overrideComponent(RegistrarConsentimientoComponent, { set: { template: '' } });
-    componente = TestBed.createComponent(RegistrarConsentimientoComponent).componentInstance;
+    componente = TestBed.runInInjectionContext(() => new RegistrarConsentimientoComponent());
   });
 
   it('rechaza un DNI incompleto antes de llamar al servicio', () => {

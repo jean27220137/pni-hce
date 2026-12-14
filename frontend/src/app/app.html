@@ -16,9 +16,9 @@
 
     @if (autenticado() && breadcrumbs().length) {
       <nav class="breadcrumb-nav" aria-label="Miga de pan">
-        <a routerLink="/dashboard" class="bc-home"><i class="pi pi-home"></i></a>
+        <a routerLink="/dashboard" class="bc-home" aria-label="Inicio"><i class="pi pi-home"></i></a>
         @for (bc of breadcrumbs(); track bc.route; let last = $last) {
-          <i class="pi pi-chevron-right bc-sep"></i>
+          <i class="pi pi-chevron-right bc-sep" aria-hidden="true"></i>
           @if (last) {
             <span class="bc-current">{{ bc.label }}</span>
           } @else {
@@ -29,6 +29,35 @@
     }
 
     <span class="topbar-spacer"></span>
+
+    @if (tieneSearchBar()) {
+      <div class="topbar-search" [class.focused]="searchFocus()">
+        <i class="pi pi-search topbar-search__icon" aria-hidden="true"></i>
+        <input
+          class="topbar-search__input"
+          type="text"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="Buscar DNI…"
+          aria-label="Buscar paciente por DNI"
+          [(ngModel)]="dniInput"
+          (focus)="searchFocus.set(true)"
+          (blur)="searchFocus.set(false)"
+          (keydown.enter)="buscarDni(dniInput)"
+        />
+        @if (searchFocus() && recientes().length > 0) {
+          <ul class="topbar-search__dropdown" role="listbox" aria-label="Últimos pacientes consultados">
+            @for (dni of recientes(); track dni) {
+              <li role="option"
+                  (mousedown)="navegarReciente(dni)">
+                <i class="pi pi-clock" aria-hidden="true"></i>
+                <code>{{ maskDni(dni) }}</code>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
 
     <button type="button" class="topbar-icon-btn" (click)="toggleDark()"
             [attr.aria-label]="darkMode() ? 'Modo claro' : 'Modo oscuro'"

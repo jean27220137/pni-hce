@@ -21,6 +21,10 @@ El portal interactúa **exclusivamente** con el Gateway; nunca llama directament
 | UI-RF-07 | Dashboard con estadísticas: establecimientos activos, pacientes indexados, accesos hoy. |
 | UI-RF-08 | Gestión de usuarios (`/usuarios`): tabla con buscador, filtros por rol y establecimiento, paginación, columnas nombre/usuario/rol/establecimiento/CMP/estado, acciones ver/resetear contraseña. Guard: `ADMIN_ESTABLECIMIENTO`, `ADMIN_PLATAFORMA`. |
 | UI-RF-09 | Registrar médico: diálogo de 2 pasos. Paso 1: DNI → autocompleta nombres desde RENIEC; CMP → valida en CMP. Paso 2: usuario/email/rol/establecimiento. Al crear, mostrar contraseña temporal una sola vez con botón copiar. |
+| UI-RF-10 | Buscador global de DNI en la topbar (8 dígitos, Enter → `/historia/:dni`). Visible solo para roles MEDICO/ADMIN_EST/ADMIN_PLATAFORMA. Desplegable con los últimos 5 pacientes consultados (localStorage, DNI enmascarado). |
+| UI-RF-11 | Historia clínica con cabecera sticky (nombre, edad, sexo, DNI enmascarado, chips de establecimientos, alergias como chips rojos o "Sin alergias conocidas") y navegación por `p-tabs`: Resumen / Atenciones / Laboratorio y signos / Medicación / Vacunas y procedimientos / FHIR. Establecimientos no disponibles como aviso inline, no como error de página. |
+| UI-RF-12 | Dashboard diferenciado por rol: MEDICO (accesos directos + últimos pacientes consultados desde localStorage); ADMIN_EST/ADMIN_PLATAFORMA (tarjetas de establecimientos con estado en línea); AUDITOR/ADMIN_PLATAFORMA (panel de métricas de accesos con valores al día). |
+| UI-RF-13 | `NotificacionService` centralizado: wraps `MessageService` de PrimeNG, mapea `HttpErrorResponse` con códigos 400–503 a mensajes en español. Botones de acción con `[loading]` durante envío. Confirmación en revocar consentimiento. |
 
 ## 3. Requisitos no funcionales
 
@@ -34,6 +38,8 @@ El portal interactúa **exclusivamente** con el Gateway; nunca llama directament
 | UI-RNF-06 | Cobertura de tests unitarios ≥ 70% de líneas globales, ≥ 80% en `core/`. Reporte lcov. |
 | UI-RNF-07 | Layout tipo aplicación clínica: sidebar izquierdo colapsable (220 px expandido / 60 px colapsado). En móvil (< 768 px) el sidebar se reemplaza por menú hamburguesa con overlay. Topbar: nombre, rol y establecimiento del usuario, botón cerrar sesión, breadcrumbs. |
 | UI-RNF-08 | Tema coherente: color primario institucional azul salud (`--pni-primary: #1a56db`), tipografía system-ui, tarjetas con sombra, tablas zebra. Tokens CSS centralizados en `styles.scss`. |
+| UI-RNF-09 | Tema de login de Keycloak personalizado (`infra/keycloak/themes/pnihce/login`): extiende `keycloak.v2`, aplica logo y colores PNI-HCE, textos en español. Configurado en `realm-pni-hce.json` con `loginTheme: "pnihce"`. |
+| UI-RNF-10 | Accesibilidad AA: `aria-label` en todos los botones de solo ícono, `focus-visible` con outline visible, contraste mínimo 4.5:1 en texto normal. Responsive hasta 360 px. |
 
 ## 4. Rutas
 

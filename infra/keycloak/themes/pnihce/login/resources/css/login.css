@@ -1,0 +1,101 @@
+/* PNI-HCE Keycloak Login Theme — extiende keycloak.v2 */
+:root {
+  --pni-primary:       #1a56db;
+  --pni-primary-dark:  #1e40af;
+  --pni-primary-light: #dbeafe;
+}
+
+/* Fondo de la página */
+.login-pf body,
+body.login-pf-page {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  min-height: 100vh;
+}
+
+/* Tarjeta de login */
+.card-pf,
+#kc-form-wrapper,
+.login-pf-page .card-pf {
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(26, 86, 219, .12);
+}
+
+/* Cabecera con logo */
+#kc-header,
+.login-pf-header {
+  background: var(--pni-primary);
+  color: #fff;
+  padding: 1.5rem 2rem;
+  border-radius: .75rem .75rem 0 0;
+  text-align: center;
+}
+
+#kc-header-wrapper,
+.login-pf-header .login-pf-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+}
+
+/* Nombre del sistema */
+#kc-header-wrapper::before {
+  content: "PNI-HCE";
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: .5px;
+  color: #fff;
+}
+
+#kc-header-wrapper::after {
+  content: "Plataforma Nacional de Interoperabilidad de HCE";
+  font-size: .78rem;
+  color: rgba(255,255,255,.8);
+}
+
+/* Botón primario */
+.btn-primary,
+#kc-login,
+input[type="submit"].btn-primary {
+  background: var(--pni-primary) !important;
+  border-color: var(--pni-primary) !important;
+  border-radius: .5rem;
+  font-weight: 600;
+  letter-spacing: .2px;
+}
+
+.btn-primary:hover,
+input[type="submit"].btn-primary:hover {
+  background: var(--pni-primary-dark) !important;
+  border-color: var(--pni-primary-dark) !important;
+}
+
+/* Campos de formulario */
+.form-control:focus {
+  border-color: var(--pni-primary);
+  box-shadow: 0 0 0 3px rgba(26, 86, 219, .15);
+  outline: none;
+}
+
+/* Footer */
+#kc-info,
+.login-pf-footer {
+  text-align: center;
+  font-size: .78rem;
+  color: #6b7280;
+  margin-top: 1rem;
+}
+
+#kc-info::after {
+  content: "UNSCH · Nodo Sur · Ayacucho 2026";
+  display: block;
+  margin-top: .25rem;
+  font-size: .72rem;
+  color: #9ca3af;
+}
+
+/* Enlace de recuperación */
+#kc-form-options a,
+.login-pf-page a {
+  color: var(--pni-primary);
+}

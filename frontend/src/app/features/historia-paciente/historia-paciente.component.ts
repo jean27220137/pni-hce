@@ -6,9 +6,9 @@ import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
 import { PanelModule } from 'primeng/panel';
 import { DividerModule } from 'primeng/divider';
+import { TabsModule } from 'primeng/tabs';
 import { HistoriaService, HistoriaResponse, EstablecimientoResumen } from '../../core/services/historia.service';
 import { EstadoVistaComponent, VistaEstado } from '../../shared/estado-vista/estado-vista.component';
-import { FirmaBadgeComponent } from '../../shared/firma-badge/firma-badge.component';
 
 type Recurso = Record<string, unknown>;
 
@@ -57,7 +57,7 @@ function textoConcepto(concepto: unknown): string {
 @Component({
   selector: 'app-historia-paciente',
   standalone: true,
-  imports: [DatePipe, JsonPipe, CardModule, TagModule, PanelModule, DividerModule, EstadoVistaComponent, FirmaBadgeComponent],
+  imports: [DatePipe, JsonPipe, CardModule, TagModule, PanelModule, DividerModule, TabsModule, EstadoVistaComponent],
   templateUrl: './historia-paciente.component.html',
   styleUrl: './historia-paciente.component.scss'
 })
@@ -69,7 +69,76 @@ export class HistoriaPacienteComponent {
   resultado = signal<HistoriaResponse | null>(null);
   errorMsg = signal('');
   dniMasked = signal('');
+  tabActiva = 'resumen';
   tipoSeverity = TIPO_SEVERITY;
+
+  // Cabecera sticky: datos del primer paciente disponible
+  pacientePrincipal = computed<DatosPaciente | null>(() => {
+    for (const est of this.resultado()?.establecimientos ?? []) {
+      if (est.disponible) {
+        const p = this.pacienteDeBundle(est);
+        if (p) return p;
+      }
+    }
+    return null;
+  });
+
+  edadPaciente = computed<number | null>(() => {
+    const dob = this.pacientePrincipal()?.fechaNacimiento;
+    if (!dob) return null;
+    const hoy = new Date();
+    const nac = new Date(dob);
+    let edad = hoy.getFullYear() - nac.getFullYear();
+    if (hoy.getMonth() < nac.getMonth() || (hoy.getMonth() === nac.getMonth() && hoy.getDate() < nac.getDate())) edad--;
+    return edad;
+  });
+
+  establecimientosNoDisponibles = computed(() =>
+    (this.resultado()?.establecimientos ?? []).filter(e => !e.disponible)
+  );
+
+  // Vistas agregadas (para los tabs)
+  todasAlergiasConFuente = computed<Array<Alergia & { fuente: string }>>(() =>
+    (this.resultado()?.establecimientos ?? [])
+      .filter(e => e.disponible)
+      .flatMap(est => this.alergiasDeBundle(est).map(a => ({ ...a, fuente: est.nombre })))
+  );
+
+  todasAtenciones = computed(() =>
+    (this.resultado()?.establecimientos ?? [])
+      .filter(e => e.disponible)
+      .flatMap(est => this.encuentrosDeBundle(est).map(e => ({ ...e, establecimiento: est.nombre })))
+  );
+
+  todasObservaciones = computed(() =>
+    (this.resultado()?.establecimientos ?? [])
+      .filter(e => e.disponible)
+      .flatMap(est => this.observacionesDeBundle(est).map(o => ({ ...o, establecimiento: est.nombre })))
+  );
+
+  todosMedicamentos = computed(() =>
+    (this.resultado()?.establecimientos ?? [])
+      .filter(e => e.disponible)
+      .flatMap(est => this.medicamentosDeBundle(est).map(m => ({ ...m, establecimiento: est.nombre })))
+  );
+
+  todasVacunas = computed(() =>
+    (this.resultado()?.establecimientos ?? [])
+      .filter(e => e.disponible)
+      .flatMap(est => this.inmunizacionesDeBundle(est).map(v => ({ ...v, establecimiento: est.nombre })))
+  );
+
+  todosProcedimientos = computed(() =>
+    (this.resultado()?.establecimientos ?? [])
+      .filter(e => e.disponible)
+      .flatMap(est => this.procedimientosDeBundle(est).map(p => ({ ...p, establecimiento: est.nombre })))
+  );
+
+  todosInformes = computed(() =>
+    (this.resultado()?.establecimientos ?? [])
+      .filter(e => e.disponible)
+      .flatMap(est => this.informesDeBundle(est).map(i => ({ ...i, establecimiento: est.nombre })))
+  );
 
   resumenGlobal = computed<ResumenGlobal | null>(() => {
     const r = this.resultado();

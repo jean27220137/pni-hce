@@ -90,6 +90,79 @@ html.app-dark body {
 
 .topbar-spacer { flex: 1; }
 
+// Buscador global de DNI (UI-RF-10)
+.topbar-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: .5rem;
+  padding: .2rem .6rem;
+  transition: background .15s, border-color .15s;
+  flex-shrink: 0;
+  width: 180px;
+
+  &.focused {
+    background: rgba(255,255,255,.22);
+    border-color: rgba(255,255,255,.5);
+  }
+
+  &__icon {
+    color: rgba(255,255,255,.75);
+    font-size: .82rem;
+    margin-right: .4rem;
+    flex-shrink: 0;
+  }
+
+  &__input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: .82rem;
+    width: 100%;
+    &::placeholder { color: rgba(255,255,255,.6); }
+  }
+
+  &__dropdown {
+    position: absolute;
+    top: calc(100% + .3rem);
+    left: 0;
+    right: 0;
+    background: var(--p-surface-0, #fff);
+    border: 1px solid var(--p-surface-200, #e5e7eb);
+    border-radius: .5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    list-style: none;
+    margin: 0;
+    padding: .25rem 0;
+    z-index: 200;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .4rem .75rem;
+      cursor: pointer;
+      font-size: .82rem;
+      color: var(--p-text-color, #374151);
+      border-radius: .25rem;
+      margin: 0 .25rem;
+
+      &:hover { background: var(--p-surface-50, #f9fafb); }
+
+      i { color: var(--p-text-muted-color, #9ca3af); font-size: .78rem; }
+      code { font-family: monospace; }
+    }
+  }
+
+  @media (max-width: 600px) {
+    width: 130px;
+    &__icon { display: none; }
+  }
+}
+
 .topbar-icon-btn {
   background: rgba(255,255,255,.12);
   color: #fff;

@@ -19,7 +19,7 @@
   } @else {
     @for (kpi of kpis(); track kpi.label) {
       <div class="kpi-card" [class]="kpi.color">
-        <div class="kpi-icon"><i [class]="kpi.icono"></i></div>
+        <div class="kpi-icon"><i [class]="kpi.icono" aria-hidden="true"></i></div>
         <div class="kpi-body">
           <div class="kpi-label">{{ kpi.label }}</div>
           <div class="kpi-valor">{{ kpi.valor }}</div>
@@ -32,23 +32,99 @@
   }
 </section>
 
-@if (puedeVerAuditoria()) {
-  <section class="accesos-section">
+<!-- Accesos directos para MEDICO (UI-RF-12) -->
+@if (esMedico()) {
+  <section class="role-section">
     <div class="section-head">
-      <h2>Últimos accesos auditados</h2>
+      <h2><i class="pi pi-search" aria-hidden="true"></i> Accesos directos</h2>
+    </div>
+    <div class="accesos-directos">
+      <a class="acceso-card" [routerLink]="'/buscar'" aria-label="Buscar paciente">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <span>Buscar paciente</span>
+      </a>
+      <a class="acceso-card" [routerLink]="'/consentimiento'" aria-label="Gestionar consentimiento">
+        <i class="pi pi-shield" aria-hidden="true"></i>
+        <span>Consentimiento</span>
+      </a>
+    </div>
+
+    @if (pacientesRecientes().length > 0) {
+      <div class="recientes-lista">
+        <h3 class="recientes-titulo">Últimos pacientes consultados</h3>
+        <ul role="list">
+          @for (dni of pacientesRecientes(); track dni) {
+            <li>
+              <a [routerLink]="['/historia', dni]" aria-label="Ver historia de {{ maskDni(dni) }}">
+                <i class="pi pi-user" aria-hidden="true"></i>
+                <code>{{ maskDni(dni) }}</code>
+                <i class="pi pi-chevron-right" aria-hidden="true"></i>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+}
+
+<!-- Métricas de accesos para AUDITOR (UI-RF-12) -->
+@if (puedeVerAuditoria() && auditStats()) {
+  <section class="role-section">
+    <div class="section-head">
+      <h2><i class="pi pi-chart-bar" aria-hidden="true"></i> Métricas de accesos</h2>
       <p-button
         label="Ver auditoría completa"
         icon="pi pi-list"
         severity="secondary"
         [text]="true"
-        [routerLink]="'/auditoria'" />
+        [routerLink]="'/auditoria'"
+        aria-label="Ver auditoría completa" />
+    </div>
+    @if (loading()) {
+      <p-skeleton height="120px" />
+    } @else {
+      <div class="audit-metricas">
+        <div class="metrica-item">
+          <span class="metrica-valor">{{ auditStats()?.accesosHoy ?? 0 }}</span>
+          <span class="metrica-label">Accesos hoy</span>
+        </div>
+        <div class="metrica-item">
+          <span class="metrica-valor metrica-valor--ok">{{ auditStats()?.accesosExitosos ?? 0 }}</span>
+          <span class="metrica-label">Exitosos</span>
+        </div>
+        <div class="metrica-item">
+          <span class="metrica-valor metrica-valor--warn">{{ auditStats()?.accesosFallidos ?? 0 }}</span>
+          <span class="metrica-label">Fallidos</span>
+        </div>
+        <div class="metrica-item">
+          <span class="metrica-valor">{{ auditStats()?.tasaExito ?? 0 }}%</span>
+          <span class="metrica-label">Tasa de éxito</span>
+        </div>
+      </div>
+      <!-- Barra de progreso de tasa de éxito -->
+      <div class="tasa-barra" role="progressbar"
+           [attr.aria-valuenow]="auditStats()?.tasaExito ?? 0"
+           aria-valuemin="0" aria-valuemax="100"
+           [attr.aria-label]="'Tasa de éxito: ' + (auditStats()?.tasaExito ?? 0) + '%'">
+        <div class="tasa-barra__fill" [style.width.%]="auditStats()?.tasaExito ?? 0"></div>
+      </div>
+    }
+  </section>
+}
+
+<!-- Últimos accesos auditados (AUDITOR/ADMIN) -->
+@if (puedeVerAuditoria()) {
+  <section class="accesos-section">
+    <div class="section-head">
+      <h2>Últimos accesos auditados</h2>
     </div>
 
     @if (loading()) {
       <p-skeleton height="200px" />
     } @else if (ultimosAccesos().length === 0) {
       <div class="empty-state">
-        <i class="pi pi-inbox"></i>
+        <i class="pi pi-inbox" aria-hidden="true"></i>
         <p>Todavía no hay accesos registrados.</p>
       </div>
     } @else {

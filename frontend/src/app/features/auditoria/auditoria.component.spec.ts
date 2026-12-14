@@ -19,14 +19,12 @@ describe('AuditoriaComponent', () => {
     listar.mockReset();
     add.mockClear();
     TestBed.configureTestingModule({
-      imports: [AuditoriaComponent],
       providers: [
         { provide: AuditService, useValue: { listar } },
         { provide: MessageService, useValue: { add } },
       ],
     });
-    TestBed.overrideComponent(AuditoriaComponent, { set: { template: '' } });
-    componente = TestBed.createComponent(AuditoriaComponent).componentInstance;
+    componente = TestBed.runInInjectionContext(() => new AuditoriaComponent());
   });
 
   afterEach(() => {

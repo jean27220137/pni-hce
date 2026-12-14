@@ -1,11 +1,31 @@
 import { Component, HostBinding, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { AuthService, Rol } from './core/auth/auth.service';
 
 const STORAGE_KEY = 'pni-hce.dark-mode';
+const RECIENTES_KEY = 'pni-hce.recientes';
+const MAX_RECIENTES = 5;
+
+function maskDni(dni: string): string {
+  if (!/^\d{8}$/.test(dni)) return dni;
+  return `${dni[0]}***${dni.slice(5)}`;
+}
+
+function leerRecientes(): string[] {
+  try { return JSON.parse(localStorage.getItem(RECIENTES_KEY) ?? '[]'); } catch { return []; }
+}
+
+function guardarRecienteStorage(dni: string): void {
+  try {
+    const list = leerRecientes().filter(d => d !== dni);
+    list.unshift(dni);
+    localStorage.setItem(RECIENTES_KEY, JSON.stringify(list.slice(0, MAX_RECIENTES)));
+  } catch { /* storage not available */ }
+}
 
 interface NavItem {
   label: string;
@@ -33,7 +53,7 @@ const ROUTE_LABELS: Record<string, string> = {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ButtonModule, ToastModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ButtonModule, ToastModule, FormsModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -45,6 +65,16 @@ export class App {
   sidebarCollapsed = signal<boolean>(false);
   mobileSidebarOpen = signal<boolean>(false);
   currentUrl = signal('');
+
+  // Buscador global de DNI (UI-RF-10)
+  dniInput = '';
+  searchFocus = signal(false);
+  recientes = signal<string[]>(leerRecientes());
+
+  tieneSearchBar = computed(() => {
+    const roles = this.perfil()?.roles ?? [];
+    return roles.some(r => (['MEDICO', 'ADMIN_ESTABLECIMIENTO', 'ADMIN_PLATAFORMA'] as Rol[]).includes(r));
+  });
 
   perfil = this.auth.perfil;
   autenticado = this.auth.autenticado;
@@ -94,6 +124,25 @@ export class App {
 
   login(): void { this.auth.login(); }
   logout(): void { this.auth.logout(); }
+
+  buscarDni(dni: string): void {
+    const limpio = dni.trim();
+    if (!/^\d{8}$/.test(limpio)) return;
+    guardarRecienteStorage(limpio);
+    this.recientes.set(leerRecientes());
+    this.dniInput = '';
+    this.searchFocus.set(false);
+    this.router.navigate(['/historia', limpio]);
+  }
+
+  navegarReciente(dni: string): void {
+    guardarRecienteStorage(dni);
+    this.recientes.set(leerRecientes());
+    this.searchFocus.set(false);
+    this.router.navigate(['/historia', dni]);
+  }
+
+  maskDni(dni: string): string { return maskDni(dni); }
 
   private leerPreferencia(): boolean {
     const guardado = localStorage.getItem(STORAGE_KEY);

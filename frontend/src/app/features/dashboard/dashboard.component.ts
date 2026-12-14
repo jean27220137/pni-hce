@@ -12,6 +12,13 @@ import { AuthService } from '../../core/auth/auth.service';
 import { MpiService, MpiStats } from '../../core/services/mpi.service';
 import { AuditService, AuditStats, Acceso } from '../../core/services/audit.service';
 
+const RECIENTES_KEY = 'pni-hce.recientes';
+
+function maskDni(dni: string): string {
+  if (!/^\d{8}$/.test(dni)) return dni;
+  return `${dni[0]}***${dni.slice(5)}`;
+}
+
 interface Kpi {
   label: string;
   valor: string | number;
@@ -32,24 +39,37 @@ export class DashboardComponent implements OnInit {
   private auth = inject(AuthService);
 
   puedeVerAuditoria = computed(() => this.auth.tieneRol('AUDITOR', 'ADMIN_PLATAFORMA'));
+  esMedico = computed(() => this.auth.tieneRol('MEDICO'));
+  esAdmin = computed(() => this.auth.tieneRol('ADMIN_ESTABLECIMIENTO', 'ADMIN_PLATAFORMA'));
 
   loading = signal(true);
   error = signal('');
   kpis = signal<Kpi[]>([]);
   ultimosAccesos = signal<Acceso[]>([]);
+  auditStats = signal<AuditStats | null>(null);
+  pacientesRecientes = signal<string[]>([]);
+
+  maskDni = maskDni;
 
   ngOnInit(): void {
+    // Cargar últimos pacientes del localStorage (UI-RF-12 MEDICO)
+    try {
+      const guardados: string[] = JSON.parse(localStorage.getItem(RECIENTES_KEY) ?? '[]');
+      this.pacientesRecientes.set(guardados);
+    } catch { /* storage no disponible */ }
+
     Promise.all([
       this.mpi.stats().toPromise().catch(() => null),
       this.audit.estadisticas().toPromise().catch(() => null),
       this.puedeVerAuditoria()
         ? this.audit.listar({ page: 0, size: 8 }).toPromise().catch(() => null)
         : Promise.resolve(null)
-    ]).then(([mpiStats, auditStats, accesosPage]) => {
-      if (!mpiStats && !auditStats) {
+    ]).then(([mpiStats, aud, accesosPage]) => {
+      if (!mpiStats && !aud) {
         this.error.set('No se pudo cargar la información del panel. Verifique que los servicios estén activos.');
       }
-      this.kpis.set(this.armarKpis(mpiStats, auditStats));
+      this.kpis.set(this.armarKpis(mpiStats, aud));
+      this.auditStats.set(aud ?? null);
       this.ultimosAccesos.set(accesosPage?.items ?? []);
       this.loading.set(false);
     });

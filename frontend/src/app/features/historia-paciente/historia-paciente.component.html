@@ -12,301 +12,288 @@
     (reintentar)="cargar()"
   >
 
-    <!-- Resumen global (agregado de todos los establecimientos) -->
-    @if (resumenGlobal(); as rg) {
-      <div class="resumen-global fhir-card" aria-label="Resumen del paciente">
-        <h2 class="seccion-titulo seccion-titulo--global">
-          <i class="pi pi-clipboard" aria-hidden="true"></i>
-          Resumen del paciente
-        </h2>
-        <div class="resumen-grid">
-          @if (rg.condicionesUnicas.length > 0) {
-            <div class="resumen-bloque">
-              <h3 class="resumen-bloque__titulo">
-                <i class="pi pi-heart" aria-hidden="true"></i>
-                Diagnósticos activos
-              </h3>
-              <ul class="resumen-lista">
-                @for (c of rg.condicionesUnicas; track c.codigo) {
-                  <li>{{ c.descripcion }}</li>
-                }
-              </ul>
-            </div>
+    <!-- Cabecera sticky del paciente (UI-RF-11) -->
+    @if (pacientePrincipal(); as pac) {
+      <div class="paciente-header" aria-label="Datos del paciente">
+        <div class="paciente-row-principal">
+          <span class="paciente-nombre">{{ pac.nombre }}</span>
+          @if (edadPaciente() !== null) {
+            <span class="paciente-badge">{{ edadPaciente() }} años</span>
           }
-          @if (rg.medicamentosActivos.length > 0) {
-            <div class="resumen-bloque">
-              <h3 class="resumen-bloque__titulo">
-                <i class="pi pi-bookmark" aria-hidden="true"></i>
-                Medicamentos activos
-              </h3>
-              <ul class="resumen-lista">
-                @for (m of rg.medicamentosActivos; track m.descripcion) {
-                  <li>{{ m.descripcion }}</li>
-                }
-              </ul>
-            </div>
+          <span class="paciente-badge">{{ pac.genero }}</span>
+          <span class="paciente-badge">
+            <i class="pi pi-id-card" aria-hidden="true"></i>{{ dniMasked() }}
+          </span>
+        </div>
+        <div class="paciente-row-meta">
+          @for (est of resultado()?.establecimientos ?? []; track est.codigoRenipress) {
+            <span class="chip-est" [class.chip-est--offline]="!est.disponible"
+                  [title]="est.disponible ? 'En línea' : 'No disponible'">
+              <i [class]="est.disponible ? 'pi pi-check-circle' : 'pi pi-exclamation-circle'"
+                 aria-hidden="true"></i>
+              {{ est.nombre }}
+            </span>
           }
-          @if (rg.todasAlergias.length > 0) {
-            <div class="resumen-bloque resumen-bloque--alerta">
-              <h3 class="resumen-bloque__titulo">
-                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-                Alergias conocidas
-              </h3>
-              <ul class="resumen-lista">
-                @for (a of rg.todasAlergias; track a.id) {
-                  <li>
-                    {{ a.descripcion }}
-                    <span class="fuente-est-tag">{{ a.fuente }}</span>
-                  </li>
-                }
-              </ul>
-            </div>
+          @if (todasAlergiasConFuente().length > 0) {
+            @for (a of todasAlergiasConFuente(); track a.id) {
+              <span class="chip-alergia" [title]="'Fuente: ' + a.fuente" aria-label="Alergia: {{ a.descripcion }}">
+                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{ a.descripcion }}
+              </span>
+            }
+          } @else {
+            <span class="sin-alergias">Sin alergias conocidas</span>
           }
         </div>
       </div>
     }
 
-    <!-- Sección por establecimiento -->
-    @for (est of resultado()?.establecimientos ?? []; track est.codigoRenipress) {
-      <section class="est-section" [attr.aria-label]="'Establecimiento ' + est.nombre">
-
-        <div class="est-header">
-          <div class="est-titulo">
-            <h2 class="est-nombre">{{ est.nombre }}</h2>
-            <p-tag [value]="est.tipo" [severity]="tipoSeverity[est.tipo] ?? 'info'" />
-            <app-firma-badge [firma]="est.firma" />
-          </div>
-          <div class="est-meta">
-            <span class="meta-item">
-              <i class="pi pi-id-card" aria-hidden="true"></i>
-              {{ est.codigoRenipress }}
-            </span>
-            <span class="meta-item">
-              <i class="pi pi-calendar" aria-hidden="true"></i>
-              Última atención: {{ est.ultimaAtencion | date:'dd/MM/yyyy':'':'es-PE' }}
-            </span>
-          </div>
-        </div>
-
-        @if (!est.disponible) {
-          <div class="no-disponible" role="status">
-            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
-            <p>Establecimiento no disponible. No se pudo obtener información en este momento.</p>
-          </div>
-        } @else {
-
-          <!-- Datos del paciente -->
-          @if (pacienteDeBundle(est); as pac) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-user" aria-hidden="true"></i>
-                Datos del paciente
-              </h3>
-              <dl class="datos-lista">
-                <dt>Nombre</dt><dd>{{ pac.nombre }}</dd>
-                <dt>Fecha de nacimiento</dt><dd>{{ pac.fechaNacimiento | date:'dd/MM/yyyy':'':'es-PE' }}</dd>
-                <dt>Género</dt><dd>{{ pac.genero }}</dd>
-              </dl>
-            </div>
-          }
-
-          <!-- Atenciones (encuentros) -->
-          @if (encuentrosDeBundle(est).length > 0) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-building" aria-hidden="true"></i>
-                Atenciones ({{ encuentrosDeBundle(est).length }})
-              </h3>
-              <ul class="fhir-lista timeline-lista" role="list">
-                @for (e of encuentrosDeBundle(est); track e.id) {
-                  <li class="timeline-item">
-                    <span class="timeline-dot" aria-hidden="true"></span>
-                    <div class="timeline-contenido">
-                      <span class="item-titulo">{{ e.tipo }}</span>
-                      <span class="item-fecha">{{ e.periodo }}</span>
-                    </div>
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-
-          <!-- Condiciones -->
-          @if (condicionesDeBundle(est).length > 0) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-heart" aria-hidden="true"></i>
-                Condiciones ({{ condicionesDeBundle(est).length }})
-              </h3>
-              <ul class="fhir-lista" role="list">
-                @for (c of condicionesDeBundle(est); track c.id) {
-                  <li>
-                    <span class="item-titulo">{{ c.descripcion || c.codigo }}</span>
-                    @if (c.inicio) {
-                      <span class="item-fecha">
-                        <i class="pi pi-calendar" aria-hidden="true"></i>
-                        {{ c.inicio | date:'dd/MM/yyyy':'':'es-PE' }}
-                      </span>
-                    }
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-
-          <!-- Observaciones / Signos vitales y laboratorio -->
-          @if (observacionesDeBundle(est).length > 0) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-chart-bar" aria-hidden="true"></i>
-                Observaciones ({{ observacionesDeBundle(est).length }})
-              </h3>
-              <ul class="fhir-lista obs-lista" role="list">
-                @for (o of observacionesDeBundle(est); track o.id) {
-                  <li>
-                    <span class="item-titulo">{{ o.descripcion }}</span>
-                    <span class="item-valor">{{ o.valor }}</span>
-                    @if (o.fecha) {
-                      <span class="item-fecha">
-                        {{ o.fecha | date:'dd/MM/yyyy':'':'es-PE' }}
-                      </span>
-                    }
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-
-          <!-- Vacunas / Inmunizaciones -->
-          @if (inmunizacionesDeBundle(est).length > 0) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-shield" aria-hidden="true"></i>
-                Vacunas ({{ inmunizacionesDeBundle(est).length }})
-              </h3>
-              <div class="vacunas-grid">
-                @for (v of inmunizacionesDeBundle(est); track v.id) {
-                  <div class="tarjeta-vacuna">
-                    <i class="pi pi-check-circle tarjeta-vacuna__icono" aria-hidden="true"></i>
-                    <span class="tarjeta-vacuna__nombre">{{ v.vacuna }}</span>
-                    @if (v.fecha) {
-                      <span class="tarjeta-vacuna__fecha">{{ v.fecha | date:'MMM yyyy':'':'es-PE' }}</span>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          <!-- Procedimientos -->
-          @if (procedimientosDeBundle(est).length > 0) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-wrench" aria-hidden="true"></i>
-                Procedimientos ({{ procedimientosDeBundle(est).length }})
-              </h3>
-              <ul class="fhir-lista" role="list">
-                @for (p of procedimientosDeBundle(est); track p.id) {
-                  <li>
-                    <span class="item-titulo">{{ p.descripcion }}</span>
-                    @if (p.resultado) {
-                      <span class="item-resultado">{{ p.resultado }}</span>
-                    }
-                    @if (p.fecha) {
-                      <span class="item-fecha">
-                        <i class="pi pi-calendar" aria-hidden="true"></i>
-                        {{ p.fecha | date:'dd/MM/yyyy':'':'es-PE' }}
-                      </span>
-                    }
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-
-          <!-- Informes diagnósticos -->
-          @if (informesDeBundle(est).length > 0) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-file" aria-hidden="true"></i>
-                Informes ({{ informesDeBundle(est).length }})
-              </h3>
-              <ul class="fhir-lista" role="list">
-                @for (inf of informesDeBundle(est); track inf.id) {
-                  <li>
-                    <span class="item-titulo">{{ inf.titulo }}</span>
-                    @if (inf.conclusion) {
-                      <span class="item-conclusion">{{ inf.conclusion }}</span>
-                    }
-                    @if (inf.fecha) {
-                      <span class="item-fecha">
-                        <i class="pi pi-calendar" aria-hidden="true"></i>
-                        {{ inf.fecha | date:'dd/MM/yyyy':'':'es-PE' }}
-                      </span>
-                    }
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-
-          <!-- Alergias -->
-          @if (alergiasDeBundle(est).length > 0) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-                Alergias ({{ alergiasDeBundle(est).length }})
-              </h3>
-              <ul class="fhir-lista" role="list">
-                @for (a of alergiasDeBundle(est); track a.id) {
-                  <li>
-                    <span class="item-titulo">{{ a.descripcion }}</span>
-                    <span [class]="'criticidad criticidad-' + a.criticidad">{{ a.criticidad }}</span>
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-
-          <!-- Medicamentos -->
-          @if (medicamentosDeBundle(est).length > 0) {
-            <div class="fhir-card">
-              <h3 class="seccion-titulo">
-                <i class="pi pi-bookmark" aria-hidden="true"></i>
-                Medicamentos ({{ medicamentosDeBundle(est).length }})
-              </h3>
-              <ul class="fhir-lista" role="list">
-                @for (m of medicamentosDeBundle(est); track m.id) {
-                  <li>
-                    <span class="item-titulo">{{ m.descripcion }}</span>
-                    <span class="item-estado">{{ m.estado }}</span>
-                  </li>
-                }
-              </ul>
-            </div>
-          }
-
-          @if (!tieneDatos(est)) {
-            <p class="sin-datos">Sin datos FHIR disponibles para este establecimiento.</p>
-          }
-
-          <!-- FHIR crudo (colapsado) -->
-          @if (est.resumenFhir) {
-            <p-panel
-              header="Ver FHIR (Bundle)"
-              [toggleable]="true"
-              [toggleButtonProps]="{ ariaLabel: 'Mostrar u ocultar el Bundle FHIR de ' + est.nombre }"
-              [collapsed]="true"
-              styleClass="fhir-raw-panel"
-            >
-              <pre class="fhir-raw" [attr.aria-label]="'Bundle FHIR de ' + est.nombre">{{ est.resumenFhir | json }}</pre>
-            </p-panel>
-          }
-
-        }
-
-      </section>
+    <!-- Avisos inline de establecimientos no disponibles -->
+    @for (est of establecimientosNoDisponibles(); track est.codigoRenipress) {
+      <div class="aviso-no-disponible" role="status">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <span><strong>{{ est.nombre }}</strong>: no se pudo obtener información en este momento.</span>
+      </div>
     }
+
+    <!-- Tabs de navegación (UI-RF-11) -->
+    <p-tabs [value]="tabActiva" (valueChange)="tabActiva = $event" styleClass="historia-tabs">
+      <p-tablist>
+        <p-tab value="resumen">
+          <i class="pi pi-clipboard" aria-hidden="true"></i> Resumen
+        </p-tab>
+        <p-tab value="atenciones">
+          <i class="pi pi-building" aria-hidden="true"></i> Atenciones
+        </p-tab>
+        <p-tab value="laboratorio">
+          <i class="pi pi-chart-bar" aria-hidden="true"></i> Lab. y signos
+        </p-tab>
+        <p-tab value="medicacion">
+          <i class="pi pi-bookmark" aria-hidden="true"></i> Medicación
+        </p-tab>
+        <p-tab value="vacunas">
+          <i class="pi pi-shield" aria-hidden="true"></i> Vacunas y procedimientos
+        </p-tab>
+        <p-tab value="fhir">
+          <i class="pi pi-code" aria-hidden="true"></i> FHIR
+        </p-tab>
+      </p-tablist>
+
+      <p-tabpanels>
+
+        <!-- ══ Tab: Resumen ══ -->
+        <p-tabpanel value="resumen">
+          @if (resumenGlobal(); as rg) {
+            <div class="tab-section">
+              @if (rg.condicionesUnicas.length > 0) {
+                <div class="resumen-bloque">
+                  <h3 class="seccion-titulo">
+                    <i class="pi pi-heart" aria-hidden="true"></i>Diagnósticos activos
+                  </h3>
+                  <ul class="fhir-lista" role="list">
+                    @for (c of rg.condicionesUnicas; track c.codigo) {
+                      <li><span class="item-titulo">{{ c.descripcion }}</span></li>
+                    }
+                  </ul>
+                </div>
+              }
+              @if (rg.medicamentosActivos.length > 0) {
+                <div class="resumen-bloque">
+                  <h3 class="seccion-titulo">
+                    <i class="pi pi-bookmark" aria-hidden="true"></i>Medicamentos activos
+                  </h3>
+                  <ul class="fhir-lista" role="list">
+                    @for (m of rg.medicamentosActivos; track m.descripcion) {
+                      <li><span class="item-titulo">{{ m.descripcion }}</span></li>
+                    }
+                  </ul>
+                </div>
+              }
+              @if (rg.todasAlergias.length > 0) {
+                <div class="resumen-bloque resumen-bloque--alerta">
+                  <h3 class="seccion-titulo">
+                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>Alergias conocidas
+                  </h3>
+                  <ul class="fhir-lista" role="list">
+                    @for (a of rg.todasAlergias; track a.id) {
+                      <li>
+                        <span class="item-titulo">{{ a.descripcion }}</span>
+                        <span class="fuente-est-tag">{{ a.fuente }}</span>
+                        <span [class]="'criticidad criticidad-' + a.criticidad">{{ a.criticidad }}</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+              @if (todasObservaciones().length > 0) {
+                <div class="resumen-bloque">
+                  <h3 class="seccion-titulo">
+                    <i class="pi pi-chart-line" aria-hidden="true"></i>Últimos signos vitales
+                  </h3>
+                  <ul class="fhir-lista" role="list">
+                    @for (o of todasObservaciones().slice(0, 5); track o.id) {
+                      <li>
+                        <span class="item-titulo">{{ o.descripcion }}</span>
+                        <span class="item-valor">{{ o.valor }}</span>
+                        <span class="fuente-est-tag">{{ o.establecimiento }}</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="sin-datos">No hay datos clínicos resumidos disponibles.</p>
+          }
+        </p-tabpanel>
+
+        <!-- ══ Tab: Atenciones ══ -->
+        <p-tabpanel value="atenciones">
+          @if (todasAtenciones().length > 0) {
+            <ul class="fhir-lista timeline-lista" role="list">
+              @for (e of todasAtenciones(); track e.id) {
+                <li class="timeline-item">
+                  <span class="timeline-dot" aria-hidden="true"></span>
+                  <div class="timeline-contenido">
+                    <span class="item-titulo">{{ e.tipo }}</span>
+                    <span class="item-fecha"><i class="pi pi-calendar" aria-hidden="true"></i>{{ e.periodo }}</span>
+                    <span class="fuente-est-tag">{{ e.establecimiento }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="sin-datos">No hay atenciones registradas.</p>
+          }
+        </p-tabpanel>
+
+        <!-- ══ Tab: Laboratorio y signos vitales ══ -->
+        <p-tabpanel value="laboratorio">
+          @if (todasObservaciones().length > 0) {
+            <ul class="fhir-lista obs-lista" role="list">
+              @for (o of todasObservaciones(); track o.id) {
+                <li>
+                  <span class="item-titulo">{{ o.descripcion }}</span>
+                  <span class="item-valor">{{ o.valor }}</span>
+                  @if (o.fecha) {
+                    <span class="item-fecha">{{ o.fecha | date:'dd/MM/yyyy':'':'es-PE' }}</span>
+                  }
+                  <span class="fuente-est-tag">{{ o.establecimiento }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="sin-datos">No hay observaciones registradas.</p>
+          }
+        </p-tabpanel>
+
+        <!-- ══ Tab: Medicación ══ -->
+        <p-tabpanel value="medicacion">
+          @if (todosMedicamentos().length > 0) {
+            <ul class="fhir-lista" role="list">
+              @for (m of todosMedicamentos(); track m.id) {
+                <li>
+                  <span class="item-titulo">{{ m.descripcion }}</span>
+                  <span class="item-estado">{{ m.estado }}</span>
+                  <span class="fuente-est-tag">{{ m.establecimiento }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="sin-datos">No hay medicamentos registrados.</p>
+          }
+        </p-tabpanel>
+
+        <!-- ══ Tab: Vacunas y procedimientos ══ -->
+        <p-tabpanel value="vacunas">
+          @if (todasVacunas().length > 0) {
+            <h3 class="seccion-titulo">
+              <i class="pi pi-shield" aria-hidden="true"></i>Vacunas
+            </h3>
+            <div class="vacunas-grid">
+              @for (v of todasVacunas(); track v.id) {
+                <div class="tarjeta-vacuna">
+                  <i class="pi pi-check-circle tarjeta-vacuna__icono" aria-hidden="true"></i>
+                  <span class="tarjeta-vacuna__nombre">{{ v.vacuna }}</span>
+                  @if (v.fecha) {
+                    <span class="tarjeta-vacuna__fecha">{{ v.fecha | date:'MMM yyyy':'':'es-PE' }}</span>
+                  }
+                  <span class="fuente-est-tag">{{ v.establecimiento }}</span>
+                </div>
+              }
+            </div>
+          }
+          @if (todosProcedimientos().length > 0) {
+            <h3 class="seccion-titulo" [style.marginTop]="todasVacunas().length > 0 ? '1.5rem' : '0'">
+              <i class="pi pi-wrench" aria-hidden="true"></i>Procedimientos
+            </h3>
+            <ul class="fhir-lista" role="list">
+              @for (p of todosProcedimientos(); track p.id) {
+                <li>
+                  <span class="item-titulo">{{ p.descripcion }}</span>
+                  @if (p.resultado) {
+                    <span class="item-resultado">{{ p.resultado }}</span>
+                  }
+                  @if (p.fecha) {
+                    <span class="item-fecha">
+                      <i class="pi pi-calendar" aria-hidden="true"></i>
+                      {{ p.fecha | date:'dd/MM/yyyy':'':'es-PE' }}
+                    </span>
+                  }
+                  <span class="fuente-est-tag">{{ p.establecimiento }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (todosInformes().length > 0) {
+            <h3 class="seccion-titulo" [style.marginTop]="'1.5rem'">
+              <i class="pi pi-file" aria-hidden="true"></i>Informes diagnósticos
+            </h3>
+            <ul class="fhir-lista" role="list">
+              @for (inf of todosInformes(); track inf.id) {
+                <li>
+                  <span class="item-titulo">{{ inf.titulo }}</span>
+                  @if (inf.conclusion) {
+                    <span class="item-conclusion">{{ inf.conclusion }}</span>
+                  }
+                  @if (inf.fecha) {
+                    <span class="item-fecha">
+                      <i class="pi pi-calendar" aria-hidden="true"></i>
+                      {{ inf.fecha | date:'dd/MM/yyyy':'':'es-PE' }}
+                    </span>
+                  }
+                  <span class="fuente-est-tag">{{ inf.establecimiento }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (todasVacunas().length === 0 && todosProcedimientos().length === 0 && todosInformes().length === 0) {
+            <p class="sin-datos">No hay vacunas, procedimientos ni informes registrados.</p>
+          }
+        </p-tabpanel>
+
+        <!-- ══ Tab: FHIR crudo ══ -->
+        <p-tabpanel value="fhir">
+          @for (est of resultado()?.establecimientos ?? []; track est.codigoRenipress) {
+            @if (est.resumenFhir) {
+              <p-panel
+                [header]="est.nombre + ' — Bundle FHIR'"
+                [toggleable]="true"
+                [toggleButtonProps]="{ ariaLabel: 'Mostrar u ocultar Bundle FHIR de ' + est.nombre }"
+                [collapsed]="true"
+                styleClass="fhir-raw-panel"
+              >
+                <pre class="fhir-raw" [attr.aria-label]="'Bundle FHIR de ' + est.nombre">{{ est.resumenFhir | json }}</pre>
+              </p-panel>
+            }
+          }
+          @if (!(resultado()?.establecimientos ?? []).some(e => e.resumenFhir)) {
+            <p class="sin-datos">No hay datos FHIR disponibles.</p>
+          }
+        </p-tabpanel>
+
+      </p-tabpanels>
+    </p-tabs>
+
   </app-estado-vista>
 
 </div>
