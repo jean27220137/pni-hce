@@ -1,6 +1,7 @@
 package pe.edu.unsch.pnihce.gateway.usuarios;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.BodyInserters;
@@ -9,6 +10,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Cliente mínimo de la Admin REST API de Keycloak (crear usuario + asignar rol).
@@ -49,9 +51,105 @@ public class KeycloakAdminClient {
                 .map(m -> (String) m.get("access_token"));
     }
 
+    // ── Gestión de usuarios (GW-RF-14..22) ──────────────────────────────────
+
+    /** GW-RF-14: lista paginada con búsqueda libre y filtro por atributo establecimiento. */
+    public Mono<List<Map<String, Object>>> buscarUsuarios(
+            String adminToken, String search, String establecimiento, int first, int max) {
+        return adminClient.get()
+                .uri(ub -> {
+                    var b = ub.path("/admin/realms/{realm}/users")
+                            .queryParam("briefRepresentation", false)
+                            .queryParam("first", first)
+                            .queryParam("max", max);
+                    if (search != null && !search.isBlank()) b = b.queryParam("search", search);
+                    if (establecimiento != null && !establecimiento.isBlank())
+                        b = b.queryParam("q", "establecimiento:" + establecimiento);
+                    return b.build(realm);
+                })
+                .headers(h -> h.setBearerAuth(adminToken))
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<>() {});
+    }
+
+    /** GW-RF-14: cuenta de usuarios para paginación. */
+    public Mono<Long> contarUsuarios(String adminToken, String search, String establecimiento) {
+        return adminClient.get()
+                .uri(ub -> {
+                    var b = ub.path("/admin/realms/{realm}/users/count");
+                    if (search != null && !search.isBlank()) b = b.queryParam("search", search);
+                    if (establecimiento != null && !establecimiento.isBlank())
+                        b = b.queryParam("q", "establecimiento:" + establecimiento);
+                    return b.build(realm);
+                })
+                .headers(h -> h.setBearerAuth(adminToken))
+                .retrieve()
+                .bodyToMono(Long.class);
+    }
+
+    /** GW-RF-14: usuarios por rol de realm (para filtro por rol). */
+    public Mono<List<Map<String, Object>>> buscarUsuariosPorRol(
+            String adminToken, String rol, int first, int max) {
+        return adminClient.get()
+                .uri(ub -> ub.path("/admin/realms/{realm}/roles/{rol}/users")
+                        .queryParam("briefRepresentation", false)
+                        .queryParam("first", first)
+                        .queryParam("max", max)
+                        .build(realm, rol))
+                .headers(h -> h.setBearerAuth(adminToken))
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<>() {});
+    }
+
+    /** GW-RF-15: detalle de un usuario. */
+    public Mono<Map<String, Object>> obtenerUsuario(String adminToken, String userId) {
+        return adminClient.get()
+                .uri("/admin/realms/{realm}/users/{id}", realm, userId)
+                .headers(h -> h.setBearerAuth(adminToken))
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<>() {});
+    }
+
+    /** GW-RF-14/15: roles de realm asignados al usuario. */
+    public Mono<List<Map<String, Object>>> obtenerRolesUsuario(String adminToken, String userId) {
+        return adminClient.get()
+                .uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
+                .headers(h -> h.setBearerAuth(adminToken))
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<>() {});
+    }
+
+    /** GW-RF-16: habilitar o deshabilitar un usuario. */
+    public Mono<Void> cambiarEstado(String adminToken, String userId, boolean habilitado) {
+        return adminClient.put()
+                .uri("/admin/realms/{realm}/users/{id}", realm, userId)
+                .headers(h -> h.setBearerAuth(adminToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("enabled", habilitado))
+                .retrieve()
+                .toBodilessEntity()
+                .then();
+    }
+
+    /** GW-RF-17: genera y establece contraseña temporal; devuelve la contraseña. */
+    public Mono<String> resetearContrasena(String adminToken, String userId) {
+        String temp = UUID.randomUUID().toString().replace("-", "").substring(0, 10) + "!Aa1";
+        return adminClient.put()
+                .uri("/admin/realms/{realm}/users/{id}/reset-password", realm, userId)
+                .headers(h -> h.setBearerAuth(adminToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("type", "password", "value", temp, "temporary", true))
+                .retrieve()
+                .toBodilessEntity()
+                .thenReturn(temp);
+    }
+
+    // ── Creación de usuario ──────────────────────────────────────────────────
+
     /**
      * Crea el usuario en Keycloak y le asigna el rol de realm indicado.
      * Devuelve el ID interno del usuario en Keycloak.
+     * Lanza {@link DuplicateUsuarioException} cuando Keycloak devuelve 409.
      */
     public Mono<String> crearUsuario(String adminToken, NuevoUsuarioKeycloak u) {
         Map<String, Object> cuerpo = Map.of(
@@ -77,11 +175,18 @@ public class KeycloakAdminClient {
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(cuerpo)
                 .exchangeToMono(resp -> {
+                    if (resp.statusCode().value() == 409) {
+                        return resp.bodyToMono(String.class)
+                                .flatMap(b -> Mono.error(new DuplicateUsuarioException()));
+                    }
+                    if (!resp.statusCode().is2xxSuccessful()) {
+                        return resp.bodyToMono(String.class)
+                                .flatMap(b -> Mono.error(new IllegalStateException(
+                                        "Keycloak " + resp.statusCode() + ": " + b)));
+                    }
                     String location = resp.headers().asHttpHeaders().getFirst("Location");
                     if (location == null) {
-                        return resp.bodyToMono(String.class)
-                                .flatMap(body -> Mono.error(new IllegalStateException(
-                                        "Keycloak no devolvió Location (status " + resp.statusCode() + "): " + body)));
+                        return Mono.error(new IllegalStateException("Keycloak no devolvió Location"));
                     }
                     String id = location.substring(location.lastIndexOf('/') + 1);
                     return Mono.just(id);
@@ -110,4 +215,9 @@ public class KeycloakAdminClient {
     public record NuevoUsuarioKeycloak(
             String username, String email, String firstName, String lastName,
             String dni, String cmp, String establecimiento, String rol, String password) {}
+
+    /** Lanzada cuando Keycloak devuelve 409 (nombre de usuario o DNI duplicado). */
+    public static class DuplicateUsuarioException extends RuntimeException {
+        public DuplicateUsuarioException() { super("Usuario ya existe en Keycloak"); }
+    }
 }

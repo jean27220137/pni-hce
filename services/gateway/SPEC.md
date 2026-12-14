@@ -48,6 +48,20 @@ actúa como proxy transparente propagando el token Bearer al servicio destino.
 | GW-RF-12 | `GET /api/v1/audit/mis-accesos` | Servicio Audit | PACIENTE, ADMIN_PLATAFORMA |
 | GW-RF-13 | El proxy conserva el estado y las cabeceras de extremo a extremo, junto con el cuerpo de las rutas que lo exponen. Tomcat decide cómo enmarcar cada respuesta HTTP al cliente. |
 
+## 3c. Gestión de usuarios (ADR-0011)
+
+| ID | Descripción |
+|---|---|
+| GW-RF-14 | `GET /api/v1/usuarios?rol=&establecimiento=&q=&page=&size=` → lista paginada. `ADMIN_PLATAFORMA` ve todos; `ADMIN_ESTABLECIMIENTO` solo los de su establecimiento. DNI siempre enmascarado con `DniMask`. |
+| GW-RF-15 | `GET /api/v1/usuarios/{id}` → detalle del usuario. Mismas reglas de visibilidad que GW-RF-14. |
+| GW-RF-16 | `PATCH /api/v1/usuarios/{id}/estado` `{habilitado}` → habilitar/deshabilitar. Un usuario no puede deshabilitarse a sí mismo (409). |
+| GW-RF-17 | `POST /api/v1/usuarios/{id}/reset-password` → establece contraseña temporal (`temporary: true`); devuelve la contraseña una sola vez. |
+| GW-RF-18 | `POST /api/v1/auth/registro`: `ADMIN_ESTABLECIMIENTO` solo crea `MEDICO` en su propio establecimiento (403 si intenta otro rol u otro establecimiento). `ADMIN_PLATAFORMA` crea `MEDICO`, `ADMIN_ESTABLECIMIENTO` o `AUDITOR` en cualquier establecimiento. DNI inexistente en RENIEC → 422; CMP inválido/no habilitado → 422; usuario duplicado → 409. |
+| GW-RF-19 | Alta, cambio de estado y reset de contraseña se registran en Audit con operaciones `ALTA_USUARIO`, `CAMBIO_ESTADO_USUARIO` y `RESET_PASSWORD`. |
+| GW-RF-20 | La service account de `pnihce-admin-api` tiene `manage-users`, `query-users` y `view-users` del cliente `realm-management`. |
+| GW-RF-21 | `GET /api/v1/identidad/dni/{dni}` → proxy al simulador RENIEC; retorna nombre/apellidos/estado (requiere autenticación). |
+| GW-RF-22 | `GET /api/v1/identidad/cmp/{cmp}` → proxy al simulador CMP; retorna especialidad/estado/habilitado (requiere autenticación). |
+
 ## 4. Requisitos no funcionales
 
 | ID | Descripción |
