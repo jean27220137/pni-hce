@@ -10,19 +10,21 @@ describe('DashboardComponent', () => {
   const stats = vi.fn<MpiService['stats']>();
   const estadisticas = vi.fn<AuditService['estadisticas']>();
   const listar = vi.fn<AuditService['listar']>();
+  const estadisticasPorUsuario = vi.fn<AuditService['estadisticasPorUsuario']>();
   const tieneRol = vi.fn<AuthService['tieneRol']>();
 
   beforeEach(() => {
     stats.mockReset();
     estadisticas.mockReset();
     listar.mockReset();
+    estadisticasPorUsuario.mockReset();
     tieneRol.mockReset();
     TestBed.configureTestingModule({
       imports: [DashboardComponent],
       providers: [
         provideRouter([]),
         { provide: MpiService, useValue: { stats } },
-        { provide: AuditService, useValue: { estadisticas, listar } },
+        { provide: AuditService, useValue: { estadisticas, listar, estadisticasPorUsuario } },
         { provide: AuthService, useValue: { tieneRol } },
       ],
     });
@@ -47,6 +49,7 @@ describe('DashboardComponent', () => {
     stats.mockReturnValue(throwError(() => new Error('MPI no disponible')));
     estadisticas.mockReturnValue(throwError(() => new Error('Audit no disponible')));
     listar.mockReturnValue(of({ items: [], page: 0, size: 8, totalElements: 0, totalPages: 0 }));
+    estadisticasPorUsuario.mockReturnValue(of([]));
     const fixture = TestBed.createComponent(DashboardComponent);
     const componente = fixture.componentInstance;
     fixture.detectChanges();
