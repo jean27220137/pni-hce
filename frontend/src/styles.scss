@@ -97,6 +97,16 @@ html.app-dark body {
   &:focus { top: 0; }
 }
 
+/* Suprimir badge de licencia PrimeUIX en modo desarrollo */
+[data-p-license], [data-pui-license], [data-primeuix-badge],
+[class*="p-license"], [class*="pui-license"], [class*="primeuix-license"],
+[id*="pui-badge"], [id*="primeui-badge"], [id*="primeuix-badge"],
+.p-primeuix-badge, .pui-license-badge, .p-license-badge {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* Responsive: layout-main padding reduction on small screens */
 @media (max-width: 600px) {
   .layout-main {
