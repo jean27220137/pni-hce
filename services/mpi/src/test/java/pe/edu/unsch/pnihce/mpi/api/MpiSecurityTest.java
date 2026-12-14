@@ -80,8 +80,12 @@ class MpiSecurityTest {
     }
     @Test
     void servicio_pasaAutorizacionDeRegistroPeroNoPuedeBuscar() throws Exception {
+        // NOEXISTE garantiza 422 (negocio) independientemente de los datos de migración
+        String bodyInexistente = """
+            {"dni":"71234567","codigoRenipress":"NOEXISTE","idLocal":"HC","fechaAtencion":"2026-11-01"}
+            """;
         mvc.perform(put("/api/v1/mpi/vinculos").with(rol("SERVICIO"))
-                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .contentType(MediaType.APPLICATION_JSON).content(bodyInexistente))
                 .andExpect(status().isUnprocessableEntity());
         mvc.perform(get("/api/v1/mpi/pacientes/71234567/establecimientos").with(rol("SERVICIO")))
                 .andExpect(status().isForbidden());
