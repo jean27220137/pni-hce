@@ -85,6 +85,22 @@
             "multivalued": "false",
             "aggregate.attrs": "false"
           }
+        },
+        {
+          "name": "establecimiento-attribute-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "establecimiento",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "establecimiento",
+            "jsonType.label": "String",
+            "multivalued": "false",
+            "aggregate.attrs": "false"
+          }
         }
       ]
     },
@@ -432,5 +448,14 @@
   "defaultDefaultClientScopes": [
     "roles-pni"
   ],
-  "scopeMappings": []
+  "scopeMappings": [],
+  "serviceAccountClientRoles": {
+    "pnihce-admin-api": {
+      "realm-management": [
+        "manage-users",
+        "query-users",
+        "view-users"
+      ]
+    }
+  }
 }

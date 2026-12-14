@@ -31,6 +31,8 @@ Registrar cada intento de acceso a una historia clínica para cumplir con el tra
 | AUD-RF-04 | Cada registro es inmutable (`creado_en` se asigna en `@PrePersist`, no actualizable). |
 | AUD-RF-05 | Los registros de auditoría son inmutables a nivel DB: un trigger `BEFORE UPDATE OR DELETE` en `audit.acceso` rechaza cualquier modificación posterior al INSERT. |
 | AUD-RF-06 | El paciente puede consultar sus propios accesos vía `GET /mis-accesos` (rol `PACIENTE`). El endpoint extrae el DNI del claim `dni` del JWT, computa `HMAC-SHA256(dni, pepper)` y filtra por la columna `dni_hmac` (V5__add_dni_hmac.sql). El gateway registra el HMAC en cada `POST /accesos`. |
+| AUD-RF-07 | `GET /estadisticas`: el recuento de accesos del día (`accesosHoy`) se calcula con medianoche en la zona `America/Lima` (UTC-5). El servidor Docker corre en UTC; sin esta corrección la ventana horaria desplaza ≈5 h. **[Test: `estadisticas_hoy_contaRegistrosDeHoyLima`]** |
+| AUD-RF-08 | `GET /estadisticas/por-usuario`: devuelve lista `[{usuario, consultasHoy}]` agrupada por `usuario`, con la misma zona horaria Lima de AUD-RF-07. Roles: `AUDITOR`, `ADMIN_PLATAFORMA`, `ADMIN_ESTABLECIMIENTO`. El filtro por `establecimientoOrigen` se acepta como `?establecimiento=` para que el gateway aplique RBAC de sede. **[Test: `estadisticasPorUsuario_devuelveAgregado`, `estadisticasPorUsuario_filtroEstablecimiento`]** |
 
 ## 4. Requisitos no funcionales
 
