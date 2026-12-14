@@ -73,7 +73,7 @@ class HistoriaControllerTest {
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta()), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
             Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
-        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
+        doNothing().when(auditClient).registrar(anyString(), anyString(), anyString(), anyBoolean(), any(), any());
 
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isOk())
@@ -112,7 +112,7 @@ class HistoriaControllerTest {
         when(mpiClient.buscarEstablecimientos(DNI)).thenReturn(
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta()), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(Mono.empty());
-        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
+        doNothing().when(auditClient).registrar(anyString(), anyString(), anyString(), anyBoolean(), any(), any());
 
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isOk())
@@ -141,7 +141,7 @@ class HistoriaControllerTest {
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isForbidden());
 
-        verify(auditClient).registrar(anyString(), eq("CONSENT"), eq(false), any(), any());
+        verify(auditClient).registrar(anyString(), anyString(), eq("CONSENT"), eq(false), any(), any());
     }
 
     // GW-RF-02 / GW-RNF-02: consent caído → 503 (fail-closed, no fail-open)
@@ -165,7 +165,7 @@ class HistoriaControllerTest {
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta()), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
             Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
-        doThrow(new RuntimeException("audit down")).when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
+        doThrow(new RuntimeException("audit down")).when(auditClient).registrar(anyString(), anyString(), anyString(), anyBoolean(), any(), any());
 
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isOk())
@@ -184,12 +184,12 @@ class HistoriaControllerTest {
             Mono.just(new MpiClient.MpiResponse(DNI, List.of(estPosta(), est2), "db")));
         when(fhirClient.getSummary(anyString(), anyString())).thenReturn(
             Mono.just(new FhirClient.BundleFirmado(Map.of("resourceType", "Bundle"), null)));
-        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
+        doNothing().when(auditClient).registrar(anyString(), anyString(), anyString(), anyBoolean(), any(), any());
 
         perform(get("/api/v1/pacientes/{dni}/historia", DNI))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.establecimientos", hasSize(2)));
 
-        verify(auditClient, times(2)).registrar(anyString(), anyString(), anyBoolean(), any(), any());
+        verify(auditClient, times(2)).registrar(anyString(), anyString(), anyString(), anyBoolean(), any(), any());
     }
 }

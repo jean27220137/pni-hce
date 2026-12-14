@@ -20,9 +20,9 @@ import java.util.Map;
 public class CmpController {
 
     private static final Map<String, MedicoRecord> POR_CMP = Map.of(
-        "12345", new MedicoRecord("12345", "71234567", "Juan Pérez Flores",       "MEDICINA GENERAL",     "ACTIVO",   "2020-06-15"),
-        "67890", new MedicoRecord("67890", "45678901", "María Torres Quispe",     "PEDIATRÍA",            "ACTIVO",   "2018-09-01"),
-        "33333", new MedicoRecord("33333", "48900123", "Carlos Ramírez Huamán",   "CIRUGÍA GENERAL",      "ACTIVO",   "2015-02-10"),
+        "12345", new MedicoRecord("12345", "40000001", "Juan Pérez Flores",       "MEDICINA GENERAL",     "ACTIVO",   "2020-06-15"),
+        "67890", new MedicoRecord("67890", "40000002", "María Torres Quispe",     "PEDIATRÍA",            "ACTIVO",   "2018-09-01"),
+        "33333", new MedicoRecord("33333", "40000007", "Carlos Ramírez Huamán",   "CIRUGÍA GENERAL",      "ACTIVO",   "2015-02-10"),
         "99999", new MedicoRecord("99999", "41234567", "Juan Impostor",           "MEDICINA GENERAL",     "SUSPENDIDO","2010-01-01")
     );
 

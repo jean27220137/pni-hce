@@ -36,11 +36,14 @@ function entradas(bundle: Record<string, unknown> | null, tipo: string): Recurso
 }
 
 function primerCodigo(res: Recurso, campo: string): string {
-  const wrapper = res[campo] as Record<string, unknown[]> | undefined;
+  return textoConcepto(res[campo]) || String(res['id'] ?? '');
+}
+
+function textoConcepto(concepto: unknown): string {
+  const wrapper = concepto as Record<string, unknown> | undefined;
   const coding = wrapper?.['coding'];
-  if (!Array.isArray(coding) || coding.length === 0) return String(res['id'] ?? '');
-  const c = coding[0] as Record<string, string>;
-  return c['display'] || c['code'] || '';
+  const c = Array.isArray(coding) ? coding[0] as Record<string, string> | undefined : undefined;
+  return String(wrapper?.['text'] || c?.['display'] || c?.['code'] || '');
 }
 
 @Component({
@@ -77,6 +80,7 @@ export class HistoriaPacienteComponent {
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 403) {
+          this.errorMsg.set(err.error?.title ?? '');
           this.estado.set('forbidden');
         } else {
           this.errorMsg.set(err.error?.detail ?? 'Error al obtener la historia clínica.');
@@ -126,10 +130,7 @@ export class HistoriaPacienteComponent {
     const bundle = est.resumenFhir as Record<string, unknown> | null;
     return entradas(bundle, 'MedicationStatement').map(r => {
       const med = r['medication'] as Record<string, unknown> | undefined;
-      const coding = (med?.['concept'] as Record<string, unknown[]> | undefined)?.['coding'];
-      const nombre = Array.isArray(coding) && coding.length > 0
-        ? String((coding[0] as Record<string, string>)['display'] ?? '')
-        : '—';
+      const nombre = textoConcepto(r['medicationCodeableConcept'] ?? med?.['concept']) || '—';
       return { id: String(r['id'] ?? ''), descripcion: nombre, estado: String(r['status'] ?? '') };
     });
   }

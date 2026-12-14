@@ -10,8 +10,9 @@ describe('FirmaBadgeComponent', () => {
   });
 
   it('firma válida: clase verde, icono verified', () => {
-    const comp = TestBed.createComponent(FirmaBadgeComponent).componentInstance;
-    comp.firma.set({
+    const fixture = TestBed.createComponent(FirmaBadgeComponent);
+    const comp = fixture.componentInstance;
+    fixture.componentRef.setInput('firma', {
       valida: true, motivo: 'OK',
       firmanteNombre: 'Dr. Lopez', firmanteCmp: '12345',
       firmanteEstablecimiento: 'POSTA0001',
@@ -24,8 +25,9 @@ describe('FirmaBadgeComponent', () => {
   });
 
   it('firma inválida: clase roja, label "Firma inválida"', () => {
-    const comp = TestBed.createComponent(FirmaBadgeComponent).componentInstance;
-    comp.firma.set({
+    const fixture = TestBed.createComponent(FirmaBadgeComponent);
+    const comp = fixture.componentInstance;
+    fixture.componentRef.setInput('firma', {
       valida: false, motivo: 'Certificado expirado',
       firmanteNombre: null, firmanteCmp: null,
       firmanteEstablecimiento: null,

@@ -37,6 +37,7 @@ public class FhirClient {
             .retrieve()
             .toEntity((Class<Map<String, Object>>) (Class<?>) Map.class)
             .timeout(Duration.ofMillis(timeoutMs))
+            .filter(resp -> resp.getStatusCode().is2xxSuccessful() && resp.hasBody())
             .map(resp -> {
                 HttpHeaders h = resp.getHeaders();
                 String jws = h.getFirst("X-FHIR-Bundle-Signature");

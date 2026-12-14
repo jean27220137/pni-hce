@@ -25,12 +25,12 @@ public class FhirController {
 
     private static final Map<String, PatientRecord> PATIENTS = Map.of(
         "CLINI-HC-000101", new PatientRecord(
-            "CLINI-HC-000101", "Flores Torres", "María", "female", "1985-03-15",
+            "CLINI-HC-000101", "Pérez Flores", "Juan", "male", "1985-03-15",
             new ConditionRecord[]{ new ConditionRecord("C1", "M54.5", "Lumbalgia", "2026-09-15"),
-                                   new ConditionRecord("C2", "F41.1", "Trastorno de ansiedad generalizada", "2025-06-01") }),
+                                   new ConditionRecord("C2", "F41.1", "Trastorno de ansiedad generalizada", "2025-06-01") }, "Látex", "Paracetamol"),
         "CLINI-HC-000102", new PatientRecord(
-            "CLINI-HC-000102", "Medina Quispe", "Rosa", "female", "1990-11-03",
-            new ConditionRecord[]{ new ConditionRecord("C1", "O80", "Parto único espontáneo", "2026-08-20") })
+            "CLINI-HC-000102", "Medina Huamán", "Rosa", "female", "1978-11-10",
+            new ConditionRecord[]{ new ConditionRecord("C1", "O80", "Parto único espontáneo", "2026-08-20") }, "Níquel", "Sulfato ferroso")
     );
 
     @GetMapping(value = "/Patient/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -74,6 +74,20 @@ public class FhirController {
                 "onsetDateTime", c.onset()
             )));
         }
+        entries.add(Map.of("resource", Map.of(
+            "resourceType", "AllergyIntolerance",
+            "id", "A1",
+            "patient", Map.of("reference", "Patient/" + p.id()),
+            "criticality", "low",
+            "code", Map.of("text", p.allergy())
+        )));
+        entries.add(Map.of("resource", Map.of(
+            "resourceType", "MedicationStatement",
+            "id", "M1",
+            "subject", Map.of("reference", "Patient/" + p.id()),
+            "status", "active",
+            "medicationCodeableConcept", Map.of("text", p.medication())
+        )));
         return Map.of(
             "resourceType", "Bundle",
             "id", "summary-" + p.id(),
@@ -83,6 +97,7 @@ public class FhirController {
         );
     }
 
-    record PatientRecord(String id, String family, String given, String gender, String birthDate, ConditionRecord[] conditions) {}
+    record PatientRecord(String id, String family, String given, String gender, String birthDate, ConditionRecord[] conditions,
+                         String allergy, String medication) {}
     record ConditionRecord(String id, String code, String display, String onset) {}
 }

@@ -8,6 +8,7 @@
   <app-estado-vista
     [estado]="estado()"
     [errorMsg]="errorMsg()"
+    [mensajeSinPermiso]="errorMsg()"
     (reintentar)="cargar()"
   >
     @for (est of resultado()?.establecimientos ?? []; track est.codigoRenipress) {

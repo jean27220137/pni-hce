@@ -96,12 +96,13 @@ export class AuditoriaComponent implements OnInit {
       this.messages.add({ severity: 'warn', summary: 'Sin datos', detail: 'No hay accesos para exportar.' });
       return;
     }
-    const header = ['fecha', 'dni_masked', 'operacion', 'origen', 'renipress', 'exitoso', 'detalle'];
+    const header = ['fecha', 'dni_masked', 'usuario', 'operacion', 'origen', 'renipress', 'exitoso', 'detalle'];
     const csv = [
       header.join(','),
       ...rows.map(a => [
         a.creadoEn,
         a.dniMasked,
+        a.usuario ?? '',
         a.operacion,
         a.establecimientoOrigen ?? '',
         a.renipressConsultado,

@@ -15,6 +15,7 @@
   <p-table
     [value]="accesos()"
     [lazy]="true"
+    [lazyLoadOnInit]="false"
     (onLazyLoad)="cargar($event)"
     [paginator]="true"
     [rows]="20"
@@ -23,18 +24,20 @@
     styleClass="p-datatable-sm p-datatable-striped"
     aria-label="Tabla de accesos a su historia clínica"
   >
-    <ng-template pTemplate="header">
+    <ng-template #header>
       <tr>
         <th scope="col">Fecha</th>
+        <th scope="col">Usuario</th>
         <th scope="col">Establecimiento consultado</th>
         <th scope="col">Operación</th>
         <th scope="col">Estado</th>
       </tr>
     </ng-template>
 
-    <ng-template pTemplate="body" let-a>
+    <ng-template #body let-a>
       <tr>
         <td>{{ a.creadoEn | date:'dd/MM/yyyy HH:mm':'':'es-PE' }}</td>
+        <td>{{ a.usuario || "—" }}</td>
         <td>{{ a.renipressConsultado }}</td>
         <td>{{ a.operacion | titlecase }}</td>
         <td>
@@ -46,9 +49,9 @@
       </tr>
     </ng-template>
 
-    <ng-template pTemplate="emptymessage">
+    <ng-template #emptymessage>
       <tr>
-        <td colspan="4" class="empty-row">
+        <td colspan="5" class="empty-row">
           No se han registrado accesos a su historia clínica.
         </td>
       </tr>

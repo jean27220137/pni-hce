@@ -5,7 +5,8 @@ const AUTH_DIR = join(__dirname, '.auth');
 
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: false,         // los tests comparten DB/Redis → serie para evitar flakiness
+  fullyParallel: false,
+  workers: 1, // Las pruebas comparten la base de datos y Redis.
   retries: 1,
   reporter: [['html'], ['list']],
   use: {

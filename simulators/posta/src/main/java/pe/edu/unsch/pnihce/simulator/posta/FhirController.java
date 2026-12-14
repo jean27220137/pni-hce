@@ -25,12 +25,16 @@ public class FhirController {
     // Pacientes simulados: idLocal → datos FHIR
     private static final Map<String, PatientRecord> PATIENTS = Map.of(
         "POSTA-HC-000981", new PatientRecord(
-            "POSTA-HC-000981", "Flores Torres", "María", "female", "1985-03-15",
+            "POSTA-HC-000981", "Pérez Flores", "Juan", "male", "1985-03-15",
             new ConditionRecord[]{ new ConditionRecord("C1", "J18.9", "Neumonía no especificada", "2026-10-05"),
-                                   new ConditionRecord("C2", "I10",   "Hipertensión esencial",   "2024-03-15") }),
+                                   new ConditionRecord("C2", "I10",   "Hipertensión esencial",   "2024-03-15") }, "Polen", "Losartán"),
         "POSTA-HC-000982", new PatientRecord(
-            "POSTA-HC-000982", "Ayala Quispe", "Juan Carlos", "male", "1972-07-22",
-            new ConditionRecord[]{ new ConditionRecord("C1", "E11",   "Diabetes mellitus tipo 2", "2023-01-20") })
+            "POSTA-HC-000982", "Torres Quispe", "María", "female", "1972-07-22",
+            new ConditionRecord[]{ new ConditionRecord("C1", "E11",   "Diabetes mellitus tipo 2", "2023-01-20") }, "Ácaros del polvo", "Metformina"),
+        "POSTA-HC-000983", new PatientRecord(
+            "POSTA-HC-000983", "Ayala Sánchez", "Lucía", "female", "1990-05-30",
+            new ConditionRecord[]{ new ConditionRecord("C1", "J30.9", "Rinitis alérgica", "2026-10-17") },
+            "Epitelio de gato", "Loratadina")
     );
 
     @GetMapping(value = "/Patient/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -74,6 +78,20 @@ public class FhirController {
                 "onsetDateTime", c.onset()
             )));
         }
+        entries.add(Map.of("resource", Map.of(
+            "resourceType", "AllergyIntolerance",
+            "id", "A1",
+            "patient", Map.of("reference", "Patient/" + p.id()),
+            "criticality", "low",
+            "code", Map.of("text", p.allergy())
+        )));
+        entries.add(Map.of("resource", Map.of(
+            "resourceType", "MedicationStatement",
+            "id", "M1",
+            "subject", Map.of("reference", "Patient/" + p.id()),
+            "status", "active",
+            "medicationCodeableConcept", Map.of("text", p.medication())
+        )));
         return Map.of(
             "resourceType", "Bundle",
             "id", "summary-" + p.id(),
@@ -83,6 +101,7 @@ public class FhirController {
         );
     }
 
-    record PatientRecord(String id, String family, String given, String gender, String birthDate, ConditionRecord[] conditions) {}
+    record PatientRecord(String id, String family, String given, String gender, String birthDate, ConditionRecord[] conditions,
+                         String allergy, String medication) {}
     record ConditionRecord(String id, String code, String display, String onset) {}
 }

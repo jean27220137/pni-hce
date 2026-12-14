@@ -16,7 +16,7 @@ El portal interactúa **exclusivamente** con el Gateway; nunca llama directament
 | UI-RF-02 | Buscar paciente por DNI y ver en qué establecimientos tiene historial (rol MEDICO/ADMIN_EST/ADMIN_PLATAFORMA). |
 | UI-RF-03 | Ver historia clínica agregada con secciones FHIR (Patient, Condition, AllergyIntolerance, MedicationStatement, Encounter, Observation) por establecimiento. JSON FHIR crudo en panel colapsable. |
 | UI-RF-04 | Gestionar consentimiento: otorgar o revocar. Revocar requiere confirmación explícita. |
-| UI-RF-05 | Rol PACIENTE: ver listado de accesos propios (`GET /api/v1/audit/mis-accesos`). DNI enmascarado en listados. |
+| UI-RF-05 | Rol PACIENTE: ver listado de accesos propios (`GET /api/v1/audit/mis-accesos`). Muestra el usuario que realizó cada consulta y enmascara el DNI. |
 | UI-RF-06 | Auditoría paginada con filtros de fecha/operación/resultado (rol AUDITOR/ADMIN_PLATAFORMA). |
 | UI-RF-07 | Dashboard con estadísticas: establecimientos activos, pacientes indexados, accesos hoy. |
 

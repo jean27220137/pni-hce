@@ -21,5 +21,6 @@ export type VistaEstado = 'loading' | 'ok' | 'vacio' | 'error' | 'forbidden';
 export class EstadoVistaComponent {
   estado = input.required<VistaEstado>();
   errorMsg = input<string>('Ocurrió un error inesperado.');
+  mensajeSinPermiso = input('');
   reintentar = output<void>();
 }

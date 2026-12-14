@@ -20,8 +20,12 @@
 @if (estado() === 'forbidden') {
   <div class="ev-forbidden" role="alert" aria-label="Sin permisos">
     <i class="pi pi-lock ev-icon" aria-hidden="true"></i>
-    <p>No tiene permiso para acceder a este recurso.</p>
-    <small>Si necesita acceso, contacte al administrador de la plataforma.</small>
+    @if (mensajeSinPermiso()) {
+      <p>{{ mensajeSinPermiso() }}</p>
+    } @else {
+      <p>No tiene permiso para acceder a este recurso.</p>
+      <small>Si necesita acceso, contacte al administrador de la plataforma.</small>
+    }
   </div>
 }
 

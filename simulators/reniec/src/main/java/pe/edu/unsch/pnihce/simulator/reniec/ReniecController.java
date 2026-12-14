@@ -18,13 +18,19 @@ import java.util.Map;
 @RequestMapping("/api/v1/reniec")
 public class ReniecController {
 
-    private static final Map<String, PersonaRecord> REGISTRO = Map.of(
-        "71234567", new PersonaRecord("71234567", "Juan",     "Pérez Flores",       "M", "1985-03-15", "ACTIVO"),
-        "45678901", new PersonaRecord("45678901", "María",    "Torres Quispe",      "F", "1972-07-22", "ACTIVO"),
-        "48900123", new PersonaRecord("48900123", "Rosa",     "Medina Huamán",      "F", "1978-11-10", "ACTIVO"),
-        "41234567", new PersonaRecord("41234567", "Carlos",   "Ramírez Palomino",   "M", "1969-09-02", "ACTIVO"),
-        "70100100", new PersonaRecord("70100100", "Lucía",    "Ayala Sánchez",      "F", "1990-05-30", "ACTIVO"),
-        "00000000", new PersonaRecord("00000000", "DESCO",    "NOCIDO",             "M", "1900-01-01", "FALLECIDO")
+    private static final Map<String, PersonaRecord> REGISTRO = Map.ofEntries(
+        Map.entry("71234567", new PersonaRecord("71234567", "Juan",     "Pérez Flores",       "M", "1985-03-15", "ACTIVO")),
+        Map.entry("45678901", new PersonaRecord("45678901", "María",    "Torres Quispe",      "F", "1972-07-22", "ACTIVO")),
+        Map.entry("48900123", new PersonaRecord("48900123", "Rosa",     "Medina Huamán",      "F", "1978-11-10", "ACTIVO")),
+        Map.entry("41234567", new PersonaRecord("41234567", "Carlos",   "Ramírez Palomino",   "M", "1969-09-02", "ACTIVO")),
+        Map.entry("70100100", new PersonaRecord("70100100", "Lucía",    "Ayala Sánchez",      "F", "1990-05-30", "ACTIVO")),
+        Map.entry("70111222", new PersonaRecord("70111222", "Lucía",    "Ayala Sánchez",      "F", "1990-05-30", "ACTIVO")),
+        Map.entry("40000001", new PersonaRecord("40000001", "Juan",     "Pérez Flores",       "M", "1980-01-10", "ACTIVO")),
+        Map.entry("40000002", new PersonaRecord("40000002", "María",    "Torres Quispe",      "F", "1984-06-12", "ACTIVO")),
+        Map.entry("40000003", new PersonaRecord("40000003", "Rosa",     "Medina",             "F", "1981-08-02", "ACTIVO")),
+        Map.entry("40000006", new PersonaRecord("40000006", "Elena",    "Quispe",             "F", "1987-09-11", "ACTIVO")),
+        Map.entry("40000007", new PersonaRecord("40000007", "Carlos",   "Ramírez Huamán",      "M", "1975-11-09", "ACTIVO")),
+        Map.entry("00000000", new PersonaRecord("00000000", "DESCO",    "NOCIDO",             "M", "1900-01-01", "FALLECIDO"))
     );
 
     @GetMapping("/dni/{dni}")
