@@ -9,7 +9,12 @@ Plataforma que permite que dos establecimientos de salud distintos (una posta de
 
 [![CI](https://github.com/jean27220137/pni-hce/actions/workflows/ci.yml/badge.svg)](https://github.com/jean27220137/pni-hce/actions/workflows/ci.yml)
 
-[Portal público de la demo](https://pni-hce.jean-ramos-27.workers.dev) · Cloudflare Workers con HTTPS y CDN. **[VERIFICAR]** Flujo clínico completo en el backend de Azure.
+| URL | Descripción |
+|---|---|
+| **[pnihce.online](https://pnihce.online)** | Portal principal · zona en propagación (DNS carol/kaiser.ns.cloudflare.com) |
+| **[api.pnihce.online](https://api.pnihce.online/actuator/health)** | Gateway REST · `/actuator/health` |
+| **[auth.pnihce.online](https://auth.pnihce.online/realms/pni-hce/.well-known/openid-configuration)** | Keycloak OIDC |
+| [pni-hce.jean-ramos-27.workers.dev](https://pni-hce.jean-ramos-27.workers.dev) | Fallback workers.dev (siempre disponible) |
 
 ![Contenedores del piloto y dependencias clínicas](docs/diagramas/contenedores.svg)
 

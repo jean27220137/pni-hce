@@ -72,6 +72,13 @@ html.app-dark body {
   flex-shrink: 0;
 }
 .logo-icon { font-size: 1.1rem; }
+.logo-img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
 
 .breadcrumb-nav {
   display: flex;
@@ -326,6 +333,12 @@ html.app-dark body {
 
   h1 { font-size: 1.3rem; margin: 1rem 0 .5rem; font-weight: 700; }
   p  { color: var(--p-text-muted-color, #64748b); font-size: .9rem; margin-bottom: 1.5rem; }
+}
+.bienvenida-logo {
+  display: block;
+  margin: 0 auto 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(26,86,219,.25);
 }
 
 // ── Responsive ────────────────────────────────────────────────────────────────

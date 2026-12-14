@@ -4,9 +4,38 @@ compatibility_date = "2026-12-14"
 workers_dev = true
 preview_urls = false
 
+# Variables de entorno — sin secretos en el repo.
+# Para producción sobrescribir con:
+#   wrangler secret put GATEWAY_ORIGIN
+#   wrangler secret put KEYCLOAK_ORIGIN
 [vars]
-GATEWAY_ORIGIN = "https://gateway.orangesmoke-13750eaa.brazilsouth.azurecontainerapps.io"
+GATEWAY_ORIGIN  = "https://gateway.orangesmoke-13750eaa.brazilsouth.azurecontainerapps.io"
+KEYCLOAK_ORIGIN = "https://keycloak.orangesmoke-13750eaa.brazilsouth.azurecontainerapps.io"
 
+# ── Rutas personalizadas (activan cuando la zona pnihce.online está Active) ───
+# DNS requerido en Cloudflare ANTES de wrangler deploy:
+#   CNAME  pnihce.online      pni-hce.jean-ramos-27.workers.dev  (proxied)
+#   CNAME  www.pnihce.online   pni-hce.jean-ramos-27.workers.dev  (proxied)
+#   CNAME  api.pnihce.online   pni-hce.jean-ramos-27.workers.dev  (proxied)
+#   CNAME  auth.pnihce.online  pni-hce.jean-ramos-27.workers.dev  (proxied)
+
+[[routes]]
+pattern = "pnihce.online/*"
+zone_name = "pnihce.online"
+
+[[routes]]
+pattern = "www.pnihce.online/*"
+zone_name = "pnihce.online"
+
+[[routes]]
+pattern = "api.pnihce.online/*"
+zone_name = "pnihce.online"
+
+[[routes]]
+pattern = "auth.pnihce.online/*"
+zone_name = "pnihce.online"
+
+# ── Static Assets (SPA Angular) ───────────────────────────────────────────────
 [assets]
 directory = "../../frontend/dist/pni-hce-portal/browser"
 binding = "ASSETS"

@@ -15,6 +15,13 @@
 # Opcionales (con defaults seguros):
 #   KC_REALM          — realm objetivo (default: pni-hce)
 #   ADMIN_API_SECRET  — secret de pnihce-admin-api (default: admin-api-secret-dev)
+#
+# IMPORTANTE para auth.pnihce.online:
+#   KC_HOSTNAME debe configurarse en Azure Container App Env Vars como:
+#     KC_HOSTNAME=auth.pnihce.online
+#     KC_PROXY_HEADERS=xforwarded
+#   Esto hace que Keycloak genere URLs con auth.pnihce.online (no el Azure URL)
+#   y acepta los headers X-Forwarded-* del Worker de Cloudflare.
 
 set -euo pipefail
 

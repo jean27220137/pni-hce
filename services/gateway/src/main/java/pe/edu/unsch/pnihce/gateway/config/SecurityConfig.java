@@ -43,7 +43,13 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration cfg = new CorsConfiguration();
-        cfg.setAllowedOrigins(List.of("http://localhost:4200", "https://pnihce.xyz"));
+        cfg.setAllowedOrigins(List.of(
+            "http://localhost:4200",
+            "https://pnihce.xyz",
+            "https://pnihce.online",
+            "https://www.pnihce.online",
+            "https://pni-hce.jean-ramos-27.workers.dev"
+        ));
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         cfg.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         cfg.setAllowCredentials(true);

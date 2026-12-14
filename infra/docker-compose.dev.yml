@@ -45,6 +45,7 @@ services:
       - "8180:8080"
     volumes:
       - ./keycloak/realm-pni-hce.json:/opt/keycloak/data/import/realm-pni-hce.json:ro
+      - ./keycloak/themes:/opt/keycloak/themes:ro
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 && echo -e 'GET /realms/pni-hce/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | head -1 | grep -q 200"]
       interval: 10s

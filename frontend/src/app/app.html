@@ -10,7 +10,7 @@
     </button>
 
     <a class="logo" routerLink="/">
-      <i class="pi pi-heart-fill logo-icon"></i>
+      <img src="/assets/logo.svg" alt="PNI-HCE" class="logo-img" width="28" height="28">
       <span class="logo-text">PNI-HCE</span>
     </a>
 
@@ -124,10 +124,10 @@
     <main class="layout-main" id="main-content">
       @if (!autenticado()) {
         <div class="bienvenida">
-          <i class="pi pi-shield" style="font-size: 3rem; color: var(--pni-primary);"></i>
-          <h1>Plataforma Nacional de Interoperabilidad de HCE</h1>
+          <img src="/assets/logo.svg" alt="PNI-HCE" class="bienvenida-logo" width="80" height="80">
+          <h1>PNI-HCE · Historia Clínica Federada</h1>
           <p>Inicie sesión con su cuenta institucional para acceder al sistema.</p>
-          <p-button label="Iniciar sesión con Keycloak" icon="pi pi-sign-in" (onClick)="login()" />
+          <p-button label="Iniciar sesión" icon="pi pi-sign-in" (onClick)="login()" />
         </div>
       } @else {
         <router-outlet />
