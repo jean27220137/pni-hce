@@ -144,7 +144,7 @@ jobs:
           retention-days: 7
 
       - name: Análisis SonarCloud (frontend)
-        if: ${{ !env.ACT }}
+        if: ${{ !env.ACT && github.ref == 'refs/heads/develop' }}
         uses: SonarSource/sonarcloud-github-action@v3
         with:
           projectBaseDir: frontend
