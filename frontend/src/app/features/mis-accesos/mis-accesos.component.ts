@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, TitleCasePipe } from '@angular/common';
 import { TableModule, TableLazyLoadEvent } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { MessageService } from 'primeng/api';
@@ -10,7 +10,7 @@ import { EstadoVistaComponent, VistaEstado } from '../../shared/estado-vista/est
 @Component({
   selector: 'app-mis-accesos',
   standalone: true,
-  imports: [DatePipe, TableModule, TagModule, EstadoVistaComponent],
+  imports: [DatePipe, TitleCasePipe, TableModule, TagModule, EstadoVistaComponent],
   templateUrl: './mis-accesos.component.html',
   styleUrl: './mis-accesos.component.scss'
 })

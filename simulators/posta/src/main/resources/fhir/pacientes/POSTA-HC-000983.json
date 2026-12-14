@@ -1,0 +1,72 @@
+{
+  "resourceType": "Bundle",
+  "id": "summary-POSTA-HC-000983",
+  "type": "searchset",
+  "total": 6,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "POSTA-HC-000983",
+        "identifier": [{"system": "http://posta-posta0001.minsa.gob.pe/his/patients", "value": "POSTA-HC-000983"}],
+        "name": [{"use": "official", "family": "Ayala Sánchez", "given": ["Lucía"]}],
+        "gender": "female",
+        "birthDate": "1990-05-30",
+        "address": [{"city": "Ayacucho", "state": "Ayacucho", "country": "PE"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-001",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+        "type": [{"text": "Consulta de seguimiento – Rinitis alérgica"}],
+        "subject": {"reference": "Patient/POSTA-HC-000983"},
+        "period": {"start": "2026-10-17T10:00:00-05:00", "end": "2026-10-17T10:20:00-05:00"},
+        "serviceProvider": {"display": "Puesto de Salud San Juan Bautista"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-001",
+        "clinicalStatus": {"coding": [{"code": "active"}]},
+        "subject": {"reference": "Patient/POSTA-HC-000983"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "J30.9", "display": "Rinitis alérgica no especificada"}]},
+        "onsetDateTime": "2026-10-17",
+        "recordedDate": "2026-10-17"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "ALG-001",
+        "criticality": "moderate",
+        "patient": {"reference": "Patient/POSTA-HC-000983"},
+        "code": {"text": "Epitelio de gato"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-001",
+        "status": "active",
+        "subject": {"reference": "Patient/POSTA-HC-000983"},
+        "medication": {"concept": {"text": "Loratadina 10 mg c/24h"}},
+        "dateAsserted": "2026-10-17"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "PROC-001",
+        "status": "completed",
+        "subject": {"reference": "Patient/POSTA-HC-000983"},
+        "code": {"coding": [{"system": "http://snomed.info/sct", "code": "171126009", "display": "Mantoux tuberculin skin test"}], "text": "Tamizaje TBC (Mantoux)"},
+        "performedDateTime": "2026-10-05",
+        "outcome": {"text": "Negativo (induración < 5 mm)"}
+      }
+    }
+  ]
+}

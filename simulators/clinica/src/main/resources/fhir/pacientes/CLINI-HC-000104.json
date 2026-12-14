@@ -1,0 +1,66 @@
+{
+  "resourceType": "Bundle",
+  "id": "summary-CLINI-HC-000104",
+  "type": "searchset",
+  "total": 5,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "CLINI-HC-000104",
+        "identifier": [{"system": "http://clinica-clini0001.privado.pe/his/patients", "value": "CLINI-HC-000104"}],
+        "name": [{"use": "official", "family": "Huanca Ríos", "given": ["Sofía"]}],
+        "gender": "female",
+        "birthDate": "2000-02-10",
+        "address": [{"city": "Huamanga", "state": "Ayacucho", "country": "PE"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-001",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+        "type": [{"text": "Consulta odontológica – Extracción dental"}],
+        "subject": {"reference": "Patient/CLINI-HC-000104"},
+        "period": {"start": "2026-11-12T14:00:00-05:00", "end": "2026-11-12T15:00:00-05:00"},
+        "serviceProvider": {"display": "Clínica Santa María"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "PROC-001",
+        "status": "completed",
+        "subject": {"reference": "Patient/CLINI-HC-000104"},
+        "code": {"coding": [{"system": "http://snomed.info/sct", "code": "173422009", "display": "Extraction of tooth"}], "text": "Extracción 2.ᵒ molar inferior derecho (caries profunda)"},
+        "performedDateTime": "2026-11-12",
+        "outcome": {"text": "Procedimiento sin complicaciones. Se indica analgesia post-operatoria."}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-HB",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "laboratory"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "718-7", "display": "Hemoglobin [Mass/volume] in Blood"}], "text": "Hemoglobina pre-quirúrgica"},
+        "subject": {"reference": "Patient/CLINI-HC-000104"},
+        "effectiveDateTime": "2026-11-12",
+        "valueQuantity": {"value": 13.0, "unit": "g/dL"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "DR-001",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": "LAB"}]}],
+        "code": {"text": "Hemograma pre-quirúrgico"},
+        "subject": {"reference": "Patient/CLINI-HC-000104"},
+        "effectiveDateTime": "2026-11-12",
+        "conclusion": "Hb 13.0 g/dL. Leucocitos, plaquetas y coagulación dentro del rango normal. Apta para cirugía menor."
+      }
+    }
+  ]
+}

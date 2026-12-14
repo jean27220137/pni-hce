@@ -65,7 +65,7 @@ class HistoriaControllerRbacTest {
         when(consentClient.tieneConsentimiento(DNI)).thenReturn(Mono.just(true));
         when(mpiClient.buscarEstablecimientos(DNI)).thenReturn(
             Mono.just(new MpiClient.MpiResponse(DNI, Collections.emptyList(), "db")));
-        doNothing().when(auditClient).registrar(anyString(), anyString(), anyBoolean(), any(), any());
+        doNothing().when(auditClient).registrar(anyString(), anyString(), anyString(), anyBoolean(), any(), any());
 
         MvcResult res = mvc.perform(get("/api/v1/pacientes/{dni}/historia", DNI)
                 .with(jwt().jwt(j -> j.claim("preferred_username", "medico-test"))

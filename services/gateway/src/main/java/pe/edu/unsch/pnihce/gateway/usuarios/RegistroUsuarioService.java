@@ -3,10 +3,14 @@ package pe.edu.unsch.pnihce.gateway.usuarios;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import pe.edu.unsch.pnihce.gateway.client.AuditClient;
+import pe.edu.unsch.pnihce.gateway.util.DniMask;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -29,11 +33,33 @@ public class RegistroUsuarioService {
 
     private final IdentidadService identidad;
     private final KeycloakAdminClient keycloak;
+    private final AuditClient auditClient;
 
-    public Mono<RegistroUsuarioResponse> registrar(RegistroUsuarioRequest req) {
+    /** GW-RF-18: validación de rol del solicitante antes de procesar el alta. */
+    public Mono<RegistroUsuarioResponse> registrar(RegistroUsuarioRequest req, Jwt jwt, String bearerToken) {
         if (!ROLES_VALIDOS.contains(req.rol())) {
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Rol no válido: " + req.rol() + ". Valores permitidos: " + ROLES_VALIDOS));
+        }
+
+        // GW-RF-18: restricciones por rol del administrador
+        List<String> callerRoles = UsuariosService.extractRoles(jwt);
+        if (callerRoles.contains("ADMIN_ESTABLECIMIENTO")) {
+            if (!"MEDICO".equals(req.rol())) {
+                return Mono.error(new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "ADMIN_ESTABLECIMIENTO solo puede crear usuarios con rol MEDICO"));
+            }
+            String callerEstab = UsuariosService.extractEstablecimiento(jwt);
+            if (callerEstab != null && req.codigoRenipress() != null
+                    && !callerEstab.equals(req.codigoRenipress())) {
+                return Mono.error(new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "No puede crear usuarios en un establecimiento diferente al suyo"));
+            }
+        } else if (callerRoles.contains("ADMIN_PLATAFORMA")) {
+            if (!Set.of("MEDICO", "ADMIN_ESTABLECIMIENTO", "AUDITOR").contains(req.rol())) {
+                return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "ADMIN_PLATAFORMA solo puede crear MEDICO, ADMIN_ESTABLECIMIENTO o AUDITOR"));
+            }
         }
 
         return identidad.validarDni(req.dni())
@@ -46,14 +72,15 @@ public class RegistroUsuarioService {
                                 "El DNI " + req.dni() + " figura como inactivo en RENIEC"));
                     }
                     if ("MEDICO".equals(req.rol())) {
-                        return validarMedico(req, datosDni);
+                        return validarMedico(req, datosDni, jwt, bearerToken);
                     }
-                    return crear(req, datosDni, null);
+                    return crear(req, datosDni, null, jwt, bearerToken);
                 });
     }
 
     private Mono<RegistroUsuarioResponse> validarMedico(RegistroUsuarioRequest req,
-                                                        IdentidadService.DatosIdentidad datosDni) {
+                                                        IdentidadService.DatosIdentidad datosDni,
+                                                        Jwt jwt, String bearerToken) {
         if (req.cmp() == null || req.cmp().isBlank()) {
             return Mono.error(new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "El número CMP es obligatorio para el rol MEDICO"));
@@ -72,13 +99,15 @@ public class RegistroUsuarioService {
                                 HttpStatus.UNPROCESSABLE_ENTITY,
                                 "El DNI asociado al CMP no coincide con el registrado"));
                     }
-                    return crear(req, datosDni, medico);
+                    return crear(req, datosDni, medico, jwt, bearerToken);
                 });
     }
 
     private Mono<RegistroUsuarioResponse> crear(RegistroUsuarioRequest req,
                                                 IdentidadService.DatosIdentidad datosDni,
-                                                IdentidadService.DatosMedico medico) {
+                                                IdentidadService.DatosMedico medico,
+                                                Jwt jwt,
+                                                String bearerToken) {
         String username = generarUsername(datosDni.nombres(), datosDni.apellidos());
         var payload = new KeycloakAdminClient.NuevoUsuarioKeycloak(
                 username,
@@ -96,6 +125,14 @@ public class RegistroUsuarioService {
 
         return keycloak.obtenerTokenAdmin()
                 .flatMap(token -> keycloak.crearUsuario(token, payload))
+                .onErrorMap(KeycloakAdminClient.DuplicateUsuarioException.class,
+                        e -> new ResponseStatusException(HttpStatus.CONFLICT,
+                                "Ya existe un usuario con ese nombre de usuario o DNI"))
+                .doOnNext(idKc -> auditClient.registrarOperacion(
+                        DniMask.mask(req.dni()), null,
+                        req.codigoRenipress() != null ? req.codigoRenipress() : "PLATAFORMA",
+                        "ALTA_USUARIO", true,
+                        jwt.getClaim("preferred_username"), bearerToken))
                 .map(idKc -> new RegistroUsuarioResponse(
                         username,
                         req.dni(),

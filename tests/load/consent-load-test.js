@@ -86,9 +86,10 @@ export default function (data) {
 }
 
 export function handleSummary(data) {
+  const { setup_data, ...resultado } = data;
   const base = resultFile('consent');
   return {
-    [`${base}.json`]: JSON.stringify(data, null, 2),
+    [`${base}.json`]: JSON.stringify(resultado, null, 2),
     [`${base}.html`]: htmlReport(data),
   };
 }

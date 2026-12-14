@@ -118,16 +118,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          # Angular 22 requiere Node 22+. package-lock.json mezcla versiones
-          # Angular 20/22, por eso se mantiene --legacy-peer-deps hasta regenerar
-          # el lock con `npm install` limpio en Node 22.
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Instalar dependencias
         working-directory: frontend
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Tests unitarios con cobertura
         working-directory: frontend

@@ -20,11 +20,15 @@ describe('authGuard', () => {
   });
 
   function run(auth: ReturnType<typeof makeAuth>, rolesPermitidos: Rol[] = []) {
-    return TestBed.runInInjectionContext(() => {
-      TestBed.overrideProvider(AuthService, { useValue: auth });
-      TestBed.overrideProvider(Router, { useValue: routerSpy });
-      return authGuard(rolesPermitidos)({} as any, {} as any);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: auth },
+        { provide: Router, useValue: routerSpy }
+      ]
     });
+    return TestBed.runInInjectionContext(() =>
+      authGuard(rolesPermitidos)({} as any, {} as any)
+    );
   }
 
   it('redirige a login si no autenticado', () => {

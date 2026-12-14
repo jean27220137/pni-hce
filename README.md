@@ -30,6 +30,7 @@ Plataforma que permite que dos establecimientos de salud distintos (una posta de
 | [Cloudflare](docs/infra/cloudflare.md) | Configuración prevista y capturas pendientes |
 | [Escalabilidad](docs/escalabilidad.md) | Mecanismos, metas y plantilla para k6 |
 | [Evidencias](docs/evidencias/README.md) | Índice de evaluación y rutas de entrega |
+| [Guion de demo](docs/demo/guion.md) | Cuentas locales, casos de prueba y pasos para el ensayo |
 | [SDD](docs/metodologia/sdd.md) y [Scrum](docs/metodologia/scrum.md) | Metodología y sprints |
 
 ## Inicio rápido — desarrollo local
@@ -179,7 +180,7 @@ make test-load-consent
 | `services/consent` | Consentimiento informado (HMAC-SHA256 del DNI, Ley 29733) |
 | `services/audit` | Registro de accesos inmutable |
 | `simulators/` | HIS ficticios con adaptador FHIR R4 |
-| `frontend/` | Angular 22 + PrimeNG 22 |
+| `frontend/` | Angular 21 + PrimeNG 21 |
 | `infra/` | Docker Compose (dev/prod), SQL de inicialización |
 | `tests/e2e/` | Playwright |
 | `tests/load/` | k6 |

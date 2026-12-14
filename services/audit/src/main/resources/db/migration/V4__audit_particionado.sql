@@ -43,7 +43,14 @@ CREATE TABLE audit.acceso_2027_04 PARTITION OF audit.acceso
     FOR VALUES FROM ('2027-04-01') TO ('2027-05-01');
 
 -- 6. Migrar datos existentes
-INSERT INTO audit.acceso SELECT * FROM audit.acceso_legacy;
+INSERT INTO audit.acceso (
+    id, dni_masked, usuario, establecimiento_origen, renipress_consultado,
+    operacion, exitoso, detalle, creado_en
+)
+SELECT
+    id, dni_masked, usuario, establecimiento_origen, renipress_consultado,
+    operacion, exitoso, detalle, creado_en
+FROM audit.acceso_legacy;
 
 -- 7. Eliminar tabla legada
 DROP TABLE audit.acceso_legacy;

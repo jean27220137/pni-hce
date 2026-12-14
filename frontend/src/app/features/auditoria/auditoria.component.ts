@@ -12,6 +12,11 @@ import { MessageService } from 'primeng/api';
 
 import { AuditService, Acceso, AuditFiltros } from '../../core/services/audit.service';
 
+function csvCelda(valor: string): string {
+  const texto = /^[\s]*[=+@-]/u.test(valor) ? "'" + valor : valor;
+  return '"' + texto.replaceAll('"', '""') + '"';
+}
+
 @Component({
   selector: 'app-auditoria',
   imports: [
@@ -96,18 +101,19 @@ export class AuditoriaComponent implements OnInit {
       this.messages.add({ severity: 'warn', summary: 'Sin datos', detail: 'No hay accesos para exportar.' });
       return;
     }
-    const header = ['fecha', 'dni_masked', 'operacion', 'origen', 'renipress', 'exitoso', 'detalle'];
+    const header = ['fecha', 'dni_masked', 'usuario', 'operacion', 'origen', 'renipress', 'exitoso', 'detalle'];
     const csv = [
       header.join(','),
       ...rows.map(a => [
         a.creadoEn,
         a.dniMasked,
+        a.usuario ?? '',
         a.operacion,
         a.establecimientoOrigen ?? '',
         a.renipressConsultado,
         a.exitoso ? 'SI' : 'NO',
-        (a.detalle ?? '').replace(/,/g, ';').replace(/\n/g, ' ')
-      ].map(v => `"${v}"`).join(','))
+        a.detalle ?? ''
+      ].map(csvCelda).join(','))
     ].join('\n');
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

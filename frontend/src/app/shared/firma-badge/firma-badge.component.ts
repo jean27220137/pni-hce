@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, signal, Input } from '@angular/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { FirmaInfo } from '../../core/services/historia.service';
 
@@ -16,29 +16,30 @@ import { FirmaInfo } from '../../core/services/historia.service';
   styleUrl: './firma-badge.component.scss'
 })
 export class FirmaBadgeComponent {
-  firma = input<FirmaInfo | null>(null);
+  private _firma = signal<FirmaInfo | null>(null);
+  @Input() set firma(v: FirmaInfo | null) { this._firma.set(v ?? null); }
 
   badgeClass = computed(() => {
-    const f = this.firma();
+    const f = this._firma();
     if (!f) return 'firma-sin-firma';
     return f.valida ? 'firma-valida' : 'firma-invalida';
   });
 
   badgeIcon = computed(() => {
-    const f = this.firma();
+    const f = this._firma();
     if (!f) return 'pi-question-circle';
     return f.valida ? 'pi-verified' : 'pi-exclamation-triangle';
   });
 
   badgeLabel = computed(() => {
-    const f = this.firma();
+    const f = this._firma();
     if (!f) return 'Sin firma';
     if (!f.valida) return 'Firma inválida';
     return `${f.firmanteNombre ?? 'Firmado'} · CMP ${f.firmanteCmp ?? '—'}`;
   });
 
   tooltip = computed(() => {
-    const f = this.firma();
+    const f = this._firma();
     if (!f) return 'Bundle FHIR recibido sin firma digital';
     if (!f.valida) return `Firma inválida: ${f.motivo}`;
     const hasta = f.certificadoValidoHasta

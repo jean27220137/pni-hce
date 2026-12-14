@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 export interface Acceso {
   id: string;
   dniMasked: string;
+  usuario: string | null;
   establecimientoOrigen: string | null;
   renipressConsultado: string;
   operacion: string;

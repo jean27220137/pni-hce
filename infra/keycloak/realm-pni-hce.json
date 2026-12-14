@@ -2,6 +2,7 @@
   "realm": "pni-hce",
   "enabled": true,
   "displayName": "PNI-HCE · Nodo Sur",
+  "loginTheme": "pnihce",
   "accessTokenLifespan": 1800,
   "ssoSessionIdleTimeout": 3600,
   "ssoSessionMaxLifespan": 36000,
@@ -110,7 +111,9 @@
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "attributes": {},
-      "serviceAccountClientRoles": {}
+      "defaultClientScopes": [
+        "roles-pni"
+      ]
     }
   ],
   "users": [
@@ -123,7 +126,7 @@
       "emailVerified": true,
       "attributes": {
         "dni": [
-          "71234567"
+          "40000001"
         ],
         "cmp": [
           "12345"
@@ -152,7 +155,7 @@
       "emailVerified": true,
       "attributes": {
         "dni": [
-          "45678901"
+          "40000002"
         ],
         "cmp": [
           "67890"
@@ -181,10 +184,36 @@
       "emailVerified": true,
       "attributes": {
         "dni": [
-          "48900123"
+          "40000003"
         ],
         "establecimiento": [
           "POSTA0001"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN_ESTABLECIMIENTO"
+      ]
+    },
+    {
+      "username": "admin.clinica",
+      "email": "admin.clinica@pnihce.pe",
+      "firstName": "Elena",
+      "lastName": "Quispe",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {
+        "dni": [
+          "40000006"
+        ],
+        "establecimiento": [
+          "CLINI0001"
         ]
       },
       "credentials": [
@@ -214,7 +243,12 @@
       ],
       "realmRoles": [
         "AUDITOR"
-      ]
+      ],
+      "attributes": {
+        "dni": [
+          "40000005"
+        ]
+      }
     },
     {
       "username": "admin",
@@ -232,7 +266,12 @@
       ],
       "realmRoles": [
         "ADMIN_PLATAFORMA"
-      ]
+      ],
+      "attributes": {
+        "dni": [
+          "40000004"
+        ]
+      }
     },
     {
       "username": "paciente.demo",
@@ -249,12 +288,33 @@
       ],
       "attributes": {
         "dni": [
-          "12345678"
+          "71234567"
         ]
       },
       "realmRoles": [
         "PACIENTE"
       ]
+    },
+    {
+      "username": "service-account-sim-mpi-client",
+      "enabled": true,
+      "serviceAccountClientId": "sim-mpi-client",
+      "realmRoles": [
+        "SERVICIO"
+      ]
+    },
+    {
+      "username": "service-account-pnihce-admin-api",
+      "enabled": true,
+      "serviceAccountClientId": "pnihce-admin-api",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "query-users",
+          "view-users",
+          "view-realm"
+        ]
+      }
     }
   ],
   "clientScopes": [

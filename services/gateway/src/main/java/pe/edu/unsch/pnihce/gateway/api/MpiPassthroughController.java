@@ -26,10 +26,10 @@ public class MpiPassthroughController {
 
     @GetMapping("/pacientes/{dni}/establecimientos")
     @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
-    public Mono<ResponseEntity<String>> buscarPaciente(@PathVariable String dni) {
+    public Mono<ResponseEntity<byte[]>> buscarPaciente(@PathVariable String dni) {
         return webClient.get()
             .uri(mpiBaseUrl + "/api/v1/mpi/pacientes/{dni}/establecimientos", dni)
-            .exchangeToMono(r -> r.toEntity(String.class));
+            .exchangeToMono(RespuestaProxy::conCuerpo);
     }
 
     @PutMapping(value = "/vinculos", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -39,22 +39,22 @@ public class MpiPassthroughController {
             .uri(mpiBaseUrl + "/api/v1/mpi/vinculos")
             .contentType(MediaType.APPLICATION_JSON)
             .bodyValue(body)
-            .exchangeToMono(r -> r.toBodilessEntity());
+            .exchangeToMono(RespuestaProxy::sinCuerpo);
     }
 
     @GetMapping("/establecimientos")
     @PreAuthorize("isAuthenticated()")
-    public Mono<ResponseEntity<String>> listarEstablecimientos() {
+    public Mono<ResponseEntity<byte[]>> listarEstablecimientos() {
         return webClient.get()
             .uri(mpiBaseUrl + "/api/v1/mpi/establecimientos")
-            .exchangeToMono(r -> r.toEntity(String.class));
+            .exchangeToMono(RespuestaProxy::conCuerpo);
     }
 
     @GetMapping("/stats")
     @PreAuthorize("isAuthenticated()")
-    public Mono<ResponseEntity<String>> stats() {
+    public Mono<ResponseEntity<byte[]>> stats() {
         return webClient.get()
             .uri(mpiBaseUrl + "/api/v1/mpi/stats")
-            .exchangeToMono(r -> r.toEntity(String.class));
+            .exchangeToMono(RespuestaProxy::conCuerpo);
     }
 }

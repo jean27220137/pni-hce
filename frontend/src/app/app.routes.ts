@@ -46,6 +46,12 @@ export const routes: Routes = [
       import('./features/mis-accesos/mis-accesos.component').then(m => m.MisAccesosComponent)
   },
   {
+    path: 'usuarios',
+    canActivate: [authGuard(['ADMIN_ESTABLECIMIENTO', 'ADMIN_PLATAFORMA'])],
+    loadComponent: () =>
+      import('./features/usuarios/usuarios.component').then(m => m.UsuariosComponent)
+  },
+  {
     path: 'sin-acceso',
     loadComponent: () =>
       import('./features/sin-acceso/sin-acceso.component').then(m => m.SinAccesoComponent)

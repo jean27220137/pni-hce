@@ -3,6 +3,134 @@
   margin: 0 auto;
 }
 
+// ── Cabecera sticky del paciente (UI-RF-11) ──────────────────────────────────
+.paciente-header {
+  position: sticky;
+  top: var(--pni-topbar-height, 56px);
+  z-index: 10;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1px solid var(--pni-primary-light, #dbeafe);
+  border-radius: .75rem;
+  padding: .75rem 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(26, 86, 219, .1);
+}
+
+.paciente-row-principal {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-bottom: .4rem;
+}
+
+.paciente-nombre {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--pni-primary, #1a56db);
+  margin-right: .25rem;
+}
+
+.paciente-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .78rem;
+  color: var(--p-text-muted-color, #6b7280);
+  background: rgba(255,255,255,.7);
+  border: 1px solid rgba(26,86,219,.15);
+  border-radius: 999px;
+  padding: .15rem .5rem;
+  i { font-size: .72rem; }
+}
+
+.paciente-row-meta {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+
+.chip-est {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .75rem;
+  font-weight: 500;
+  background: var(--pni-primary-light, #dbeafe);
+  color: var(--pni-primary, #1a56db);
+  border-radius: 999px;
+  padding: .2rem .55rem;
+  border: 1px solid var(--pni-primary, #1a56db);
+  i { font-size: .7rem; }
+
+  &--offline {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #d97706;
+  }
+}
+
+.chip-alergia {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  font-size: .73rem;
+  font-weight: 600;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 999px;
+  padding: .18rem .5rem;
+  i { font-size: .68rem; }
+}
+
+.sin-alergias {
+  font-size: .75rem;
+  color: var(--p-text-muted-color, #6b7280);
+  font-style: italic;
+}
+
+.aviso-no-disponible {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem 1rem;
+  margin-bottom: .5rem;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: .5rem;
+  font-size: .85rem;
+  color: #92400e;
+  i { color: #d97706; }
+}
+
+// ── Tabs de historia ──────────────────────────────────────────────────────────
+.tab-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.resumen-bloque {
+  &__titulo {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--p-text-muted-color, #6b7280);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin: 0 0 .4rem;
+    i { font-size: .8rem; }
+  }
+
+  &--alerta .resumen-bloque__titulo {
+    color: #b45309;
+  }
+}
+
 .est-section {
   margin-bottom: 2rem;
   border: 1px solid var(--p-surface-200, #e5e7eb);
@@ -153,6 +281,11 @@
     color: #b91c1c;
     border: 1px solid #fecaca;
   }
+  &.criticidad-moderate {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+  }
   &.criticidad-low {
     background: #fefce8;
     color: #92400e;
@@ -193,6 +326,170 @@
   word-break: break-all;
 }
 
+/* Resumen global del paciente */
+.resumen-global {
+  margin-bottom: 1.5rem;
+  border: 2px solid var(--pni-primary-light, #dbeafe);
+  border-radius: .75rem;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+
+  .seccion-titulo--global {
+    color: var(--pni-primary, #1a56db);
+    font-size: .95rem;
+  }
+}
+
+.resumen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.resumen-bloque {
+  &__titulo {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--p-text-muted-color, #6b7280);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin: 0 0 .4rem;
+
+    i { font-size: .8rem; }
+  }
+
+  &--alerta .resumen-bloque__titulo {
+    color: #b45309;
+  }
+}
+
+.resumen-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: .85rem;
+
+  li {
+    padding: .2rem 0;
+    border-bottom: 1px solid rgba(0,0,0,.05);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+
+    &:last-child { border-bottom: none; }
+  }
+}
+
+.fuente-est-tag {
+  font-size: .7rem;
+  background: var(--pni-primary-light, #dbeafe);
+  color: var(--pni-primary, #1a56db);
+  border-radius: 999px;
+  padding: .1rem .45rem;
+  white-space: nowrap;
+}
+
+/* Timeline de atenciones */
+.timeline-lista {
+  gap: 0;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 1.1rem;
+    top: .6rem;
+    bottom: .6rem;
+    width: 2px;
+    background: var(--p-surface-200, #e5e7eb);
+  }
+
+  li {
+    background: transparent;
+    padding: .35rem .5rem .35rem 2.4rem;
+    position: relative;
+    flex-direction: column;
+    gap: .15rem;
+  }
+}
+
+.timeline-dot {
+  position: absolute;
+  left: .7rem;
+  top: .6rem;
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: var(--pni-primary, #1a56db);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--pni-primary-light, #dbeafe);
+}
+
+.timeline-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+}
+
+/* Vacunas */
+.vacunas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: .5rem;
+}
+
+.tarjeta-vacuna {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .2rem;
+  padding: .6rem .75rem;
+  border-radius: .5rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+
+  &__icono {
+    color: #16a34a;
+    font-size: .9rem;
+  }
+
+  &__nombre {
+    font-size: .82rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  &__fecha {
+    font-size: .72rem;
+    color: #15803d;
+    text-transform: capitalize;
+  }
+}
+
+/* Procedimientos e informes */
+.item-resultado {
+  font-size: .78rem;
+  color: #374151;
+  font-style: italic;
+  flex-basis: 100%;
+  padding-left: .25rem;
+  border-left: 2px solid var(--p-surface-300, #d1d5db);
+  margin-top: .15rem;
+}
+
+.item-conclusion {
+  font-size: .78rem;
+  color: #374151;
+  font-style: italic;
+  flex-basis: 100%;
+  padding-left: .25rem;
+  border-left: 2px solid var(--pni-primary-light, #dbeafe);
+  margin-top: .15rem;
+}
+
 /* Responsive ≥360px */
 @media (max-width: 600px) {
   .est-titulo { gap: .35rem; }
@@ -200,4 +497,6 @@
   .datos-lista { grid-template-columns: 1fr; }
   .fhir-lista li { flex-direction: column; gap: .2rem; }
   .item-titulo { min-width: unset; }
+  .resumen-grid { grid-template-columns: 1fr; }
+  .vacunas-grid { grid-template-columns: 1fr 1fr; }
 }

@@ -1,0 +1,97 @@
+{
+  "resourceType": "Bundle",
+  "id": "summary-CLINI-HC-000102",
+  "type": "searchset",
+  "total": 8,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "CLINI-HC-000102",
+        "identifier": [{"system": "http://clinica-clini0001.privado.pe/his/patients", "value": "CLINI-HC-000102"}],
+        "name": [{"use": "official", "family": "Medina Huamán", "given": ["Rosa"]}],
+        "gender": "female",
+        "birthDate": "1978-11-10",
+        "address": [{"city": "Ayacucho", "state": "Ayacucho", "country": "PE"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-001",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "IMP"},
+        "type": [{"text": "Hospitalización – Parto único espontáneo a término"}],
+        "subject": {"reference": "Patient/CLINI-HC-000102"},
+        "period": {"start": "2026-08-20T03:00:00-05:00", "end": "2026-08-21T10:00:00-05:00"},
+        "serviceProvider": {"display": "Clínica Santa María"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-001",
+        "clinicalStatus": {"coding": [{"code": "resolved"}]},
+        "subject": {"reference": "Patient/CLINI-HC-000102"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "O80", "display": "Parto único espontáneo"}]},
+        "onsetDateTime": "2026-08-20",
+        "recordedDate": "2026-08-20"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-HB",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "laboratory"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "718-7", "display": "Hemoglobin [Mass/volume] in Blood"}], "text": "Hemoglobina post-parto"},
+        "subject": {"reference": "Patient/CLINI-HC-000102"},
+        "effectiveDateTime": "2026-08-21",
+        "valueQuantity": {"value": 11.8, "unit": "g/dL"},
+        "referenceRange": [{"low": {"value": 12.0, "unit": "g/dL"}, "text": "Mujer adulta ≥ 12 g/dL"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "ALG-001",
+        "criticality": "low",
+        "patient": {"reference": "Patient/CLINI-HC-000102"},
+        "code": {"text": "Níquel (contacto dérmico)"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-001",
+        "status": "active",
+        "subject": {"reference": "Patient/CLINI-HC-000102"},
+        "medication": {"concept": {"text": "Sulfato ferroso 300 mg c/24h (anemia leve post-parto)"}},
+        "dateAsserted": "2026-08-21"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "PROC-001",
+        "status": "completed",
+        "subject": {"reference": "Patient/CLINI-HC-000102"},
+        "code": {"coding": [{"system": "http://snomed.info/sct", "code": "236989000", "display": "Spontaneous vaginal delivery"}], "text": "Parto vaginal eutócico"},
+        "performedDateTime": "2026-08-20",
+        "outcome": {"text": "Recién nacido femenino vivo. Peso 3,250 g. APGAR 9/10. Sin complicaciones maternas."}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "DR-001",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": "LAB"}]}],
+        "code": {"text": "Hemograma post-parto"},
+        "subject": {"reference": "Patient/CLINI-HC-000102"},
+        "effectiveDateTime": "2026-08-21",
+        "conclusion": "Anemia leve (Hb 11.8 g/dL). Series blanca y plaquetaria normales. Se indica suplemento de hierro."
+      }
+    }
+  ]
+}

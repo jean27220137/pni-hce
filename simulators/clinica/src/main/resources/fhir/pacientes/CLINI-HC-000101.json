@@ -1,0 +1,141 @@
+{
+  "resourceType": "Bundle",
+  "id": "summary-CLINI-HC-000101",
+  "type": "searchset",
+  "total": 12,
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "CLINI-HC-000101",
+        "identifier": [{"system": "http://clinica-clini0001.privado.pe/his/patients", "value": "CLINI-HC-000101"}],
+        "name": [{"use": "official", "family": "Pérez Flores", "given": ["Juan"]}],
+        "gender": "male",
+        "birthDate": "1985-03-15",
+        "address": [{"city": "Ayacucho", "state": "Ayacucho", "country": "PE"}]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-001",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "EMER"},
+        "type": [{"text": "Urgencias – Lumbalgia aguda con irradiación"}],
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "period": {"start": "2026-09-15T20:00:00-05:00", "end": "2026-09-15T22:30:00-05:00"},
+        "serviceProvider": {"display": "Clínica Santa María"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "ENC-002",
+        "status": "finished",
+        "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+        "type": [{"text": "Consulta psiquiátrica – Trastorno de ansiedad generalizada"}],
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "period": {"start": "2025-06-01T09:00:00-05:00", "end": "2025-06-01T10:00:00-05:00"},
+        "serviceProvider": {"display": "Clínica Santa María"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-001",
+        "clinicalStatus": {"coding": [{"code": "active"}]},
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "M54.5", "display": "Lumbalgia"}]},
+        "onsetDateTime": "2026-09-15",
+        "recordedDate": "2026-09-15"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "COND-002",
+        "clinicalStatus": {"coding": [{"code": "active"}]},
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10", "code": "F41.1", "display": "Trastorno de ansiedad generalizada"}]},
+        "onsetDateTime": "2025-06-01",
+        "recordedDate": "2025-06-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-HB",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "laboratory"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "718-7", "display": "Hemoglobin [Mass/volume] in Blood"}], "text": "Hemoglobina"},
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "effectiveDateTime": "2026-09-15",
+        "valueQuantity": {"value": 14.2, "unit": "g/dL"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "OBS-ECG",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "procedure"}]}],
+        "code": {"coding": [{"system": "http://loinc.org", "code": "11524-6", "display": "EKG study"}], "text": "Electrocardiograma de ingreso"},
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "effectiveDateTime": "2026-09-15",
+        "valueString": "Ritmo sinusal 72 lpm. Sin alteraciones del segmento ST. Normal."
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "ALG-001",
+        "criticality": "high",
+        "patient": {"reference": "Patient/CLINI-HC-000101"},
+        "code": {"coding": [{"system": "http://snomed.info/sct", "code": "768365003", "display": "Latex allergy"}], "text": "Alergia al látex"}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-001",
+        "status": "active",
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "medication": {"concept": {"text": "Paracetamol 1g c/8h (máx 3g/d)"}},
+        "dateAsserted": "2026-09-15"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "MED-002",
+        "status": "active",
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "medication": {"concept": {"coding": [{"system": "http://snomed.info/sct", "code": "372594008", "display": "Sertraline"}], "text": "Sertralina 50 mg c/24h"}},
+        "dateAsserted": "2025-06-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "PROC-001",
+        "status": "completed",
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "code": {"coding": [{"system": "http://snomed.info/sct", "code": "258337008", "display": "Radiography of lumbar spine"}], "text": "Radiografía columna lumbar AP y lateral"},
+        "performedDateTime": "2026-09-15",
+        "outcome": {"text": "Disminución del espacio intervertebral L4-L5. Sin signos de fractura."}
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "DR-001",
+        "status": "final",
+        "category": [{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": "LAB", "display": "Laboratory"}]}],
+        "code": {"text": "Hemograma completo"},
+        "subject": {"reference": "Patient/CLINI-HC-000101"},
+        "effectiveDateTime": "2026-09-15",
+        "conclusion": "Hb 14.2 g/dL. Serie blanca y plaquetaria dentro de rangos normales. Sin signos de infección aguda."
+      }
+    }
+  ]
+}

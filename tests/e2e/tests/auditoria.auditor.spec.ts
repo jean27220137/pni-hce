@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sesion';
 
 /**
  * Flujo E2E: Auditor consulta la tabla de accesos, aplica filtros y exporta CSV.
@@ -17,15 +17,21 @@ test.describe('Auditoría consultable (AUDITOR)', () => {
   test('filtra por operación y por estado = Fallo', async ({ page }) => {
     await page.goto('/auditoria');
 
-    // Operación: Búsqueda MPI
-    await page.locator('p-select').first().click();
-    await page.getByRole('option', { name: /Búsqueda MPI/i }).click();
+    await page.getByRole('combobox', { name: 'Todas' }).click();
+    await page.getByRole('option', { name: /Consulta Historia/i }).click();
 
     // Estado: Fallo
-    await page.locator('p-select').last().click();
+    await page.getByRole('combobox', { name: 'Todos' }).click();
     await page.getByRole('option', { name: /^Fallo$/i }).click();
 
+    const consulta = page.waitForResponse(r => {
+      const url = new URL(r.url());
+      return url.pathname === '/api/v1/audit/accesos'
+        && url.searchParams.get('operacion') === 'CONSULTA_HISTORIA'
+        && url.searchParams.get('exitoso') === 'false';
+    });
     await page.getByRole('button', { name: /Filtrar/i }).click();
+    expect((await consulta).ok()).toBe(true);
 
     // La tabla se recarga; aceptamos que esté vacía o con filas, solo que la tabla responda
     await expect(page.locator('p-table')).toBeVisible();

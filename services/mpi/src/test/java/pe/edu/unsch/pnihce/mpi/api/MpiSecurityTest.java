@@ -78,4 +78,12 @@ class MpiSecurityTest {
         mvc.perform(get("/api/v1/mpi/pacientes/71234567/establecimientos").with(admin)).andExpect(status().isOk());
         mvc.perform(get("/api/v1/mpi/stats").with(admin)).andExpect(status().isOk());
     }
+    @Test
+    void servicio_pasaAutorizacionDeRegistroPeroNoPuedeBuscar() throws Exception {
+        mvc.perform(put("/api/v1/mpi/vinculos").with(rol("SERVICIO"))
+                .contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(get("/api/v1/mpi/pacientes/71234567/establecimientos").with(rol("SERVICIO")))
+                .andExpect(status().isForbidden());
+    }
 }

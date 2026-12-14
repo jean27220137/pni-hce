@@ -1,61 +1,139 @@
-<div class="layout-container">
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+<div class="layout-container" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- Topbar -->
   <header class="layout-topbar">
+    <button type="button" class="sidebar-toggle" (click)="toggleMobileSidebar()"
+            aria-label="Abrir menú" title="Menú">
+      <i class="pi pi-bars"></i>
+    </button>
+
     <a class="logo" routerLink="/">
-      <i class="pi pi-heart-fill"></i>
-      PNI-HCE
+      <i class="pi pi-heart-fill logo-icon"></i>
+      <span class="logo-text">PNI-HCE</span>
     </a>
 
-    @if (autenticado()) {
-      <nav>
-        @for (item of navVisible(); track item.route) {
-          <a [routerLink]="item.route" routerLinkActive="active">
-            <i [class]="item.icon"></i> {{ item.label }}
-          </a>
+    @if (autenticado() && breadcrumbs().length) {
+      <nav class="breadcrumb-nav" aria-label="Miga de pan">
+        <a routerLink="/dashboard" class="bc-home" aria-label="Inicio"><i class="pi pi-home"></i></a>
+        @for (bc of breadcrumbs(); track bc.route; let last = $last) {
+          <i class="pi pi-chevron-right bc-sep" aria-hidden="true"></i>
+          @if (last) {
+            <span class="bc-current">{{ bc.label }}</span>
+          } @else {
+            <a [routerLink]="bc.route" class="bc-link">{{ bc.label }}</a>
+          }
         }
       </nav>
     }
 
-    <span class="spacer"></span>
+    <span class="topbar-spacer"></span>
 
-    <button
-      type="button"
-      class="topbar-icon-btn"
-      (click)="toggleDark()"
-      [attr.aria-label]="darkMode() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-      [title]="darkMode() ? 'Modo claro' : 'Modo oscuro'">
+    @if (tieneSearchBar()) {
+      <div class="topbar-search" [class.focused]="searchFocus()">
+        <i class="pi pi-search topbar-search__icon" aria-hidden="true"></i>
+        <input
+          class="topbar-search__input"
+          type="text"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="Buscar DNI…"
+          aria-label="Buscar paciente por DNI"
+          [(ngModel)]="dniInput"
+          (focus)="searchFocus.set(true)"
+          (blur)="searchFocus.set(false)"
+          (keydown.enter)="buscarDni(dniInput)"
+        />
+        @if (searchFocus() && recientes().length > 0) {
+          <ul class="topbar-search__dropdown" role="listbox" aria-label="Últimos pacientes consultados">
+            @for (dni of recientes(); track dni) {
+              <li role="option"
+                  (mousedown)="navegarReciente(dni)">
+                <i class="pi pi-clock" aria-hidden="true"></i>
+                <code>{{ maskDni(dni) }}</code>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    <button type="button" class="topbar-icon-btn" (click)="toggleDark()"
+            [attr.aria-label]="darkMode() ? 'Modo claro' : 'Modo oscuro'"
+            [title]="darkMode() ? 'Modo claro' : 'Modo oscuro'">
       <i [class]="darkMode() ? 'pi pi-sun' : 'pi pi-moon'"></i>
     </button>
 
     @if (autenticado()) {
-      <div class="usuario-box">
-        <i class="pi pi-user"></i>
+      <div class="usuario-topbar">
         <div class="usuario-info">
           <span class="usuario-nombre">{{ nombreCorto() }}</span>
           <span class="usuario-rol">{{ rolPrincipal() }}</span>
+          @if (establecimiento()) {
+            <span class="usuario-estab">{{ establecimiento() }}</span>
+          }
         </div>
-        <button type="button" class="topbar-icon-btn" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">
+        <button type="button" class="topbar-icon-btn" (click)="logout()"
+                title="Cerrar sesión" aria-label="Cerrar sesión">
           <i class="pi pi-sign-out"></i>
         </button>
       </div>
     } @else {
-      <p-button label="Iniciar sesión" icon="pi pi-sign-in" severity="secondary" (onClick)="login()" />
+      <p-button label="Iniciar sesión" icon="pi pi-sign-in" size="small"
+                severity="secondary" (onClick)="login()" />
     }
 
-    <span class="badge-sistema">Nodo Sur · Ayacucho</span>
+    <span class="badge-nodo">Nodo Sur · Ayacucho</span>
   </header>
 
-  <main class="layout-main" id="main-content">
-    @if (!autenticado()) {
-      <div class="bienvenida">
-        <i class="pi pi-shield" style="font-size: 3rem; color: var(--p-primary-500);"></i>
-        <h1>Plataforma Nacional de Interoperabilidad de HCE</h1>
-        <p>Inicie sesión con su cuenta institucional para acceder al sistema.</p>
-        <p-button label="Iniciar sesión con Keycloak" icon="pi pi-sign-in" (onClick)="login()" />
-      </div>
-    } @else {
-      <router-outlet />
+  <div class="layout-body">
+
+    <!-- Sidebar -->
+    @if (autenticado()) {
+      <aside class="layout-sidebar" [class.collapsed]="sidebarCollapsed()"
+             [class.mobile-open]="mobileSidebarOpen()">
+
+        <div class="sidebar-brand">
+          <button type="button" class="sidebar-collapse-btn" (click)="toggleSidebar()"
+                  [attr.aria-label]="sidebarCollapsed() ? 'Expandir menú' : 'Colapsar menú'">
+            <i [class]="sidebarCollapsed() ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'"></i>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          @for (item of navVisible(); track item.route) {
+            <a [routerLink]="item.route" routerLinkActive="active" class="sidebar-item"
+               [title]="item.label" [attr.aria-label]="item.label"
+               (click)="mobileSidebarOpen.set(false)">
+              <i [class]="item.icon" class="sidebar-icon"></i>
+              <span class="sidebar-label">{{ item.label }}</span>
+            </a>
+          }
+        </nav>
+      </aside>
+
+      <!-- Mobile backdrop -->
+      @if (mobileSidebarOpen()) {
+        <div class="sidebar-backdrop" (click)="mobileSidebarOpen.set(false)"
+             role="presentation"></div>
+      }
     }
-  </main>
+
+    <!-- Contenido principal -->
+    <main class="layout-main" id="main-content">
+      @if (!autenticado()) {
+        <div class="bienvenida">
+          <i class="pi pi-shield" style="font-size: 3rem; color: var(--pni-primary);"></i>
+          <h1>Plataforma Nacional de Interoperabilidad de HCE</h1>
+          <p>Inicie sesión con su cuenta institucional para acceder al sistema.</p>
+          <p-button label="Iniciar sesión con Keycloak" icon="pi pi-sign-in" (onClick)="login()" />
+        </div>
+      } @else {
+        <router-outlet />
+      }
+    </main>
+  </div>
 
   <footer class="layout-footer">
     PNI-HCE &mdash; Plataforma de Interoperabilidad de HCE &mdash; UNSCH 2026
@@ -63,4 +141,3 @@
 </div>
 
 <p-toast position="top-right" />
-<p-confirmdialog />

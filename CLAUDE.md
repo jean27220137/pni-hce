@@ -30,7 +30,7 @@ Detalle y reflexiones por sprint en `docs/metodologia/scrum.md`.
 - **Backend:** Java 21, Spring Boot 4, Maven
 - **Datos:** PostgreSQL 16 (particionamiento por rango de DNI), Redis 7
 - **Interoperabilidad:** HAPI FHIR R4
-- **Frontend:** Angular 22 + PrimeNG 22
+- **Frontend:** Angular 21 + PrimeNG 21
 - **Infra local:** Docker Compose
 - **CI/CD:** Jenkins + SonarQube (laptop), GitHub Actions (nube)
 - **Cloud (demo):** Azure Container Apps + PostgreSQL Flexible + Cache for Redis + Static Web Apps

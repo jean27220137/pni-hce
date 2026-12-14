@@ -147,9 +147,8 @@ pipeline {
           when { expression { env.COMPONENTES_AFECTADOS?.split(',')?.contains('frontend') } }
           steps {
             dir('frontend') {
-              // --legacy-peer-deps porque el lockfile mezcla versiones Angular 20/22;
               // production build genera dist/pni-hce-portal/browser (lo que consume el Dockerfile).
-              sh 'npm ci --legacy-peer-deps || npm install --legacy-peer-deps'
+              sh 'npm ci'
               sh 'npm run test:coverage'
               sh 'npm run build -- --configuration production'
             }

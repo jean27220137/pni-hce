@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sesion';
 
 /**
  * RBAC desde la UI: el AUDITOR NO puede acceder a buscar paciente ni a consentimiento.

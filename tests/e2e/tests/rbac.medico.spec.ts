@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sesion';
 
 /**
  * RBAC desde la UI: un MEDICO NO debe ver la sección de Auditoría en el menú,

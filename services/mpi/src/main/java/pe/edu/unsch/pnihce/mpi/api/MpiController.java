@@ -22,7 +22,7 @@ public class MpiController {
     private final MpiService mpiService;
 
     @PutMapping("/vinculos")
-    @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA')")
+    @PreAuthorize("hasAnyRole('MEDICO','ADMIN_ESTABLECIMIENTO','ADMIN_PLATAFORMA','SERVICIO')")
     public ResponseEntity<Void> registrarVinculo(@Valid @RequestBody RegistrarVinculoRequest req) {
         boolean esNuevo = mpiService.registrarVinculo(req);
         if (esNuevo) {

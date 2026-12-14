@@ -1,6 +1,6 @@
 # PniHcePortal
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
+El portal utiliza Angular 21 y la edición MIT de PrimeNG 21.1.10. Instala con `npm ci` y ejecuta `npm run test:coverage` para generar LCOV y el reporte HTML en `coverage/`. [Licenciamiento de PrimeUI](https://primeui.dev/nextchapter).
 
 ## Development server
 

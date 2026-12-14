@@ -1,0 +1,201 @@
+<div class="page-header">
+  <h1><i class="pi pi-users"></i> Gestión de usuarios</h1>
+  <p>Administre los usuarios del portal según su establecimiento y rol.</p>
+</div>
+
+<!-- Barra de filtros -->
+<div class="filtros-bar">
+  <span class="p-input-icon-left">
+    <i class="pi pi-search"></i>
+    <input pInputText type="text" placeholder="Buscar nombre o usuario…"
+           [value]="busqueda()" (input)="busqueda.set($any($event.target).value)"
+           (keyup.enter)="aplicarFiltros()" />
+  </span>
+
+  <p-select [options]="rolesOpciones" optionLabel="label" optionValue="value"
+            [ngModel]="rolFiltro()" (ngModelChange)="rolFiltro.set($event); aplicarFiltros()"
+            placeholder="Rol" />
+
+  @if (esAdminPlataforma()) {
+    <input pInputText placeholder="Establecimiento (RENIPRESS)"
+           [value]="estabFiltro()" (input)="estabFiltro.set($any($event.target).value)"
+           (keyup.enter)="aplicarFiltros()" />
+  }
+
+  <p-button label="Buscar" icon="pi pi-search" (onClick)="aplicarFiltros()" />
+  <p-button label="Registrar médico" icon="pi pi-user-plus"
+            (onClick)="abrirRegistro()" class="ml-auto" />
+</div>
+
+<!-- Tabla -->
+<app-estado-vista [estado]="estado()" [errorMsg]="errorMsg()" (reintentar)="cargar()">
+  <p-table [value]="usuarios()" [lazy]="true" [paginator]="true"
+           [rows]="pageSize" [totalRecords]="totalElements()"
+           (onPage)="onPage($event)" dataKey="id"
+           styleClass="p-datatable-sm p-datatable-striped p-datatable-hoverable-rows">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nombre</th>
+        <th>Usuario</th>
+        <th>Rol</th>
+        <th>Establecimiento</th>
+        <th>CMP</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-u>
+      <tr>
+        <td>
+          <span class="nombre-completo">{{ u.nombreCompleto }}</span>
+          <small class="email-muted">{{ u.email }}</small>
+        </td>
+        <td><code>{{ u.username }}</code></td>
+        <td>
+          @for (r of u.roles; track r) {
+            <p-tag [value]="r" [severity]="rolSeverity(r)" styleClass="rol-tag" />
+          }
+        </td>
+        <td>{{ u.establecimiento ?? '—' }}</td>
+        <td>{{ u.cmp ?? '—' }}</td>
+        <td>
+          <p-toggleswitch [ngModel]="u.habilitado"
+                          (ngModelChange)="cambiarEstado(u, $event)" />
+        </td>
+        <td>
+          <p-button icon="pi pi-key" [text]="true" severity="warn" size="small"
+                    (onClick)="resetPassword(u)" pTooltip="Resetear contraseña" />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="7" class="text-center">No se encontraron usuarios.</td></tr>
+    </ng-template>
+  </p-table>
+</app-estado-vista>
+
+<!-- ── Diálogo de registro ──────────────────────────────────────────── -->
+<p-dialog header="Registrar usuario" [(visible)]="dialogVisible"
+          [modal]="true" [style]="{ width: '540px' }" [closable]="!guardando()">
+
+  <!-- Indicador de pasos -->
+  <div class="pasos-indicator">
+    <div class="paso-item" [class.activo]="paso() === 1" [class.completado]="paso() > 1">
+      <span class="paso-num">1</span> <span>Verificar identidad</span>
+    </div>
+    <div class="paso-sep"><i class="pi pi-chevron-right"></i></div>
+    <div class="paso-item" [class.activo]="paso() === 2">
+      <span class="paso-num">2</span> <span>Datos de acceso</span>
+    </div>
+  </div>
+
+  <!-- Paso 1: DNI + CMP -->
+  @if (paso() === 1) {
+    <div class="form-step">
+      <div class="form-field">
+        <label>DNI del usuario</label>
+        <div class="input-row">
+          <input pInputText [value]="formDni()" (input)="formDni.set($any($event.target).value)"
+                 placeholder="12345678" maxlength="8" />
+          <p-button label="Validar" icon="pi pi-check" [loading]="cargandoDni()"
+                    (onClick)="validarDni()" size="small" />
+        </div>
+        @if (errorDni()) { <small class="error-hint">{{ errorDni() }}</small> }
+        @if (datosIdentidad()) {
+          <div class="identidad-box">
+            <i class="pi pi-user-check text-success"></i>
+            <span>{{ datosIdentidad()!.nombres }} {{ datosIdentidad()!.apellidos }}</span>
+            <p-tag [value]="datosIdentidad()!.activo ? 'ACTIVO' : 'INACTIVO'"
+                   [severity]="datosIdentidad()!.activo ? 'success' : 'danger'" />
+          </div>
+        }
+      </div>
+
+      @if (formRol() === 'MEDICO') {
+        <div class="form-field">
+          <label>Número CMP</label>
+          <div class="input-row">
+            <input pInputText [value]="formCmp()" (input)="formCmp.set($any($event.target).value)"
+                   placeholder="12345" />
+            <p-button label="Validar" icon="pi pi-check" [loading]="cargandoCmp()"
+                      (onClick)="validarCmp()" size="small" />
+          </div>
+          @if (errorCmp()) { <small class="error-hint">{{ errorCmp() }}</small> }
+          @if (datosMedico()) {
+            <div class="identidad-box">
+              <i class="pi pi-verified text-success"></i>
+              <span>{{ datosMedico()!.especialidad }}</span>
+              <p-tag [value]="datosMedico()!.habilitado ? 'HABILITADO' : 'NO HABILITADO'"
+                     [severity]="datosMedico()!.habilitado ? 'success' : 'danger'" />
+            </div>
+          }
+        </div>
+      }
+
+      <div class="form-field">
+        <label>Rol a asignar</label>
+        <p-select [options]="rolesCreables()" optionLabel="label" optionValue="value"
+                  [ngModel]="formRol()" (ngModelChange)="formRol.set($event)"
+                  placeholder="Seleccione rol" />
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button label="Cancelar" [text]="true" (onClick)="dialogVisible.set(false)" />
+      <p-button label="Siguiente" icon="pi pi-arrow-right" iconPos="right"
+                [disabled]="!puedePasar2()" (onClick)="siguientePaso()" />
+    </ng-template>
+  }
+
+  <!-- Paso 2: datos de acceso -->
+  @if (paso() === 2) {
+    <div class="form-step">
+      <div class="form-field">
+        <label>Email institucional</label>
+        <input pInputText type="email" [value]="formEmail()"
+               (input)="formEmail.set($any($event.target).value)"
+               placeholder="usuario@establecimiento.pe" />
+      </div>
+      @if (esAdminPlataforma()) {
+        <div class="form-field">
+          <label>Código RENIPRESS</label>
+          <input pInputText [value]="formEstab()"
+                 (input)="formEstab.set($any($event.target).value)"
+                 placeholder="POSTA0001" />
+        </div>
+      }
+      <div class="form-field">
+        <label>Contraseña inicial</label>
+        <input pInputText type="password" [value]="formPassword()"
+               (input)="formPassword.set($any($event.target).value)"
+               placeholder="Mínimo 8 caracteres" />
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button label="Atrás" icon="pi pi-arrow-left" [text]="true"
+                (onClick)="paso.set(1)" [disabled]="guardando()" />
+      <p-button label="Registrar" icon="pi pi-check" [loading]="guardando()"
+                [disabled]="!formEmail() || !formPassword()" (onClick)="registrar()" />
+    </ng-template>
+  }
+</p-dialog>
+
+<!-- ── Contraseña temporal ──────────────────────────────────────────── -->
+<p-dialog header="Contraseña temporal generada" [(visible)]="passwordDialogVisible"
+          [modal]="true" [style]="{ width: '400px' }">
+  <div class="password-box">
+    <i class="pi pi-key" style="font-size: 2rem; color: var(--pni-primary);"></i>
+    <p>Comparta esta contraseña de forma segura con el usuario. Solo se muestra una vez.</p>
+    <code class="password-code">{{ passwordTemporal() }}</code>
+    <p-button [label]="passwordCopiado() ? '¡Copiado!' : 'Copiar'"
+              [icon]="passwordCopiado() ? 'pi pi-check' : 'pi pi-copy'"
+              (onClick)="copiarPassword()" />
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cerrar" (onClick)="passwordDialogVisible.set(false)" />
+  </ng-template>
+</p-dialog>
+
+<p-confirmdialog />
+<p-toast position="top-right" />

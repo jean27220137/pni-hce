@@ -105,9 +105,9 @@ EOF
 # -----------------------------------------------------------------
 # 3. Emisión de certificados de médicos ficticios
 # -----------------------------------------------------------------
-emitir_medico "12345" "71234567" "Juan Perez Flores"           "Puesto de Salud San Juan Bautista"
-emitir_medico "67890" "45678901" "Maria Torres Quispe"         "Clinica Santa Maria"
-emitir_medico "33333" "48900123" "Carlos Ramirez Huaman"       "Clinica Santa Maria"
+emitir_medico "12345" "40000001" "Juan Perez Flores"           "Puesto de Salud San Juan Bautista"
+emitir_medico "67890" "40000002" "Maria Torres Quispe"         "Clinica Santa Maria"
+emitir_medico "33333" "40000007" "Carlos Ramirez Huaman"       "Clinica Santa Maria"
 
 # -----------------------------------------------------------------
 # 4. Resumen

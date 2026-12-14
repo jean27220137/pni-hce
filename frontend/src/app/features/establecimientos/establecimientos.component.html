@@ -3,13 +3,11 @@
   <p>Establecimientos de salud registrados y activos en el nodo Sur de Ayacucho.</p>
 </div>
 
-@if (loading()) {
-  <div class="spinner-wrapper">
-    <p-progressspinner strokeWidth="4" />
-  </div>
-} @else if (errorMsg()) {
-  <p-message severity="error">{{ errorMsg() }}</p-message>
-} @else {
+<app-estado-vista
+  [estado]="estado()"
+  [errorMsg]="errorMsg()"
+  (reintentar)="cargar()"
+>
   <p-table
     [value]="establecimientos()"
     [paginator]="establecimientos().length > 10"
@@ -45,4 +43,4 @@
       </tr>
     </ng-template>
   </p-table>
-}
+</app-estado-vista>

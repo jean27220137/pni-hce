@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sesion';
 
 /**
  * Flujo E2E: ADMIN_PLATAFORMA ve el panel principal con KPIs y últimos accesos.
@@ -32,8 +32,6 @@ test.describe('Panel de operaciones (ADMIN_PLATAFORMA)', () => {
 
     const antes = await htmlDark();
     await page.locator('.topbar-icon-btn').first().click();
-    const despues = await htmlDark();
-
-    expect(despues).not.toBe(antes);
+    await expect.poll(htmlDark).not.toBe(antes);
   });
 });
