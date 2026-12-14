@@ -5,35 +5,29 @@ workers_dev = true
 preview_urls = false
 
 # Variables de entorno — sin secretos en el repo.
-# Para producción sobrescribir con:
-#   wrangler secret put GATEWAY_ORIGIN
-#   wrangler secret put KEYCLOAK_ORIGIN
 [vars]
 GATEWAY_ORIGIN  = "https://gateway.orangesmoke-13750eaa.brazilsouth.azurecontainerapps.io"
 KEYCLOAK_ORIGIN = "https://keycloak.orangesmoke-13750eaa.brazilsouth.azurecontainerapps.io"
 
-# ── Rutas personalizadas (activan cuando la zona pnihce.online está Active) ───
-# DNS requerido en Cloudflare ANTES de wrangler deploy:
-#   CNAME  pnihce.online      pni-hce.jean-ramos-27.workers.dev  (proxied)
-#   CNAME  www.pnihce.online   pni-hce.jean-ramos-27.workers.dev  (proxied)
-#   CNAME  api.pnihce.online   pni-hce.jean-ramos-27.workers.dev  (proxied)
-#   CNAME  auth.pnihce.online  pni-hce.jean-ramos-27.workers.dev  (proxied)
+# ── Custom domains (Wrangler crea los registros DNS automáticamente) ──────────
+# Requiere zona pnihce.online Active en Cloudflare (ya está Active).
+# "custom_domain = true" → Cloudflare gestiona CNAME + certificado TLS.
 
 [[routes]]
-pattern = "pnihce.online/*"
-zone_name = "pnihce.online"
+pattern = "pnihce.online"
+custom_domain = true
 
 [[routes]]
-pattern = "www.pnihce.online/*"
-zone_name = "pnihce.online"
+pattern = "www.pnihce.online"
+custom_domain = true
 
 [[routes]]
-pattern = "api.pnihce.online/*"
-zone_name = "pnihce.online"
+pattern = "api.pnihce.online"
+custom_domain = true
 
 [[routes]]
-pattern = "auth.pnihce.online/*"
-zone_name = "pnihce.online"
+pattern = "auth.pnihce.online"
+custom_domain = true
 
 # ── Static Assets (SPA Angular) ───────────────────────────────────────────────
 [assets]
