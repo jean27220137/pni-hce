@@ -51,11 +51,13 @@
       "directAccessGrantsEnabled": true,
       "redirectUris": [
         "http://localhost:4200/*",
-        "https://pnihce.xyz/*"
+        "https://pnihce.xyz/*",
+        "https://pni-hce.jean-ramos-27.workers.dev"
       ],
       "webOrigins": [
         "http://localhost:4200",
-        "https://pnihce.xyz"
+        "https://pnihce.xyz",
+        "https://pni-hce.jean-ramos-27.workers.dev"
       ],
       "defaultClientScopes": [
         "roles-pni"

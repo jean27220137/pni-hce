@@ -8,6 +8,8 @@ target/
 node_modules/
 dist/
 .angular/
+.wrangler/
+.cloudflare/
 
 # IDE — .idea/ se comparte; archivos personales los gestiona .idea/.gitignore
 # *.iml los genera Maven al importar; solo el raíz se comparte (exclusiones)

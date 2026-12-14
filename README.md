@@ -9,7 +9,7 @@ Plataforma que permite que dos establecimientos de salud distintos (una posta de
 
 [![CI](https://github.com/jean27220137/pni-hce/actions/workflows/ci.yml/badge.svg)](https://github.com/jean27220137/pni-hce/actions/workflows/ci.yml)
 
-[Demo del piloto](https://pnihce.xyz) · Dominio previsto en el realm. **[VERIFICAR]** Disponibilidad pública y revisión desplegada.
+[Portal público de la demo](https://pni-hce.jean-ramos-27.workers.dev) · Cloudflare Workers con HTTPS y CDN. **[VERIFICAR]** Flujo clínico completo en el backend de Azure.
 
 ![Contenedores del piloto y dependencias clínicas](docs/diagramas/contenedores.svg)
 
@@ -27,7 +27,7 @@ Plataforma que permite que dos establecimientos de salud distintos (una posta de
 | [Requerimientos](docs/requerimientos.md) | Actores, criterios de aceptación y catálogo de los cinco SPEC |
 | [Análisis y diseño](docs/analisis-diseno.md) | Casos de uso, dominio, ER y secuencias |
 | [Arquitectura](docs/arquitectura.md) | C4, Azure, CI/CD y 13 ADR |
-| [Cloudflare](docs/infra/cloudflare.md) | Configuración prevista y capturas pendientes |
+| [Cloudflare](docs/infra/cloudflare.md) | Subdominio gratuito, HTTPS y evidencias del CDN |
 | [Escalabilidad](docs/escalabilidad.md) | Mecanismos, metas y plantilla para k6 |
 | [Evidencias](docs/evidencias/README.md) | Índice de evaluación y rutas de entrega |
 | [Guion de demo](docs/demo/guion.md) | Cuentas locales, casos de prueba y pasos para el ensayo |
