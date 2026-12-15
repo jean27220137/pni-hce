@@ -35,9 +35,10 @@ public class FhirController {
         Map<String, Object> bundle = loadBundle(id);
         if (bundle == null) return ResponseEntity.notFound().build();
         String jws = firmador.firmar(mapper.writeValueAsString(bundle));
-        return ResponseEntity.ok()
-                .header("X-FHIR-Bundle-Signature", jws)
-                .body(bundle);
+        // JWS embedded in body to avoid Tomcat response header size limit (Tomcat 11, 8 KB default)
+        Map<String, Object> response = new java.util.LinkedHashMap<>(bundle);
+        response.put("x-jws-signature", jws);
+        return ResponseEntity.ok().body(response);
     }
 
     private Map<String, Object> loadBundle(String id) {

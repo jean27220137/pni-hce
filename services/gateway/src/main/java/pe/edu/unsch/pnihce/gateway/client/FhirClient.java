@@ -1,12 +1,14 @@
 package pe.edu.unsch.pnihce.gateway.client;
 
+import io.netty.channel.ChannelOption;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
+import reactor.netty.http.client.HttpClient;
 
 import java.time.Duration;
 import java.util.Map;
@@ -20,8 +22,15 @@ public class FhirClient {
     @Value("${app.http.timeout-ms:5000}")
     private int timeoutMs;
 
-    public FhirClient(WebClient webClient) {
-        this.webClient = webClient;
+    public FhirClient(WebClient.Builder builder) {
+        // Use a plain WebClient (no ServletBearerExchangeFilterFunction) so FHIR
+        // requests to the simulators don't carry the caller's bearer token.
+        // GET /fhir/Patient/** is permitAll() on the simulators.
+        this.webClient = WebClient.builder()
+                .clientConnector(new ReactorClientHttpConnector(
+                        HttpClient.create().option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 2000)))
+                .codecs(c -> c.defaultCodecs().maxInMemorySize(2 * 1024 * 1024))
+                .build();
     }
 
     /**
@@ -35,13 +44,12 @@ public class FhirClient {
         return webClient.get()
             .uri(fhirBaseUrl + "/Patient/{id}/$summary", idLocal)
             .retrieve()
-            .toEntity((Class<Map<String, Object>>) (Class<?>) Map.class)
+            .bodyToMono((Class<Map<String, Object>>) (Class<?>) Map.class)
             .timeout(Duration.ofMillis(timeoutMs))
-            .filter(resp -> resp.getStatusCode().is2xxSuccessful() && resp.hasBody())
-            .map(resp -> {
-                HttpHeaders h = resp.getHeaders();
-                String jws = h.getFirst("X-FHIR-Bundle-Signature");
-                return new BundleFirmado(resp.getBody(), jws);
+            .map(body -> {
+                // JWS is in the body (simulators embed it to avoid Tomcat response header size limit)
+                String jws = (String) body.remove("x-jws-signature");
+                return new BundleFirmado(body, jws);
             })
             .onErrorResume(WebClientResponseException.NotFound.class, ex -> Mono.empty())
             .onErrorResume(ex -> {
