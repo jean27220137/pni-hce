@@ -133,7 +133,7 @@ done
 
 # ── Verificación FHIR directa en simuladores ───────────────────────────────────
 echo ""
-echo "==> Verificando FHIR $summary en simuladores (vía gateway historia)"
+echo "==> Verificando FHIR summary en simuladores (vía gateway historia)"
 
 GW="$GATEWAY_URL"
 check_historia() {
@@ -147,7 +147,7 @@ d=json.load(sys.stdin)
 ests=d.get('establecimientos',[])
 ok=[e['codigoRenipress'] for e in ests if e.get('disponible')]
 firma_ok=[e['codigoRenipress'] for e in ests if e.get('firma',{}).get('valida')]
-print(f'{len(ok)} disponible(s): {ok}  |  firma válida: {firma_ok}')
+print(str(len(ok))+' disponible(s): '+str(ok)+'  |  firma valida: '+str(firma_ok))
 " 2>/dev/null || echo "ERROR")
   echo "   $DNI (esperados=$ESPERADOS): $STATUS_COUNT"
 }

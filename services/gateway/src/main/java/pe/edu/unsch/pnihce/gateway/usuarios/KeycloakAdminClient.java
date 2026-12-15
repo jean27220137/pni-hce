@@ -1,13 +1,17 @@
 package pe.edu.unsch.pnihce.gateway.usuarios;
 
+import io.netty.channel.ChannelOption;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.netty.http.client.HttpClient;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -31,8 +35,16 @@ public class KeycloakAdminClient {
             @Value("${keycloak.realm:pni-hce}") String realm,
             @Value("${keycloak.admin-client.id:pnihce-admin-api}") String clientId,
             @Value("${keycloak.admin-client.secret:admin-api-secret-dev}") String clientSecret) {
-        this.tokenClient = builder.baseUrl(baseUrl).build();
-        this.adminClient = builder.baseUrl(baseUrl).build();
+        // Use a plain WebClient (no ServletBearerExchangeFilterFunction) so the
+        // manually-set admin token is not overridden by the caller's Bearer token.
+        WebClient.Builder plain = WebClient.builder()
+                .clientConnector(new ReactorClientHttpConnector(
+                        HttpClient.create()
+                                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 2000)
+                                .responseTimeout(Duration.ofSeconds(10))))
+                .codecs(c -> c.defaultCodecs().maxInMemorySize(2 * 1024 * 1024));
+        this.tokenClient = plain.baseUrl(baseUrl).build();
+        this.adminClient = plain.baseUrl(baseUrl).build();
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.realm = realm;
