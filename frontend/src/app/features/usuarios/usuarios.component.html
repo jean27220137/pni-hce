@@ -140,11 +140,6 @@
       </div>
     </div>
 
-    <ng-template pTemplate="footer">
-      <p-button label="Cancelar" [text]="true" (onClick)="dialogVisible.set(false)" />
-      <p-button label="Siguiente" icon="pi pi-arrow-right" iconPos="right"
-                [disabled]="!puedePasar2()" (onClick)="siguientePaso()" />
-    </ng-template>
   }
 
   <!-- Paso 2: datos de acceso -->
@@ -172,13 +167,20 @@
       </div>
     </div>
 
-    <ng-template pTemplate="footer">
+  }
+  <!-- Un solo footer: PrimeNG solo registra una plantilla de pie por diálogo -->
+  <ng-template pTemplate="footer">
+    @if (paso() === 1) {
+      <p-button label="Cancelar" [text]="true" (onClick)="dialogVisible.set(false)" />
+      <p-button label="Siguiente" icon="pi pi-arrow-right" iconPos="right"
+                [disabled]="!puedePasar2()" (onClick)="siguientePaso()" />
+    } @else {
       <p-button label="Atrás" icon="pi pi-arrow-left" [text]="true"
                 (onClick)="paso.set(1)" [disabled]="guardando()" />
       <p-button label="Registrar" icon="pi pi-check" [loading]="guardando()"
-                [disabled]="!formEmail() || !formPassword()" (onClick)="registrar()" />
-    </ng-template>
-  }
+                [disabled]="!formEmail() || !formPassword() || formPassword().length < 8" (onClick)="registrar()" />
+    }
+  </ng-template>
 </p-dialog>
 
 <!-- ── Contraseña temporal ──────────────────────────────────────────── -->
